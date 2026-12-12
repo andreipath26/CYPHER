@@ -1,0 +1,53 @@
+name: G05 full hybrid acceptance
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hybrid-acceptance.yml'
+      - 'cmd/hybrid-eval/**'
+      - 'data/eval/**'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          mkdir -p evaluation
+          echo 'Full hybrid comparison uses the actual Go adapter'
+      - name: Acquire pinned evaluation-only CPU artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/marlowe-model"
+          cd "$RUNNER_TEMP/marlowe-model"
+          curl --fail --location --retry 3 --max-time 240 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
+          echo '9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b  llama.tar.gz' | sha256sum -c -
+          tar -xzf llama.tar.gz
+          curl --fail --location --retry 3 --max-time 480 -o model.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/df5bf01389a39c743ab467d734bf501681e041c5/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum -c -
+      - name: Run actual hybrid adapter with full corpus shard
+        run: |
+          SERVER=$(find "$RUNNER_TEMP/marlowe-model" -type f -name llama-server -print -quit)
+          test -n "$SERVER"
+          export LD_LIBRARY_PATH="$(dirname "$SERVER")"
+          SHA=$(sha256sum "$SERVER" | cut -d " " -f 1)
+          go run ./cmd/hybrid-eval --runtime "$SERVER" --runtime-sha "$SHA" --model "$RUNNER_TEMP/marlowe-model/model.gguf" --shard ${{ matrix.shard }} --shards 5 --out evaluation/hybrid-${{ matrix.shard }}.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g05-hybrid-shard-${{ matrix.shard }}
+          path: evaluation/
+          if-no-files-found: warn

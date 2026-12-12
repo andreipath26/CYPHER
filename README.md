@@ -38,7 +38,7 @@ Native prerequisites and build flags are defined in the [native CI workflow](.gi
 
 ## Character intelligence
 
-Marlowe's authored engine supports 57 categories, bounded contextual matching, persistent preferences and open-ended turn availability, not unlimited perfect recall or human-quality conversation. The first offline Qwen2.5-0.5B Q4_K_M candidate benchmark passed on Linux CI; an experimental opt-in native adapter has now been implemented; verification is pending and authored rules remain the default. See [dialogue evaluation](docs/MARLOWE_EVALUATION.md) and [G05 status](docs/G05_IMPLEMENTATION.md).
+Marlowe's authored engine supports 57 categories, bounded contextual matching, persistent preferences and open-ended turn availability, not unlimited perfect recall or human-quality conversation. The first offline Qwen2.5-0.5B Q4_K_M candidate benchmark passed on Linux CI; an experimental opt-in native adapter has now been implemented; full 1,720-turn hybrid adapter comparison is in CI; authored rules remain the default. Older conversations are retained in bounded save-backed segments. See [dialogue evaluation](docs/MARLOWE_EVALUATION.md) and [G05 status](docs/G05_IMPLEMENTATION.md).
 
 ## Documentation
 
