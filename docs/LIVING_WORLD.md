@@ -24,3 +24,7 @@ Implement character schedules, scoped knowledge, evolving careers and relationsh
 
 ## Independent assets
 Vance, Shaw and Ruiz have independent objectives, availability, relationships, provenance, knowledge, and event-driven replies. Authored field observations and scope-approved fictional access only. See INTELLIGENCE_ASSETS.md.
+
+
+## Current implementation
+Active-time schedule delivers formal reference mail and immutable attachment plus bulletin updates. Contact availability, queued replies, separate messages, calendar, fictional credits and optional favor expiry/settlement are implemented and covered by native smoke and engine tests. The broader persistent economy, organizations, changing websites, career and campaign-driven consequences are still planned. [Implementation](G05_IMPLEMENTATION.md).

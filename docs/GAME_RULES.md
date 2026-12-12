@@ -34,3 +34,7 @@ Follow [the character bible](MARLOWE_CHARACTER.md). Contextual wit, independent 
 
 ## Independent asset evidence
 Asset testimony, psychological profiles and field reports are source material, not automatic verification. All factual deductions require independent corroboration. Offers and obligations are explicit fictional actions, cannot override authorization, and may be declined without destroying mandatory paths. See INTELLIGENCE_ASSETS.md.
+
+
+## Current G05 runtime boundary
+The development build has only training assessments, not the campaign lifecycle described above. World scheduling advances with active virtual time; logged-out/off sessions do not accrue real-world absence penalties. Contact messages and scoped consultations are fictional, explicit and separate from findings. An expert interpretation cannot validate evidence, a favor cannot expand authorization, and Marlowe's authored chat cannot grant access or issue a campaign decision. Current story disclosures are not implemented. See [implementation status](IMPLEMENTATION_STATUS.md).

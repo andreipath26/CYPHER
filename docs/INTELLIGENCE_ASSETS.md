@@ -51,3 +51,7 @@ E01 or later dedicated narrative packs: X-NZ01 "The Case That Never Closed" (Auc
 
 ## Gates
 G04: source profile, provenance, independent corroboration, fictional artifact sharing, report uncertainty. G05: NPC persona/knowledge isolation, messaging, typed relationship events, optional interviews, bounded debt/favor ledger. G06: only appropriate introductions; no new mandatory tutorial mechanics. G07/G08: Vance disclosure, distinct contact voices, Shaw/Ruiz introduction and fair choice effects; preserve 24 anchor combinations and launch 14+6 working selection. G09: human voice differentiation, emotional credibility, replay, spoiler tests, independent verification, refusal/hostility/debt alternatives and no deadlocks; all UI/CLI mandatory path parity. E01+: complete NZ/Spain operations with authored artifacts and independent case acceptance. All character requirements are planned, not implemented.
+
+
+## Implemented G05 subset
+Vance, Shaw and Ruiz have distinct Secure Messenger voices, per-profile transcripts, simulated availability/queued replies, relationship fields and consented observed-source consultation. Ruiz has optional offer/accept/decline/settle mechanics and a fictional ledger; no scope expansion. All three are currently training-world contacts. Their secrets, actual case roles, richer interviews and disclosure arcs remain future authored content. [Usage](USER_GUIDE.md) · [G05 status](G05_IMPLEMENTATION.md).

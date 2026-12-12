@@ -56,3 +56,7 @@ Marlowe may identify contradictions in already-discovered authorized records, su
 
 ## Deep simulation interactions
 Marlowe can discuss fictional software releases, media, economy and recoverable technical incidents; offer permitted report feedback and challenge hypotheses without revealing answers. Selected other NPCs use separately scoped interview context and persona; no sharing of private memory or hidden facts. Historical perspective mode uses distinct knowledge/time snapshots and preserves the main handler's canon. See DEEP_SIMULATION.md.
+
+
+## Implemented G05 subset (2026-12-12)
+57 original restricted categories; exact/wildcard/context matching, bounded redirects, lexical topic fallback, seeded variation; explicit five-key social preference memory, 200 recent exchanges, 32 proactive events, independent mute and clear/export. The 1,720-turn rules baseline recorded 15.47% fallback; first neural candidate ran 120 generations without errors. No human dialogue acceptance, full AIML, disk-backed segmented history, complete voice/streaming, or production model selection yet. [Evaluation](MARLOWE_EVALUATION.md) and [usage](USER_GUIDE.md).

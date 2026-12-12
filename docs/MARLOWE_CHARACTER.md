@@ -56,3 +56,7 @@ Support concurrent contract prioritization, optional training, fictional technic
 
 ## Other intelligence assets
 Vance, Shaw and Ruiz are independent contacts with distinct voices and objectives, not alternate primary handlers. Marlowe introduces or discusses them via terminal within permitted knowledge; other contacts use Secure Messenger and formal mail. See INTELLIGENCE_ASSETS.md.
+
+
+## Current implementation
+Original dialogue categories cover greetings, humor, radios, literature, music, food, travel, films, technical work, ethics, games and frustration. Authored investigation events update respect/trust and may trigger optional terminal replies. This is a limited character foundation; deeper biography, emotional tension, voice and campaign-specific disclosures remain to be authored and tested. [G05 implementation](G05_IMPLEMENTATION.md).
