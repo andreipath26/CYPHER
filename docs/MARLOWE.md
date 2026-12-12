@@ -1,5 +1,9 @@
 # Marlowe — always-online terminal companion and AIML-inspired dialogue
 
+## Current status — 2026-12-12
+
+The ordinary Foundation/native matrix passed at code candidate `0bc3b40` (Foundation [49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127), native runtime [49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086)). Historical tranche notes below retain their contemporaneous CI wording. The manual real-model native smoke and full-hybrid corpus comparison are still to run; human dialogue quality, voice and production-model choices remain open.
+
 ## Experience and communication
 Marlowe is always available whenever the player is logged into CYPHER OS, including at home, between contracts, after failure and after campaign completion. Online means simulated presence, not internet access. All live dialogue is terminal-only. Secure Mail is for formal information, briefings, instructions and documents; Secure Messenger serves other characters. No separate mandatory chat app or game HUD. Preserve the approved interface.
 - marlowe opens or focuses a dedicated conversational terminal tab; free-text turns without command prefixes. marlowe "question" is a one-shot query; marlowe confront remains a separate gated, confirmed action. Escape or documented exit returns to shell.

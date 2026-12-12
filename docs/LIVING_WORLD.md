@@ -1,5 +1,9 @@
 # Living fictional world
 
+## Current implementation status — 2026-12-12
+
+The selected 14+6 campaign, persistent contacts, source-bounded consultations, world events and authored disclosures are implemented. The final code candidate passed Foundation/native CI at `0bc3b40`. Historical tranche notes below keep their original wording. Broader independent NPC schedules and unselected campaign arcs remain post-launch scope; human character/dialogue quality acceptance remains open.
+
 Approved design: CYPHER OS remains a persistent environment rather than a menu between missions. The player can browse, investigate, personalize the workstation, chat and revisit prior systems without accepting a contract.
 
 ## World simulation
