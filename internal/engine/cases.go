@@ -21,7 +21,9 @@ type CaseSummary struct { ID,Title string }
 type CaseCatalog struct { Cases []CaseSummary }
 const proofID="training-composite"
 const proofRoot="/opt/bureau/composite"
-func definitions()[]CaseDefinition{
+var authoredDefinitions=buildDefinitions()
+func definitions()[]CaseDefinition{return authoredDefinitions}
+func buildDefinitions()[]CaseDefinition{
  legacy:=CaseDefinition{ID:labID,Title:"Provenance training assessment",Root:labRoot,Version:1,Conclusion:"Dispatch and receipt disagree; cause not established. Unsourced claims are not verified.",Hosts:[]CaseHost{{"dispatch.example","Dispatch archive",true,[]string{"receiving.example"}},{"receiving.example","Receiving archive",true,[]string{"dispatch.example"}},{"restricted.example","Unassigned archive",false,nil}}}
  for i,s:=range labSources{host,origin,v,required:="dispatch.example","dispatch-register","VERIFIED",true;if i==1{host="receiving.example";origin="receiving-register"};if i==2{origin="unsigned-note";v="INCONCLUSIVE";required=false};legacy.Sources=append(legacy.Sources,CaseSource{s.ID,host,s.Path,s.Text,s.Finding,s.Observation,origin,v,[]string{"dispatch","receipt"},required})}
  proof:=CaseDefinition{ID:proofID,Title:"Composite provenance training",Root:proofRoot,Version:1,Conclusion:"The independent archive fragments reproduce the authored proof. The claim that the second fragment is absent is refuted.",Hosts:[]CaseHost{{"records.example","Records archive",true,[]string{"ledger.example"}},{"ledger.example","Independent ledger",true,[]string{"records.example"}},{"sealed.example","Unassigned vault",false,nil}},Sources:[]CaseSource{
@@ -29,6 +31,8 @@ func definitions()[]CaseDefinition{
  {"fragment-b","ledger.example",proofRoot+"/fragment-b.txt","bc","P02","Independent fragment B is present.","ledger-archive","VERIFIED",[]string{"fragment-a"},true},
  {"claim","records.example",proofRoot+"/claim.txt","Unsigned claim: fragment B is missing.","P03","Unsigned claim says fragment B is missing.","unsigned-claim","REFUTED",[]string{"fragment-b"},false},
  {"consultation","records.example",proofRoot+"/consultation.txt","Training consultation transcript. Analyst: The matching proof supports byte integrity, not the identity or motive of the author.","P04","Analyst warns that integrity is not authorship.","training-consultant","INCONCLUSIVE",[]string{"fragment-a","fragment-b"},false},
+ {"recon-image","records.example",proofRoot+"/recon.png",sampleReconImage(),"P05","Synthetic image is illustrative; it does not establish a real location.","training-recon","INCONCLUSIVE",[]string{"fragment-a"},false},
+ {"calibration","ledger.example",proofRoot+"/calibration.wav",sampleSignal(),"P06","Calibration pulses do not establish authorship.","training-signal","INCONCLUSIVE",[]string{"fragment-b"},false},
  },Proof:&CaseProof{"fragment-a","fragment-b",caseDigest([]byte("abc"))}}
  return []CaseDefinition{legacy,proof}
 }
@@ -75,11 +79,11 @@ func archiveCase(s *State)error{
  c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
  if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
  text:=report(*s);if c.Submitted!=caseDigest([]byte(c.Attempt+"\n"+text)){return fmt.Errorf("invalid archived report")}
- s.CaseArchive=append(s.CaseArchive,ArchivedCase{c.ID,c.Attempt,text,c.Submitted})
+ for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}};s.CaseArchive=append(s.CaseArchive,ArchivedCase{c.ID,c.Attempt,text,c.Submitted})
  d,_:=caseDef(c.ID);for k:=range s.Files{if k==d.Root||strings.HasPrefix(k,d.Root+"/"){delete(s.Files,k)}};if s.CWD==d.Root||strings.HasPrefix(s.CWD,d.Root+"/"){s.CWD=Home}
  redactVolumeReceipts(s);return nil
 }
-func validateArchive(s State)error{if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")};seen:=map[string]bool{};for _,a:=range s.CaseArchive{_,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true};return nil}
+func validateArchive(s State)error{total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report)};if total>192<<10{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")};seen:=map[string]bool{};for _,a:=range s.CaseArchive{_,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true};return nil}
 type ReportScore struct{ Accuracy,Completeness,Provenance,Objectivity,Confidentiality,Reasoning int; Feedback []string }
 func rubric(s State)ReportScore{
  c:=s.Investigation;r:=ReportScore{Confidentiality:100,Feedback:[]string{"Confidentiality: report uses scoped fictional records; free-text hypotheses are not checked for factual truth."}};d,_:=caseDef(c.ID);total,correct,required,sealed:=0,0,0,0
@@ -92,3 +96,5 @@ func rubric(s State)ReportScore{
 }
 func caseTimeline(c *Investigation)string{var b strings.Builder;for _,a:=range c.Audit{fmt.Fprintf(&b,"%03d %s %s\n",a.Sequence,a.Action,a.Target)};return b.String()}
 func caseIndex(c *Investigation,q string)string{q=strings.ToLower(q);var out []PublicSource;for _,a:=range publicNetwork(c).Sources{if strings.Contains(strings.ToLower(a.Path+" "+a.Host+" "+a.Origin),q){out=append(out,a)}};sort.Slice(out,func(i,j int)bool{return out[i].Path<out[j].Path});return caseJSON(out)}
+
+func hostSources(c *Investigation,host string)[]PublicSource{out:=[]PublicSource{};for _,s:=range publicNetwork(c).Sources{if s.Host==host{out=append(out,s)}};return out}

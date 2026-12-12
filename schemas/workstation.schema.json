@@ -616,6 +616,32 @@
             "Proof": {
               "type": "string",
               "pattern": "^$|^[0-9a-f]{64}$"
+            },
+            "Markers": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "Source",
+                  "TimeMS",
+                  "Note"
+                ],
+                "properties": {
+                  "Source": {
+                    "type": "string"
+                  },
+                  "TimeMS": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "Note": {
+                    "type": "string",
+                    "maxLength": 512
+                  }
+                }
+              }
             }
           },
           "required": [

@@ -1,6 +1,6 @@
 package engine
 import("testing";"strings";"reflect")
-func TestCaseDefinitions(t *testing.T){for _,d:=range definitions(){if err:=validateDefinition(d);err!=nil{t.Fatal(d.ID,err)}};d:=definitions()[1];d.Sources[1].Origin=d.Sources[0].Origin;if validateDefinition(d)==nil{t.Fatal("nonindependent proof accepted")}}
+func TestCaseDefinitions(t *testing.T){for _,d:=range definitions(){if err:=validateDefinition(d);err!=nil{t.Fatal(d.ID,err)}};d:=definitions()[1];d.Sources=append([]CaseSource{},d.Sources...);d.Sources[1].Origin=d.Sources[0].Origin;if validateDefinition(d)==nil{t.Fatal("nonindependent proof accepted")}}
 func TestGenericInvestigation(t *testing.T){
  s:=New("test");s.Session="ACTIVE";e,err:=Open(s,nil);if err!=nil{t.Fatal(err)}
  seq:=0;run:=func(a Action,ok bool)Result{t.Helper();seq++;a.ID=fmtID(seq);before:=e.Snapshot();a.Expected=before.Revision;r,err:=e.Dispatch(a);if (err==nil)!=ok{t.Fatal(a.Kind,err)};if !ok&&!reflect.DeepEqual(before,e.Snapshot()){t.Fatal("failed action mutated")};return r}

@@ -35,6 +35,7 @@ type Investigation struct {
  Links map[string]string
  Pending, Submitted string
  Proof string `json:",omitempty"`
+ Markers []MediaMarker `json:",omitempty"`
 }
 func caseDigest(b []byte)string{h:=sha256.Sum256(b);return hex.EncodeToString(h[:])}
 func recordDigest(r SealRecord)string{b,_:=json.Marshal(r);return caseDigest(b)}
@@ -75,7 +76,7 @@ func report(s State)string{
  for _,r:=range c.Seals{fmt.Fprintf(&b,"Seal %d: %s %s\n",r.Record.Sequence,r.Record.Finding,r.Digest)}
  if c.Hypothesis!=""{b.WriteString("Player hypothesis (unverified): "+c.Hypothesis+"\n")}
  for _,d:=range caseSources(c){if relation,ok:=c.Links[d.Finding];ok{fmt.Fprintf(&b,"Player link: %s %s\n",d.Finding,relation)}}
- if c.Proof!=""{b.WriteString("Composite proof: "+c.Proof+"\n")};if coverage(s){b.WriteString("Coverage: COMPLETE. "+d.Conclusion+"\n")}else if c.ID==labID{b.WriteString("Coverage: INCOMPLETE. Verify and seal both independent registers; resolve any observed uncertain finding.\n")}else{b.WriteString("Coverage: INCOMPLETE. Resolve observed findings, seal required records and complete proof.\n")}
+ for _,m:=range c.Markers{fmt.Fprintf(&b,"Player media annotation: %s @ %d ms — %s\n",m.Source,m.TimeMS,m.Note)};if c.Proof!=""{b.WriteString("Composite proof: "+c.Proof+"\n")};if coverage(s){b.WriteString("Coverage: COMPLETE. "+d.Conclusion+"\n")}else if c.ID==labID{b.WriteString("Coverage: INCOMPLETE. Verify and seal both independent registers; resolve any observed uncertain finding.\n")}else{b.WriteString("Coverage: INCOMPLETE. Resolve observed findings, seal required records and complete proof.\n")}
  return b.String()
 }
 func reportToken(s State)string{return caseDigest([]byte(s.Investigation.Attempt+"\n"+report(s)))}
@@ -87,7 +88,7 @@ func validateInvestigation(s State)error{
  for id,f:=range c.Findings{d,ok:=caseSource(c,id,true);if !ok||!c.Reads[d.ID]||f.ID!=id||f.Artifact!=d.ID||f.Observation!=d.Observation||(f.Verdict!="UNVALIDATED"&&f.Verdict!=verdict(c,id)){return fmt.Errorf("invalid finding")}}
  for id,r:=range c.Links{if _,ok:=c.Findings[id];!ok||(r!="supports"&&r!="contradicts"&&r!="context"){return fmt.Errorf("invalid hypothesis link")}}
  for i,a:=range c.Audit{if a.Sequence!=i+1||len(a.Action)>64||len(a.Target)>128{return fmt.Errorf("invalid audit")}}
- if e:=checkChain(s);e!=nil{return e}
+ if e:=validateMarkers(c);e!=nil{return e};if e:=checkChain(s);e!=nil{return e}
  if c.Pending!=""&&(!coverage(s)||c.Pending!=reportToken(s)||c.Submitted!=""){return fmt.Errorf("invalid pending report")}
  if c.Submitted!=""&&(!coverage(s)||c.Submitted!=reportToken(s)){return fmt.Errorf("invalid submitted report")}
  return nil
@@ -95,6 +96,8 @@ func validateInvestigation(s State)error{
 func investigate(s *State,a Action)(string,error){
  if a.Kind=="whaxon.catalog"{return caseJSON([]CaseSummary{{labID,"Provenance training assessment"},{proofID,"Composite provenance training"}}),nil}
  if a.Kind=="whaxon.archive"{return caseJSON(s.CaseArchive),nil}
+ if a.Kind=="whaxon.archive.read"{for _,v:=range s.CaseArchive{if v.Attempt==a.Target{return v.Report,nil}};return "",fmt.Errorf("unknown archive entry")}
+ if a.Kind=="whaxon.export"{if !a.Enabled||s.Investigation==nil||s.Investigation.Submitted==""{return "",fmt.Errorf("submitted report and explicit export confirmation required")};p,e:=Resolve(s.CWD,a.Path);if e!=nil||!strings.HasPrefix(p,Home+"/Evidence/"){return "",fmt.Errorf("export to virtual Evidence directory")};return apply(s,Action{Kind:"file.create",ID:a.ID,Path:p,Text:report(*s)})}
  if a.Kind=="whaxon.start"{
   id:=a.Target;if id==""{id=labID};d,ok:=caseDef(id);if !ok||validateDefinition(d)!=nil{return "",fmt.Errorf("unknown or invalid authored case")};if s.Investigation!=nil{if err:=archiveCase(s);err!=nil{return "",err}}
   seedCase(s,d);s.Investigation=&Investigation{ID:id,Attempt:a.ID,Reads:map[string]bool{},Findings:map[string]Finding{},Links:map[string]string{},Seals:[]Seal{},Audit:[]CaseAudit{}}
@@ -102,6 +105,8 @@ func investigate(s *State,a Action)(string,error){
  }
  c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
  switch a.Kind{
+ case "whaxon.media.list","whaxon.media.open":return mediaAction(s,a)
+ case "whaxon.host":d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(c,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
  case "whaxon.scope":d,_:=caseDef(c.ID);return "TRAINING ONLY\nAuthorized fictional records: "+d.Root+"\nNo network access or real targets.",nil
  case "whaxon.network":return caseJSON(publicNetwork(c)),nil
  case "whaxon.index":return caseIndex(c,a.Text),nil
@@ -116,8 +121,9 @@ func investigate(s *State,a Action)(string,error){
  }
  if c.Submitted!=""{return "",fmt.Errorf("report already submitted; case is read-only")}
  // Reserve capacity for observations and mandatory completion. Optional edits are bounded.
- if len(c.Audit)>=220&&(a.Kind=="whaxon.hypothesis"||a.Kind=="whaxon.link"){return "",fmt.Errorf("optional edit limit reached")}
+ if len(c.Audit)>=128&&(a.Kind=="whaxon.hypothesis"||a.Kind=="whaxon.link"){return "",fmt.Errorf("optional edit limit reached")}
  switch a.Kind{
+ case "whaxon.media.mark":if len(c.Audit)>=128{return "",fmt.Errorf("optional edit limit reached")};return mediaAction(s,a)
  case "whaxon.proof.create","whaxon.proof.verify":return proofAction(s,a)
  case "whaxon.validate":
   f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);return v,nil

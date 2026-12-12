@@ -1,5 +1,5 @@
 package engine
-import("fmt";"strconv";"strings";"unicode")
+import("encoding/json";"fmt";"strconv";"strings";"unicode")
 const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, tree [path], head/tail [-n count] <file>, less <file>, du [path], uname, hostname, uptime, ps, free, df, man <command>, addon list/activate/disable/remove/rollback/stock, mail list/read/archive/draft/send, browser go/page/back/forward/search/bookmark, marlowe <message>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
 func splitCommand(s string)([]string,error){
  if len(s)>4096{return nil,fmt.Errorf("command too long")}
@@ -60,10 +60,14 @@ func terminal(s *State,a Action)(string,error){
 
 func whaxonCommand(s *State,a Action,args []string)(string,error){
  v:=Action{ID:a.ID,Expected:a.Expected}
- if len(args)==0{return "whaxon start [CASE] | catalog | archive | network | index TERM | timeline | rubric | proof create FILE FILE | proof verify DIGEST | scope | findings | evidence | audit | validate ID | seal ID | hypothesis TEXT | link ID supports/contradicts/context/remove | report preview | report submit TOKEN",nil}
+ if len(args)==0{return "whaxon start [CASE] | catalog | archive [ATTEMPT] | host HOST | export FILE confirm | media list/open/mark | network | index TERM | timeline | rubric | proof create FILE FILE | proof verify DIGEST | scope | findings | evidence | audit | validate ID | seal ID | hypothesis TEXT | link ID supports/contradicts/context/remove | report preview | report submit TOKEN",nil}
  switch args[0]{
  case "start":if len(args)>2{break};v.Kind="whaxon.start";if len(args)==2{v.Target=args[1]};return apply(s,v)
- case "catalog","archive","network","timeline","rubric","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
+ case "archive":if len(args)==1{v.Kind="whaxon.archive";return apply(s,v)};if len(args)==2{v.Kind="whaxon.archive.read";v.Target=args[1];return apply(s,v)}
+ case "host":if len(args)!=2{break};v.Kind="whaxon.host";v.Target=args[1];return apply(s,v)
+ case "export":if len(args)!=3||args[2]!="confirm"{break};v.Kind="whaxon.export";v.Path=args[1];v.Enabled=true;return apply(s,v)
+ case "media":if len(args)==2&&args[1]=="list"{v.Kind="whaxon.media.list";return apply(s,v)};if len(args)==3&&args[1]=="open"{v.Kind="whaxon.media.open";v.Target=args[2];out,e:=apply(s,v);if e!=nil{return "",e};var item struct{Record MediaRecord;Data string};if e=json.Unmarshal([]byte(out),&item);e!=nil{return "",e};return caseJSON(item.Record),nil};if len(args)==5&&args[1]=="mark"{n,e:=strconv.Atoi(args[3]);if e!=nil{return "",e};v.Kind="whaxon.media.mark";v.Target=args[2];v.Number=n;v.Text=args[4];return apply(s,v)}
+ case "catalog","network","timeline","rubric","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
  case "index":if len(args)!=2{break};v.Kind="whaxon.index";v.Text=args[1];return apply(s,v)
  case "proof":if len(args)==4&&args[1]=="create"{v.Kind="whaxon.proof.create";v.Path=args[2];v.Target=args[3];return apply(s,v)};if len(args)==3&&args[1]=="verify"{v.Kind="whaxon.proof.verify";v.Text=args[2];return apply(s,v)}
  case "validate","seal":if len(args)!=2{break};v.Kind="whaxon."+args[0];v.Target=args[1];return apply(s,v)
