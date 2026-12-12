@@ -55,3 +55,5 @@ Foundation [48964760937](https://github.com/andreipath26/CYPHER/actions/runs/489
 
 ## v0.7.2 experience acceptance refinement
 [INVESTIGATIVE_EXPERIENCE.md](INVESTIGATIVE_EXPERIENCE.md) adds explicit G05–G09 acceptance for known-only failure debriefs, recovery reachability, persistent consequential contacts, independently sufficient varied paths, diegetic first-three-hour teaching, adaptive accessible presentation/audio and Marlowe anti-volunteering/spoiler tests. Existing G01–G04 acceptance is unchanged. No new gate closure or human quality evidence is claimed.
+
+Final disclosure/audio regression tranche: common obfuscated canon names and indirect disclosure probes route to authored boundaries; tests cover fresh, partially discovered and restored training states, ordinary adjacent topics, rejected generated text and unchanged authoritative state. Audio regression uses a simulated WebAudio context to verify cooldown, mute, state projection and accessibility override; human listening and campaign-specific reveal-state tests remain downstream. No finite lexical test proves zero leakage. CI pending.

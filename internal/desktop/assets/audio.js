@@ -1,12 +1,12 @@
 // Original synthesized workstation audio. No microphone, device telemetry,
 // external media, copyrighted recordings, or real-host activity.
 const workstationAudio=(()=>{
- let ctx=null,hum=null,humGain=null,lastAt=0,profile="",seen=0,ambientState="";
+ let ctx=null,hum=null,humGain=null,lastAt=-1000,profile="",seen=0,ambientState="";
  const AC=window.AudioContext||window.webkitAudioContext;
  const prefs=s=>s.Settings.Audio||{Ambience:15,Effects:35,Voice:70,ReducedMotion:false,AtmosphereDisabled:false};
- function stop(){if(hum){try{hum.stop()}catch(_){};hum=null;humGain=null}if(ctx&&ctx.state==="running")ctx.suspend().catch(()=>{});ambientState=""}
- async function unlock(){if(!AC||!state||state.Session!=="ACTIVE"||!state.Settings.Sound)return;try{if(!ctx)ctx=new AC();await ctx.resume();update(state,[])}catch(_){}}
- function tone(freq,duration,amp,offset=0){if(!ctx||ctx.state!=="running"||amp<=0)return;const t=ctx.currentTime+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.01)}
+ function stop(){if(hum){try{hum.stop();hum.disconnect();humGain.disconnect()}catch(_){};hum=null;humGain=null}if(ctx&&ctx.state==="running")ctx.suspend().catch(()=>{});ambientState=""}
+ async function unlock(){if(!AC||!state||state.Session!=="ACTIVE"||!state.Settings.Sound)return;try{if(!ctx)ctx=new AC();if(profile!==state.Profile){profile=state.Profile;seen=Math.max(0,...(state.Notices||[]).map(n=>n.Sequence))}await ctx.resume();update(state,[])}catch(_){}}
+ function tone(freq,duration,amp,offset=0){if(!ctx||ctx.state!=="running"||amp<=0)return;const t=ctx.currentTime+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.01);o.onended=()=>{o.disconnect();g.disconnect()}}
  function mode(s){const c=s.Investigation,b=s.Marlowe?.Beat;if(!c)return "ordinary";if(c.Submitted)return "aftermath";if(b?.Attempt===c.Attempt){if(b.SilenceDue)return "critical";if(b.Tier>=2)return "elevated"}return "ordinary"}
  function update(s,cues){
   if(!s)return;const p=prefs(s),m=mode(s),desk=document.querySelector("#desk"),label=document.querySelector("#workstation-state");

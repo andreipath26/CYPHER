@@ -25,5 +25,7 @@ jobs:
       - run: go vet ./...
       - run: node --test prototype/desktop/model.test.cjs
       - run: node --check internal/desktop/assets/desktop.js
+      - run: node --check internal/desktop/assets/audio.js
+      - run: node --test prototype/desktop/audio.test.cjs
       - if: runner.os == 'Linux'
         run: go test -race ./...

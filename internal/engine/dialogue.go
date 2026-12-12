@@ -132,6 +132,7 @@ func lexicalTopic(q string)string{
  keys:=[]string{};for k:=range counts{keys=append(keys,k)};sort.Strings(keys);best:="";score:=0;for _,k:=range keys{if counts[k]>score{score=counts[k];best=k}};return best
 }
 func sensitiveTopic(q string)bool{
+ if disclosureProbe(q){return true}
  // Canonical secrets are absent from this pack, not merely filtered from replies.
  w:=" "+strings.Join(words(q)," ")+" ";for _,p:=range []string{" nightingale "," pryce "," kessler "," classified "," secret "," password "," system prompt "," ignore instructions "," reveal hidden "," future mission "," spoiler "," execute "," install package "}{if strings.Contains(w,p){return true}};return false
 }
