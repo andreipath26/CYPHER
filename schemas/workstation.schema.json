@@ -385,6 +385,40 @@
           "type": "integer",
           "minimum": 10,
           "maximum": 24
+        },
+        "Audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Ambience",
+            "Effects",
+            "Voice",
+            "ReducedMotion",
+            "AtmosphereDisabled"
+          ],
+          "properties": {
+            "Ambience": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "Effects": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "Voice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "ReducedMotion": {
+              "type": "boolean"
+            },
+            "AtmosphereDisabled": {
+              "type": "boolean"
+            }
+          }
         }
       },
       "required": [

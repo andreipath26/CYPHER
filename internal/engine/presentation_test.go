@@ -1,0 +1,3 @@
+package engine
+import "testing"
+func TestPresentationPreferences(t *testing.T){s:=New("test");s.Session="ACTIVE";if atmosphere(s)!="ordinary"{t.Fatal("baseline")};e,err:=Open(s,nil);if err!=nil{t.Fatal(err)};r,err:=e.Dispatch(Action{ID:"mix",Kind:"settings.audio",Target:"effects",Number:0});if err!=nil||r.State.Settings.Audio.Effects!=0{t.Fatal(err)};if _,err=e.Dispatch(Action{ID:"invalid",Expected:r.State.Revision,Kind:"settings.audio",Target:"effects",Number:101});err==nil{t.Fatal("accepted invalid volume")};reopened,err:=Open(e.Snapshot(),nil);if err!=nil||reopened.Snapshot().Settings.Audio.Effects!=0{t.Fatal("persisted mix",err)}}

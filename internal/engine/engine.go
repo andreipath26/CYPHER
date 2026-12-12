@@ -84,6 +84,7 @@ func apply(s *State,a Action)(string,error){
   w,ok:=s.Windows[a.App];if !ok{return "",fmt.Errorf("unknown window")}
   switch a.Kind{case "window.close":delete(s.Windows,a.App);return "",nil;case "window.focus":w.Minimized=false;focus(s,&w);case "window.minimize":w.Minimized=true;case "window.rect":if w.Restore!=nil||!validRect(a.Rect){return "",fmt.Errorf("invalid geometry")};w.Rect=a.Rect;focus(s,&w);case "window.maximize":if w.Restore!=nil{w.Rect=*w.Restore;w.Restore=nil}else{if !validRect(a.Rect){return "",fmt.Errorf("invalid geometry")};r:=w.Rect;w.Restore=&r;w.Rect=a.Rect};focus(s,&w);case "window.workspace":if a.Number<0||a.Number>3{return "",fmt.Errorf("invalid workspace")};w.Workspace=a.Number;focus(s,&w)}
   s.Windows[a.App]=w
+ case "presentation.status","settings.audio","settings.motion","settings.atmosphere":return presentationAction(s,a)
  case "settings.theme":if a.Text!="stock"&&a.Text!="contrast"{return "",fmt.Errorf("unknown theme")};s.Settings.Theme=a.Text
  case "settings.wallpaper":if a.Text!="night"&&a.Text!="plain"{return "",fmt.Errorf("unknown wallpaper")};s.Settings.Wallpaper=a.Text
  case "settings.sound":s.Settings.Sound=a.Enabled

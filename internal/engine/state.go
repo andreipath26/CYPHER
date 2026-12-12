@@ -39,7 +39,7 @@ type Scheduled struct { ID string; Due int64; Text string }
 type Package struct { ID string; Version string; Digest string }
 type TrashEntry struct { Original string; Nodes map[string]Node }
 type Receipt struct { ID string; Digest string; Revision uint64; Output string }
-type Settings struct { Theme string; Wallpaper string; Sound bool; FontSize int }
+type Settings struct { Theme string; Wallpaper string; Sound bool; FontSize int; Audio *AudioSettings `json:",omitempty"` }
 type State struct {
  Version int
  Profile string
@@ -118,7 +118,7 @@ func Validate(s State)error{
  switch s.Session{case "OFF","LOGIN","ACTIVE","LOCKED":default:return fmt.Errorf("invalid session")}
  if s.Files==nil||s.Windows==nil||s.Processes==nil||s.Trash==nil||s.Packages==nil{return fmt.Errorf("missing state maps")}
  if len(s.Files)>MaxNodes||len(s.Trash)>128||len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20||len(s.Notices)>128||len(s.Scheduled)>128||totalBytes(s)>MaxBytes{return fmt.Errorf("state limit exceeded")}
- if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
+ if e:=validateAudio(s);e!=nil{return e};if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
  checkNode:=func(p string,n Node)error{q,err:=Resolve("/",p);if err!=nil||q!=p||!strings.HasPrefix(p,"/")||n.Mode>0777||(n.Owner!="root"&&n.Owner!="operative")||(nodeGroup(n)!="root"&&nodeGroup(n)!="operative"&&nodeGroup(n)!="bureau")||len(n.Text)>MaxFile||!utf8.ValidString(n.Text)||(n.Directory&&n.Text!="")||n.Modified<0||n.Modified>s.TimeMS{return fmt.Errorf("invalid node %s",p)};return nil}
  for p,n:=range s.Files{if err:=checkNode(p,n);err!=nil{return err};if p!="/"{if parent,ok:=s.Files[path.Dir(p)];!ok||!parent.Directory{return fmt.Errorf("missing parent %s",p)}}}
  for _,p:=range []string{"/",Home,"/tmp","/etc","/home","/root"}{if !s.Files[p].Directory{return fmt.Errorf("missing required directory %s",p)}}
