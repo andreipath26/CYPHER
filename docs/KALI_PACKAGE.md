@@ -4,7 +4,7 @@
 
 The Linux native candidate workflow builds an amd64 `cypher-game` Debian package after the application compiles and its native smoke checks pass. The package installs the app, desktop launcher, original CYPHER icon, installation notes, project rights notice, and retained Wails license notice. It does not install a model, runtime server, telemetry, service, or system-wide data. Save profiles remain in the installing user's configuration directory and are kept when the package is removed.
 
-The package is for private playtesting. It is not a public release or a grant to redistribute CYPHER. It currently targets Debian-family amd64 systems with GTK 3 and WebKitGTK 4.1. The installer uses the host package manager to resolve those system libraries.
+The package is an unreleased playtest build, not a commercial release or a grant to redistribute CYPHER. The repository and CI artifact are public. It currently targets Debian-family amd64 systems with GTK 3 and WebKitGTK 4.1. The installer uses the host package manager to resolve those system libraries.
 
 ## Build from a native CI checkout
 

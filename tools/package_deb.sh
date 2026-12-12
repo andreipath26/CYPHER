@@ -39,7 +39,7 @@ if [[ -f "${repo_root}/docs/third-party/WAILS-LICENSE.txt" ]]; then
   install -m 0644 "${repo_root}/docs/third-party/WAILS-LICENSE.txt" "${package_root}/usr/share/doc/cypher-game/WAILS-LICENSE.txt"
 fi
 install -D -m 0644 /dev/stdin "${package_root}/usr/share/doc/cypher-game/INSTALL.txt" <<'EOF'
-CYPHER private playtest build
+CYPHER unreleased playtest build
 
 Install from a terminal with:
   sudo apt install ./cypher-game_*.deb
@@ -89,7 +89,7 @@ Installed-Size: ${installed_kib}
 Homepage: https://github.com/andreipath26/CYPHER
 Description: offline espionage investigation game
  CYPHER is an offline espionage thriller played through a fictional
- intelligence workstation. This is a private development playtest build.
+ intelligence workstation. This is an unreleased development playtest build.
 EOF
 
 mkdir -p "${output_dir}"
