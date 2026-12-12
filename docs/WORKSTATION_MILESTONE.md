@@ -25,3 +25,5 @@ G02 follow-up: case-sensitive virtual paths retain exact names, replay receipts 
 G02 final hardening: platform-held instance file locks release on process termination (Linux/macOS flock, Windows LockFileEx); replacement uses MoveFileExW with write-through on Windows and rename on Unix. Virtual identities and group permissions, chgrp, id, GUI group selector, pointer focus without destroying input, terminal shortcut and regression tests added. Native CI and acceptance remain required; no host permission changes or actual encryption. Legacy empty instance.lock is no longer used.
 
 Recovery hardening: canonical required-field validation for saves, old identity-file hydration, locked-volume trash isolation, native recovery-only screen if default profile cannot load, explicit profile choice with preserved originals, recovered-backup status. Native smoke now requested on Windows/macOS as well as Linux. CI pending.
+
+G02 acceptance: see G02_ACCEPTANCE.md. Extended smoke validates launcher and profile switching/reopen in the real webview. Final gate evidence must be pinned; no automatic closure based on documentation.

@@ -23,3 +23,5 @@ func TestVolumeLockRedactsReplay(t *testing.T){
  for i,a:=range []Action{{ID:"unlock",Kind:"volume.unlock",Enabled:true},{ID:"create",Kind:"file.write",Path:Vault+"/secret",Text:"private"},{ID:"read",Kind:"file.read",Path:Vault+"/secret"},{ID:"lock",Kind:"volume.lock"}}{a.Expected=uint64(i);if _,err=e.Dispatch(a);err!=nil{t.Fatal(err)}}
  r,err:=e.Dispatch(Action{ID:"read",Kind:"file.read",Path:Vault+"/secret",Expected:2});if err!=nil||!r.Duplicate||r.Output!=""{t.Fatal("locked replay disclosure",err)}
 }
+
+func TestMalformedLegacyDoesNotPanic(t *testing.T){s:=New("test");s.Version=1;s.Files=nil;s.System=SystemState{};if _,err:=Migrate(s);err==nil{t.Fatal("missing files accepted")}}

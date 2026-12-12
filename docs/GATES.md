@@ -6,3 +6,5 @@ G04/G05/G07/G08/G09: [independent intelligence assets](INTELLIGENCE_ASSETS.md), 
 G02: workstation systems tranche adds profile isolation, strict checksummed saves/migration, instance lock, volume gate, resource/log state, reference extension contract and keyboard controls. Acceptance remains open pending commit-pinned CI and native UX verification.
 
 G02 hardening and native DOM smoke added; pass on the final commit is required. Existing WHAXON tranche passed Foundation 48919280371 and native 48919280398 at 5439a8a. Initial G02 systems Foundation 48919638378 passed at a0629bf.
+
+G02 implementation acceptance matrix: [G02_ACCEPTANCE.md](G02_ACCEPTANCE.md). Earlier Foundation and native runs passed at a93981f; final expanded cross-platform native and Foundation evidence pending. Exact Monaco visual signoff remains G06 and release-wide accessibility/performance G09.

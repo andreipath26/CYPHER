@@ -34,3 +34,5 @@ func NewRecovery(p ProfileProvider,message string)*Bridge{
 }
 func(b *Bridge)RecoveryStatus()string{b.mu.Lock();defer b.mu.Unlock();return b.recovery}
 func NewRecovered(e *engine.Engine,ready func(),p ProfileProvider)*Bridge{b:=NewWithProfiles(e,ready,p);b.recovery="Previous valid save recovered; damaged original preserved.";return b}
+
+func(b *Bridge)RecoveryRequired()bool{b.mu.Lock();defer b.mu.Unlock();return b.recoveryOnly}

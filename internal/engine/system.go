@@ -22,6 +22,7 @@ func initSystem(s *State){
  s.Files[Vault]=Node{Directory:true,Owner:"operative",Mode:0700}
 }
 func Migrate(s State)(State,error){
+ if s.Files==nil{return State{},fmt.Errorf("missing virtual filesystem")}
  if s.Version==1{
   if s.System.Edition!=""{return State{},fmt.Errorf("unexpected legacy system state")}
   // Preserve any pre-existing user Vault rather than silently overwrite it.
