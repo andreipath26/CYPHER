@@ -114,3 +114,7 @@ Preserve all 55 authored operations. Populate substantive interviews, independen
 
 ## Independent intelligence assets (v0.7.1)
 See INTELLIGENCE_ASSETS.md. Vance contributes behavioral insight and Act V/VI revelation; Shaw field observations and dismissed-case history; Ruiz transactional access and failed Barcelona operation. Introduce without altering the working launch 14+6 selection. X-NZ01/X-ES01 supplemental post-launch operations; preserve all catalog IDs and anchor outcomes. All mandatory deductions remain independently solvable.
+
+
+## Current implementation boundary
+G05 includes training-world events and independent contacts, not campaign missions or character secret reveals. G06–G08 must instantiate selected launch cases and validate all required branches. The selected 14+6 launch catalog and planned full expansion catalog remain unchanged. [Status](IMPLEMENTATION_STATUS.md).

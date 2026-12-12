@@ -38,3 +38,7 @@ Every retained case/material branch, 24 anchor paths, all endings in both interf
 
 ## Independent asset integration
 Retain working 14+6 release scope. Introduce Vance, Shaw and Ruiz through OS correspondence, selected interviews and sourced contributions; Vance's Act V/VI disclosure follows authored gates. NZ/Spain full operations are post-launch. See INTELLIGENCE_ASSETS.md. Do not add mandatory physical scenes or let asset opinions replace evidence.
+
+
+## Engineering baseline — 2026-12-12
+G01–G04 launch engineering accepted, G05 partially implemented. No playable campaign or first-three-hours playtest exists. Rules and first neural benchmark have measured engineering evidence, not human acceptance. Launch scope, external checkpoints and expansion deferrals remain unchanged. [Current status](IMPLEMENTATION_STATUS.md).

@@ -19,3 +19,7 @@ Owner-approved source/asset license policy; final per-platform module/OS depende
 Native module and checksum files are committed from matching macOS/Windows CI output; lock changes require explicit review. Build-time inventory is not final distribution clearance.
 
 See the [repository rights notice](../RIGHTS.md). G01 development policy is established; G10 release clearance remains mandatory.
+
+
+## Evaluation-only model artifacts
+The development dialogue benchmark uses official Qwen2.5-0.5B-Instruct-GGUF (declared Apache-2.0) and llama.cpp b13171 (MIT). Pinned URLs/checksums are documented in MARLOWE_EVALUATION.md. Weights/runtime are not bundled in CYPHER; release-specific licenses, source/notice obligations, actual binary dependencies, model and voice assets require G10 review. Evaluation success is not redistribution clearance.

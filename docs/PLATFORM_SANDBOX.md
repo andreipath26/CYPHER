@@ -72,3 +72,7 @@ G02: persistent profiles/workstations, contract isolation/event model and nested
 
 ## Deep simulation extension
 [DEEP_SIMULATION.md](DEEP_SIMULATION.md) is normative for independent NPCs, fictional hidden network, reconnaissance app, interviews, virtual home, software vendors, economy, playable perspectives, news broadcasts, incidents, report rubric, museum, procedural director, historical editions and diegetic UI. Reconnaissance is an additional functional native application. All earlier requirements remain; no live feeds, external operations or host access.
+
+
+## Current implementation boundary
+Launch engineering includes the fictional credit/favor ledger, contacts and scoped source consultations; the deeper sandbox and specialist applications remain expansion requirements except where a launch mission requires them. [Status](IMPLEMENTATION_STATUS.md).

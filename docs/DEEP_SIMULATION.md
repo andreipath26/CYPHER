@@ -49,3 +49,7 @@ No traditional game menus during normal gameplay. System operations for save/loa
 
 ## Release and verification
 G02 foundation: NPC/world event schemas, virtual home, fault/recovery state, diegetic settings/save and edition metadata. G03 app layer: home operations, hidden browser shell, software vendors, incident tools, system menus. G04 reasoning layer: reconnaissance workstation, quality rubric and source-backed media. G05 world: NPC schedules, interview engine, economy, media, vendor/hidden-network content, director prototype. G06–G07: populate original/expanded campaign with functional incidents, interviews, quality feedback, recon/media and independent characters. G08: director interconnected case families, museum, at least one historical playable perspective, era reference pack, ending-aware economy. G09: end-to-end app, report, interview, procedural 1,000-seed, media, economic, incident, save, accessibility and diegetic UX acceptance. G10: publish licenses, SDK edition capability docs, packages and release evidence. Full historical edition campaigns post-v1.0. All gates remain open until implementation and test evidence exist.
+
+
+## Current implementation boundary
+Current implementation is the narrower G05 foundation: scheduled contacts, consented consultations, fictional news, formal correspondence and limited ledger. Deep NPC simulation, procedural cases, historical editions and additional specialist applications remain planned. [Status](IMPLEMENTATION_STATUS.md).
