@@ -94,22 +94,22 @@ func validateInvestigation(s State)error{
  return nil
 }
 func investigate(s *State,a Action)(string,error){
- if a.Kind=="whaxon.catalog"{return caseJSON([]CaseSummary{{labID,"Provenance training assessment"},{proofID,"Composite provenance training"}}),nil}
+ if a.Kind=="whaxon.catalog"{return caseJSON([]CaseSummary{{labID,"Provenance training assessment"},{proofID,"Composite provenance training"},{monacoID,"The Midnight Auction — Monaco"}}),nil}
  if a.Kind=="whaxon.archive"{return caseJSON(archiveSummaries(*s)),nil}
  if a.Kind=="whaxon.archive.artifact"{v,e:=archivedSource(*s,a.Path,a.Target);if e!=nil{return "",e};return v.Text,nil}
  if a.Kind=="whaxon.archive.proof"{return archivedProof(*s,a)}
  if a.Kind=="whaxon.archive.read"{for _,v:=range s.CaseArchive{if v.Attempt==a.Target{return v.Report,nil}};return "",fmt.Errorf("unknown archive entry")}
  if a.Kind=="whaxon.export"{if !a.Enabled||s.Investigation==nil||s.Investigation.Submitted==""{return "",fmt.Errorf("submitted report and explicit export confirmation required")};p,e:=Resolve(s.CWD,a.Path);if e!=nil||!strings.HasPrefix(p,Home+"/Evidence/"){return "",fmt.Errorf("export to virtual Evidence directory")};return apply(s,Action{Kind:"file.create",ID:a.ID,Path:p,Text:report(*s)})}
  if a.Kind=="whaxon.start"{
-  id:=a.Target;if id==""{id=labID};d,ok:=caseDef(id);if !ok||validateDefinition(d)!=nil{return "",fmt.Errorf("unknown or invalid authored case")};if s.Investigation!=nil{if err:=archiveCase(s);err!=nil{return "",err}}
+  id:=a.Target;if id==""{id=labID};d,ok:=caseDef(id);if !ok||validateDefinition(d)!=nil{return "",fmt.Errorf("unknown or invalid authored case")};if id==monacoID&&(s.Mission==nil||s.Mission.Status!="ACTIVE"||s.Mission.Attempt!=a.ID){return "",fmt.Errorf("accept the formal Monaco contract first")};if s.Investigation!=nil{if s.Investigation.ID==monacoID{return "",fmt.Errorf("Monaco investigation remains available in this campaign slice")};if err:=archiveCase(s);err!=nil{return "",err}}
   seedCase(s,d);s.Investigation=&Investigation{ID:id,Attempt:a.ID,Reads:map[string]bool{},Findings:map[string]Finding{},Links:map[string]string{},Seals:[]Seal{},Audit:[]CaseAudit{}}
-  addAudit(s.Investigation,"start",id);handlerProgress(s);return "Training case opened. Read the records in "+d.Root+".",nil
+  addAudit(s.Investigation,"start",id);handlerProgress(s);if id==monacoID{return "VIOLETTA opened. Read the authorized records in "+d.Root+".",nil};return "Training case opened. Read the records in "+d.Root+".",nil
  }
  c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
  switch a.Kind{
  case "whaxon.media.list","whaxon.media.open":return mediaAction(s,a)
  case "whaxon.host":d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(c,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
- case "whaxon.scope":d,_:=caseDef(c.ID);return "TRAINING ONLY\nAuthorized fictional records: "+d.Root+"\nNo network access or real targets.",nil
+ case "whaxon.scope":d,_:=caseDef(c.ID);label:="TRAINING ONLY";if c.ID==monacoID{label="VIOLETTA / AUTHORIZED CONTRACT"};return label+"\nAuthorized fictional records: "+d.Root+"\nNo network access or real targets.",nil
  case "whaxon.network":return caseJSON(publicNetwork(c)),nil
  case "whaxon.index":return caseIndex(c,a.Text),nil
  case "whaxon.timeline":return caseTimeline(c),nil
@@ -140,6 +140,7 @@ func investigate(s *State,a Action)(string,error){
  case "whaxon.link":
   if _,ok:=c.Findings[a.Target];!ok{return "",fmt.Errorf("finding not observed")};switch a.Text{case "supports","contradicts","context":c.Links[a.Target]=a.Text;case "remove":delete(c.Links,a.Target);default:return "",fmt.Errorf("invalid relation")};c.Pending="";addAudit(c,"link",a.Target);return "",nil
  case "whaxon.report.submit":
+  if c.ID==monacoID{return "",fmt.Errorf("use the contract decision controls for Monaco")}
   if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",c.ID);handlerProgress(s);worldProgress(s,"submit");notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
  default:return "",fmt.Errorf("unknown WHAXON action")
  }

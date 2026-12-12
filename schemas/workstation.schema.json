@@ -1920,6 +1920,67 @@
         "News",
         "Attachments"
       ]
+    },
+    "Mission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ID",
+        "Status",
+        "Attempt",
+        "Outcome",
+        "Pending",
+        "Choice",
+        "ElapsedMS",
+        "RecoveryCount"
+      ],
+      "properties": {
+        "ID": {
+          "const": "m01-monaco"
+        },
+        "Status": {
+          "enum": [
+            "OFFERED",
+            "ACTIVE",
+            "RECOVERY",
+            "FAILED",
+            "COMPLETED"
+          ]
+        },
+        "Attempt": {
+          "type": "string"
+        },
+        "Outcome": {
+          "enum": [
+            "",
+            "handed-real",
+            "sent-decoy",
+            "leaked",
+            "gambled"
+          ]
+        },
+        "Pending": {
+          "type": "string"
+        },
+        "Choice": {
+          "enum": [
+            "",
+            "send-a",
+            "send-b",
+            "leak-a"
+          ]
+        },
+        "ElapsedMS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2700000
+        },
+        "RecoveryCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   },
   "required": [

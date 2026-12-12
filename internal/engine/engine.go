@@ -38,7 +38,7 @@ func(e *Engine)dispatchLocked(a Action,generated string)(Result,error){
  if a.Expected!=e.state.Revision{return Result{},fmt.Errorf("stale revision: %d",e.state.Revision)}
  if e.state.Revision==math.MaxUint64{return Result{},fmt.Errorf("revision exhausted")}
  s:=Clone(e.state);var out string;var err error;if generated!=""{out,err=applyNeural(&s,a,generated)}else{out,err=apply(&s,a)};if err!=nil{return Result{},err}
- s.Revision++;recordSystem(&s,a.Kind);s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
+ invalidateMission(&s);s.Revision++;recordSystem(&s,a.Kind);s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
  if err=Validate(s);err!=nil{return Result{},err}
  if e.save!=nil{if err=e.save(Clone(s));err!=nil{return Result{},fmt.Errorf("save failed: %w",err)}}
  e.state=s;return Result{Clone(s),out,false},nil
@@ -50,7 +50,7 @@ func apply(s *State,a Action)(string,error){
  case "boot":if s.Session!="OFF"{return "",fmt.Errorf("already booted")};s.Session="LOGIN";setService(s,"init",true);return "",nil
  case "login":if s.Session!="LOGIN"{return "",fmt.Errorf("not at login")};s.Session="ACTIVE";setService(s,"desktop",true);notice(s,"Workstation session established");return "",nil
  case "unlock":if s.Session!="LOCKED"{return "",fmt.Errorf("not locked")};s.Session="ACTIVE";return "",nil
- case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
+ case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};missionSessionBoundary(s);if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
  }
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
@@ -63,16 +63,17 @@ func apply(s *State,a Action)(string,error){
  case "addon.example","addon.inspect","addon.install","addon.list","addon.activate","addon.disable","addon.remove","addon.rollback","addon.stock":return addonAction(s,a)
  case "file.head","file.tail","file.tree","file.du","system.summary":return utility(s,a)
  case "photo.open":return photo(s,a)
+ case "mission.offer","mission.status","mission.accept","mission.preview","mission.confirm","mission.recover":return missionAction(s,a)
  case "world.contacts","world.calendar","world.news","world.ledger","world.favors","contact.renounce","contact.chat","contact.interview","contact.clear","favor.offer","favor.accept","favor.decline","favor.settle","mail.attachment.list","mail.attachment.read","mail.attachment.save":return worldAction(s,a)
  case "marlowe.history","marlowe.history.read","marlowe.episodes","marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
  case "terminal.exec":return terminal(s,a)
  case "whaxon.media.list","whaxon.media.open","whaxon.media.mark","whaxon.host","whaxon.export","whaxon.archive.read","whaxon.archive.artifact","whaxon.archive.proof","whaxon.catalog","whaxon.archive","whaxon.network","whaxon.index","whaxon.timeline","whaxon.debrief","whaxon.rubric","whaxon.proof.create","whaxon.proof.verify","whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)
  case "file.stat","file.hash","file.hex","file.diff","file.concat.hash","file.grep","file.search":return inspect(*s,a)
- case "lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
- case "logout":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
+ case "lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};missionSessionBoundary(s);if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
+ case "logout":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};missionSessionBoundary(s);if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
  case "tick":
-  if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS
+  if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS;missionTick(s,a.DeltaMS)
   sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
   for len(s.Scheduled)>0&&s.Scheduled[0].Due<=s.TimeMS{notice(s,s.Scheduled[0].Text);s.Scheduled=s.Scheduled[1:]};deliverWorld(s);dialogueTick(s)
  case "schedule.notice":

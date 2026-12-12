@@ -59,6 +59,7 @@ type State struct {
  Clipboard string
  CWD string
  Receipts []Receipt
+ Mission *MissionState `json:",omitempty"`
  Investigation *Investigation
  CaseArchive []ArchivedCase `json:",omitempty"`
  System SystemState
@@ -129,6 +130,6 @@ func Validate(s State)error{
  seen:=map[string]bool{};for _,r:=range s.Receipts{if !validID(r.ID)||seen[r.ID]||r.Revision>s.Revision||len(r.Digest)!=64||len(r.Output)>MaxFile{return fmt.Errorf("invalid receipt")};seen[r.ID]=true}
  seen=map[string]bool{};for _,e:=range s.Scheduled{if !validID(e.ID)||seen[e.ID]||e.Due<s.TimeMS||len(e.Text)>1024{return fmt.Errorf("invalid event")};seen[e.ID]=true}
  for id,p:=range s.Packages{if !validID(id)||p.ID!=id||len(p.Version)>64||len(p.Digest)!=64{return fmt.Errorf("invalid package")}}
- if err:=validateSystem(s);err!=nil{return err};if err:=validateAddons(s);err!=nil{return err};if err:=validateApps(s);err!=nil{return err};if err:=validateMarlowe(s);err!=nil{return err};if err:=validateWorld(s);err!=nil{return err};if err:=validateArchive(s);err!=nil{return err};return validateInvestigation(s)
+ if err:=validateSystem(s);err!=nil{return err};if err:=validateAddons(s);err!=nil{return err};if err:=validateApps(s);err!=nil{return err};if err:=validateMarlowe(s);err!=nil{return err};if err:=validateWorld(s);err!=nil{return err};if err:=validateArchive(s);err!=nil{return err};if err:=validateMission(s);err!=nil{return err};return validateInvestigation(s)
 }
 func validRect(r Rect)bool{return r.X>=0&&r.Y>=0&&r.X<=8192&&r.Y<=8192&&r.Width>=240&&r.Height>=140&&r.Width<=8192&&r.Height<=8192}

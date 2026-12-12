@@ -1,0 +1,99 @@
+package engine
+
+import("fmt";"strings")
+
+const monacoID="m01-monaco"
+const monacoRoot="/opt/bureau/monaco"
+const monacoBudget int64=45*60*1000
+const monacoBrief="VIOLETTA / THE MIDNIGHT AUCTION\nMonaco. A private auction is scheduled for midnight. A stolen Bureau archive is listed under a false provenance. Recover the genuine document before the sale. The catalog is not reliable. Compare independent records before deciding what to deliver. Authorized fictional records are available in WHAXON. The seating register is a useful starting point, not the only route. Do not contact unassigned hosts. Accept the contract in WHAXON when ready."
+type MissionState struct{
+ ID,Status,Attempt,Outcome,Pending,Choice string
+ ElapsedMS int64
+ RecoveryCount int
+}
+func monacoDefinition()CaseDefinition{
+ return CaseDefinition{ID:monacoID,Title:"The Midnight Auction — Monaco",Root:monacoRoot,Version:1,Conclusion:"Independent records establish that the auction archive has conflicting provenance.",Hosts:[]CaseHost{
+ {"auction.example","Auction records",true,[]string{"registry.example","archive.example"}},
+ {"registry.example","Independent registry",true,[]string{"auction.example"}},
+ {"archive.example","Assigned document archive",true,[]string{"auction.example"}},
+ {"private.example","Unassigned private archive",false,nil},
+ },Sources:[]CaseSource{
+ {"document-a","archive.example",monacoRoot+"/lot17-a.txt","VIOLETTA / LOT 17\nTransfer authorization: internal Bureau approval B-417.\nArchive metadata: NIGHTINGALE\n","M01A","Lot 17 A records an internal transfer authorization.","archive-original","VERIFIED",[]string{"document-b"},true},
+ {"document-b","archive.example",monacoRoot+"/lot17-b.txt","VIOLETTA / LOT 17\nTransfer authorization: external collector approval C-209.\nArchive metadata: PUBLIC-CATALOG\n","M01B","Lot 17 B records a conflicting external authorization.","catalog-copy","VERIFIED",[]string{"document-a"},true},
+ {"seating","auction.example",monacoRoot+"/seating.txt","Private viewing seating register\nSeat 4: Bureau liaison, invitation B-417.\nSeat 9: collector representative, invitation C-209.\n","M01C","The seating register associates invitation B-417 with the Bureau liaison.","auction-seating","VERIFIED",[]string{"correspondence"},false},
+ {"correspondence","registry.example",monacoRoot+"/correspondence.txt","Independent courier correspondence\nThe Bureau liaison requested the original authorization B-417 for lot 17. The collector received a catalog copy C-209.\n","M01D","Courier correspondence distinguishes original authorization from catalog copy.","courier-record","VERIFIED",[]string{"seating"},false},
+ {"access-log","auction.example",monacoRoot+"/access-log.txt","Archive access record\nLot 17 A: original import B-417.\nLot 17 B: subsequent catalog export C-209.\n","M01E","The access record distinguishes the original import from the later export.","archive-access","VERIFIED",[]string{"time-register"},false},
+ {"time-register","registry.example",monacoRoot+"/time-register.txt","Independent registry chronology\nOriginal intake: B-417, sequence 101.\nCatalog export: C-209, sequence 102.\n","M01F","Independent chronology corroborates the import/export sequence.","registry-clock","VERIFIED",[]string{"access-log"},false},
+ }}
+}
+func offerMonaco(s *State)error{
+ if s.Mission!=nil{return fmt.Errorf("Monaco contract already issued")}
+ if s.Apps==nil{initApps(s)};if len(s.Apps.Mail)>=64{return fmt.Errorf("mailbox full")}
+ for _,m:=range s.Apps.Mail{if m.ID=="m01-brief"{return fmt.Errorf("briefing already exists")}}
+ s.Mission=&MissionState{ID:monacoID,Status:"OFFERED"}
+ s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"m01-brief",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"VIOLETTA — The Midnight Auction",Body:monacoBrief,Folder:"Inbox"})
+ notice(s,"Secure Mail: operational contract VIOLETTA");return nil
+}
+func missionRoute(s State)string{
+ c:=s.Investigation;if c==nil||c.ID!=monacoID{return ""}
+ sealed:=map[string]bool{};for _,v:=range c.Seals{sealed[v.Record.Finding]=true}
+ social:=sealed["M01C"]&&sealed["M01D"];forensic:=sealed["M01E"]&&sealed["M01F"]
+ if social&&forensic{return "social and forensic"};if social{return "social"};if forensic{return "forensic"};return ""
+}
+func missionChoice(s State,choice string)(string,error){
+ m,c:=s.Mission,s.Investigation
+ if m==nil||m.Status!="ACTIVE"||c==nil||c.ID!=monacoID{return "",fmt.Errorf("active Monaco contract required")}
+ switch choice{
+ case "send-a":if !c.Reads["document-a"]{return "",fmt.Errorf("read the selected document first")};if c.Reads["document-b"]&&missionRoute(s)!=""{return "handed-real",nil};return "gambled",nil
+ case "send-b":if !c.Reads["document-a"]||!c.Reads["document-b"]{return "",fmt.Errorf("compare both documents before deliberately sending the catalog copy")};return "sent-decoy",nil
+ case "leak-a":if !c.Reads["document-a"]{return "",fmt.Errorf("read the selected document first")};return "leaked",nil
+ }
+ return "",fmt.Errorf("unknown document decision")
+}
+func missionToken(s State,choice string)string{return caseDigest([]byte(s.Mission.Attempt+"\n"+choice+"\n"+report(s)))}
+func missionAction(s *State,a Action)(string,error){
+ if a.Kind=="mission.offer"{if e:=offerMonaco(s);e!=nil{return "",e};return "Formal contract delivered to Secure Mail.",nil}
+ m:=s.Mission;if m==nil{return "",fmt.Errorf("no contract issued")}
+ switch a.Kind{
+ case "mission.status":return caseJSON(m),nil
+ case "mission.accept":
+  if !a.Enabled||m.Status!="OFFERED"{return "",fmt.Errorf("confirm the offered contract")}
+  read:=false;for _,v:=range s.Apps.Mail{if v.ID=="m01-brief"&&v.Read{read=true}};if !read{return "",fmt.Errorf("read the formal briefing before accepting")}
+  m.Status="ACTIVE";m.Attempt=a.ID
+  if _,e:=investigate(s,Action{ID:a.ID,Kind:"whaxon.start",Target:monacoID});e!=nil{return "",e}
+  return "VIOLETTA accepted. Authorized records are available in WHAXON.",nil
+ case "mission.preview":
+  if _,e:=missionChoice(*s,a.Target);e!=nil{return "",e};m.Choice=a.Target;m.Pending=missionToken(*s,a.Target)
+  return "Review the selected document and destination. This decision is irreversible. Confirmation token: "+m.Pending,nil
+ case "mission.confirm":
+  if !a.Enabled||m.Pending==""||a.Text!=m.Pending||m.Pending!=missionToken(*s,m.Choice){return "",fmt.Errorf("preview again and explicitly confirm the current decision")}
+  outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice=""
+  // Keep the investigation and evidence available. Do not fabricate a complete signed report.
+  if s.Investigation!=nil{s.Investigation.Pending=""}
+  notice(s,"VIOLETTA: decision recorded. Debrief available.");return "Contract decision recorded: "+outcome,nil
+ case "mission.recover":
+  if !a.Enabled||m.Status!="RECOVERY"||m.RecoveryCount>=1{return "",fmt.Errorf("no recovery window available")}
+  m.Status="ACTIVE";m.ElapsedMS=0;m.RecoveryCount++;return "A delayed private viewing provides a final recovery window. Existing evidence is retained.",nil
+ }
+ return "",fmt.Errorf("unknown mission action")
+}
+func missionTick(s *State,delta int64){
+ m:=s.Mission;if m==nil||m.Status!="ACTIVE"{return};m.ElapsedMS+=delta
+ if m.ElapsedMS>=monacoBudget{m.ElapsedMS=monacoBudget;m.Pending="";m.Choice="";if m.RecoveryCount==0{m.Status="RECOVERY";notice(s,"VIOLETTA: viewing closed. A delayed viewing is available; evidence retained.")}else{m.Status="FAILED";notice(s,"VIOLETTA: final viewing closed. Evidence retained for debrief.")}}
+}
+func validateMission(s State)error{
+ m:=s.Mission;if m==nil{if s.Investigation!=nil&&s.Investigation.ID==monacoID{return fmt.Errorf("missing mission lifecycle")};return nil}
+ if m.ID!=monacoID||m.ElapsedMS<0||m.ElapsedMS>monacoBudget||m.RecoveryCount<0||m.RecoveryCount>1{return fmt.Errorf("invalid mission state")}
+ if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0{return fmt.Errorf("invalid offer")};return nil}
+ if !validID(m.Attempt)||s.Investigation==nil||s.Investigation.ID!=monacoID||s.Investigation.Attempt!=m.Attempt{return fmt.Errorf("mission investigation mismatch")}
+ switch m.Status{case "ACTIVE":if m.ElapsedMS>=monacoBudget{return fmt.Errorf("expired contract")};case "RECOVERY":if m.RecoveryCount!=0||m.ElapsedMS!=monacoBudget{return fmt.Errorf("invalid recovery")};case "FAILED":if m.RecoveryCount!=1||m.ElapsedMS!=monacoBudget{return fmt.Errorf("invalid failure")};case "COMPLETED":switch m.Outcome{case "handed-real","sent-decoy","leaked","gambled":default:return fmt.Errorf("invalid outcome")};default:return fmt.Errorf("invalid mission status")}
+ if m.Status!="COMPLETED"&&m.Outcome!=""{return fmt.Errorf("premature outcome")}
+ if m.Pending!=""{if m.Status!="ACTIVE"||m.Pending!=missionToken(s,m.Choice){return fmt.Errorf("stale mission confirmation")}}else if m.Choice!=""{return fmt.Errorf("orphaned choice")}
+ return nil
+}
+func invalidateMission(s *State){if m:=s.Mission;m!=nil&&m.Pending!=""&&m.Pending!=missionToken(*s,m.Choice){m.Pending="";m.Choice=""}}
+func missionSessionBoundary(s *State){if s.Mission!=nil{s.Mission.Pending="";s.Mission.Choice=""}}
+func missionDebrief(s State)string{
+ m:=s.Mission;if m==nil{return ""};switch m.Outcome{case "handed-real":return "The selected archive was supported by an independent route.";case "sent-decoy":return "You deliberately delivered the catalog copy after comparing both records.";case "leaked":return "You released the selected archive outside the Bureau channel.";case "gambled":return "The original was delivered before independent provenance was fully established."}
+ if m.Status=="RECOVERY"||m.Status=="FAILED"{return "The viewing window elapsed. Previously read records and seals remain intact."};return strings.TrimSpace("Independent provenance route: "+missionRoute(s))
+}

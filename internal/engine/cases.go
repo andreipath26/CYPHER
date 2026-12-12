@@ -34,7 +34,7 @@ func buildDefinitions()[]CaseDefinition{
  {"recon-image","records.example",proofRoot+"/recon.png",sampleReconImage(),"P05","Synthetic image is illustrative; it does not establish a real location.","training-recon","INCONCLUSIVE",[]string{"fragment-a"},false},
  {"calibration","ledger.example",proofRoot+"/calibration.wav",sampleSignal(),"P06","Calibration pulses do not establish authorship.","training-signal","INCONCLUSIVE",[]string{"fragment-b"},false},
  },Proof:&CaseProof{"fragment-a","fragment-b",caseDigest([]byte("abc"))}}
- return []CaseDefinition{legacy,proof}
+ return []CaseDefinition{legacy,proof,monacoDefinition()}
 }
 func caseDef(id string)(CaseDefinition,bool){for _,d:=range definitions(){if d.ID==id{return d,true}};return CaseDefinition{},false}
 func caseSource(c *Investigation,id string,byFinding bool)(CaseSource,bool){d,ok:=caseDef(c.ID);if !ok{return CaseSource{},false};for _,s:=range d.Sources{if (!byFinding&&s.ID==id)||(byFinding&&s.Finding==id){return s,true}};return CaseSource{},false}
