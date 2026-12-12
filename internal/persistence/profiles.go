@@ -5,6 +5,7 @@ import (
  "os"
  "path/filepath"
  "sort"
+ "sync"
 
  "github.com/andreipath26/CYPHER/internal/engine"
 )
@@ -25,10 +26,12 @@ func(p *Profiles)Open(id string)(*engine.Engine,bool,error){
  if _,statErr:=os.Stat(dir);os.IsNotExist(statErr){if e=st.Save(s);e!=nil{return nil,false,e}}
  en,e:=engine.Open(s,st.Save);return en,recovered,e
 }
-// A single native instance owns the profile directory. Crash recovery is explicit:
-// after verifying no CYPHER process is running, remove the empty instance.lock directory.
+// The OS releases this advisory lock when the process exits, including crashes.
+// Keep the lock file rather than unlinking a potentially locked inode.
 func(p *Profiles)Acquire()(func(),error){
- if e:=os.MkdirAll(p.root,0700);e!=nil{return nil,e};lock:=filepath.Join(p.root,"instance.lock")
- if e:=os.Mkdir(lock,0700);e!=nil{return nil,fmt.Errorf("profile directory in use or stale instance.lock: %w",e)}
- return func(){_ = os.Remove(lock)},nil
+ if e:=os.MkdirAll(p.root,0700);e!=nil{return nil,e}
+ f,e:=os.OpenFile(filepath.Join(p.root,"instance.v2.lock"),os.O_CREATE|os.O_RDWR,0600);if e!=nil{return nil,e}
+ if e=lockFile(f);e!=nil{_ = f.Close();return nil,fmt.Errorf("another CYPHER instance owns the profile directory: %w",e)}
+ var once sync.Once
+ return func(){once.Do(func(){_ = unlockFile(f);_ = f.Close()})},nil
 }

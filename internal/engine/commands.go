@@ -1,6 +1,6 @@
 package engine
 import("fmt";"strconv";"strings";"unicode")
-const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
+const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
 func splitCommand(s string)([]string,error){
  if len(s)>4096{return nil,fmt.Errorf("command too long")}
  var args []string;var b strings.Builder;var quote rune;escaped,started:=false,false
@@ -22,6 +22,8 @@ func terminal(s *State,a Action)(string,error){
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
  case "whaxon":return whaxonCommand(s,a,args)
+ case "id":if !exact(0){break};v.Kind="system.identity";return apply(s,v)
+ case "chgrp":if !exact(2){break};v.Kind="file.chgrp";v.Text=args[0];v.Path=args[1];return apply(s,v)
  case "help","pwd","whoami":
   if !exact(0){break};if cmd=="help"{return CommandHelp,nil};if cmd=="pwd"{return s.CWD,nil};return "operative",nil
  case "ls","cd":

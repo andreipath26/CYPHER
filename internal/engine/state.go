@@ -19,6 +19,7 @@ const Home = "/home/operative"
 type Node struct {
  Directory bool `json:"directory"`
  Owner string `json:"owner"`
+ Group string `json:"group,omitempty"`
  Mode uint32 `json:"mode"`
  Text string `json:"text,omitempty"`
  Modified int64 `json:"modified"`
@@ -72,6 +73,8 @@ func New(profile string) State {
  s.Files["/tmp"]=Node{Directory:true,Owner:"operative",Mode:0755}
  for _,p:=range []string{"","/Desktop","/Documents","/Downloads","/Contracts","/Evidence","/Tools","/Inbox","/Archive","/Development","/Personal","/Music","/.config","/.local","/.local/share","/.local/share/cypher","/.local/share/cypher/comms"} { s.Files[Home+p]=Node{Directory:true,Owner:"operative",Mode:0700} }
  s.Files[Home+"/Documents/Welcome.txt"]=Node{Owner:"operative",Mode:0600,Text:"CYPHER OS\nVirtual workstation online. All files and commands are simulated.\n"}
+ s.Files["/etc/passwd"]=Node{Owner:"root",Mode:0444,Text:"root:x:0:0:Virtual system:/root:/bin/false\noperative:x:1000:1000:Operative:/home/operative:/bin/cypher\n"}
+ s.Files["/etc/group"]=Node{Owner:"root",Mode:0444,Text:"root:x:0:\noperative:x:1000:operative\nbureau:x:1001:operative\n"}
  s.Files["/etc/os-release"]=Node{Owner:"root",Mode:0644,Text:"NAME=CYPHER OS\nVERSION=development\n"}
  s.Processes["init"]=Process{"init","Virtual init",false,16}
  s.Processes["desktop"]=Process{"desktop","Desktop session",false,32}
@@ -87,7 +90,8 @@ func Resolve(cwd,p string)(string,error){
  if !strings.HasPrefix(p,"/"){p=path.Join(cwd,p)}
  return path.Clean(p),nil
 }
-func access(n Node,bit uint32)bool { if n.Owner=="operative"{return n.Mode&(bit<<6)!=0};return n.Mode&bit!=0 }
+func nodeGroup(n Node)string{if n.Group!=""{return n.Group};return n.Owner}
+func access(n Node,bit uint32)bool { if n.Owner=="operative"{return n.Mode&(bit<<6)!=0};g:=nodeGroup(n);if g=="bureau"||g=="operative"{return n.Mode&(bit<<3)!=0};return n.Mode&bit!=0 }
 func traverse(s State,p string)error{
  if err:=volumeAccess(s,p);err!=nil{return err}
  for q:=path.Dir(p);;q=path.Dir(q){n,ok:=s.Files[q];if !ok||!n.Directory||!access(n,1){return fmt.Errorf("directory inaccessible: %s",q)};if q=="/"{break}}
@@ -110,7 +114,7 @@ func Validate(s State)error{
  if s.Files==nil||s.Windows==nil||s.Processes==nil||s.Trash==nil||s.Packages==nil{return fmt.Errorf("missing state maps")}
  if len(s.Files)>MaxNodes||len(s.Trash)>128||len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20||len(s.Notices)>128||len(s.Scheduled)>128||totalBytes(s)>MaxBytes{return fmt.Errorf("state limit exceeded")}
  if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
- checkNode:=func(p string,n Node)error{q,err:=Resolve("/",p);if err!=nil||q!=p||!strings.HasPrefix(p,"/")||n.Mode>0777||(n.Owner!="root"&&n.Owner!="operative")||len(n.Text)>MaxFile||!utf8.ValidString(n.Text)||(n.Directory&&n.Text!="")||n.Modified<0||n.Modified>s.TimeMS{return fmt.Errorf("invalid node %s",p)};return nil}
+ checkNode:=func(p string,n Node)error{q,err:=Resolve("/",p);if err!=nil||q!=p||!strings.HasPrefix(p,"/")||n.Mode>0777||(n.Owner!="root"&&n.Owner!="operative")||(nodeGroup(n)!="root"&&nodeGroup(n)!="operative"&&nodeGroup(n)!="bureau")||len(n.Text)>MaxFile||!utf8.ValidString(n.Text)||(n.Directory&&n.Text!="")||n.Modified<0||n.Modified>s.TimeMS{return fmt.Errorf("invalid node %s",p)};return nil}
  for p,n:=range s.Files{if err:=checkNode(p,n);err!=nil{return err};if p!="/"{if parent,ok:=s.Files[path.Dir(p)];!ok||!parent.Directory{return fmt.Errorf("missing parent %s",p)}}}
  for _,p:=range []string{"/",Home,"/tmp","/etc","/home","/root"}{if !s.Files[p].Directory{return fmt.Errorf("missing required directory %s",p)}}
  if n,err:=Read(s,s.CWD);err!=nil||!n.Directory||!access(n,1){return fmt.Errorf("invalid working directory")}

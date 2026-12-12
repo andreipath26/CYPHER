@@ -53,6 +53,7 @@ func apply(s *State,a Action)(string,error){
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
  case "notices.clear":s.Notices=nil
+ case "system.identity":return "operative (uid 1000) · groups: operative, bureau · no real host privileges",nil
  case "system.resources":b,_:=json.Marshal(Resources(*s));return string(b),nil
  case "extension.list","extension.pin","extension.unpin":return extensionAction(s,a)
  case "volume.lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;if volumePath(s.CWD){s.CWD=Home}
@@ -81,7 +82,7 @@ func apply(s *State,a Action)(string,error){
  case "settings.font":if a.Number<10||a.Number>24{return "",fmt.Errorf("invalid font size")};s.Settings.FontSize=a.Number
  case "clipboard.set":s.Clipboard=a.Text
  case "clipboard.get":return s.Clipboard,nil
- case "file.list","file.read","file.cwd","file.mkdir","file.create","file.write","file.trash","file.move","file.copy","file.chmod":
+ case "file.list","file.read","file.cwd","file.mkdir","file.create","file.write","file.trash","file.move","file.copy","file.chmod","file.chgrp":
   p,err:=Resolve(s.CWD,a.Path);if err!=nil{return "",err}
   switch a.Kind {
   case "file.list":entries,err:=List(*s,p);return strings.Join(entries,"\n"),err
@@ -89,11 +90,13 @@ func apply(s *State,a Action)(string,error){
   case "file.cwd":n,err:=Read(*s,p);if err!=nil||!n.Directory||!access(n,1){return "",fmt.Errorf("directory inaccessible")};s.CWD=p;return p,nil
   case "file.mkdir","file.create","file.write":
    if err:=writableParent(*s,p);err!=nil{return "",err};old,exists:=s.Files[p];if exists&&(a.Kind!="file.write"||old.Directory||!access(old,2)){return "",fmt.Errorf("file exists or not writable")}
-   n:=Node{Directory:a.Kind=="file.mkdir",Owner:"operative",Mode:0600,Modified:s.TimeMS};if n.Directory{n.Mode=0700}else{n.Text=a.Text};if exists{n.Owner=old.Owner;n.Mode=old.Mode};s.Files[p]=n
+   n:=Node{Directory:a.Kind=="file.mkdir",Owner:"operative",Mode:0600,Modified:s.TimeMS};if n.Directory{n.Mode=0700}else{n.Text=a.Text};if exists{n.Owner=old.Owner;n.Mode=old.Mode;n.Group=old.Group};s.Files[p]=n
+  case "file.chgrp":
+   if p==Vault||!mutable(p)||traverse(*s,p)!=nil||(a.Text!="operative"&&a.Text!="bureau"){return "",fmt.Errorf("permission denied")};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("permission denied")};n.Group=a.Text;n.Modified=s.TimeMS;s.Files[p]=n
   case "file.chmod":
    if p==Vault||!mutable(p)||traverse(*s,p)!=nil||a.Number<0||a.Number>0777{return "",fmt.Errorf("permission denied")};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("permission denied")};n.Mode=uint32(a.Number);n.Modified=s.TimeMS;s.Files[p]=n
   case "file.copy":
-   if p=="/"||p==Home||p==Vault{return "",fmt.Errorf("protected source")};if _,err:=Read(*s,p);err!=nil{return "",err};dest,err:=Resolve(s.CWD,a.Target);if err!=nil{return "",err};if dest==p||strings.HasPrefix(dest,p+"/"){return "",fmt.Errorf("invalid destination")};if err=writableParent(*s,dest);err!=nil{return "",err};nodes:=map[string]Node{};for k:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){v,err:=Read(*s,k);if err!=nil||(v.Directory&&!access(v,1)){return "",fmt.Errorf("source inaccessible")};q:=dest+strings.TrimPrefix(k,p);if _,exists:=s.Files[q];exists{return "",fmt.Errorf("destination exists")};v.Owner="operative";if v.Directory{v.Mode=0700}else{v.Mode=0600};v.Modified=s.TimeMS;nodes[q]=v}};for k,v:=range nodes{s.Files[k]=v}
+   if p=="/"||p==Home||p==Vault{return "",fmt.Errorf("protected source")};if _,err:=Read(*s,p);err!=nil{return "",err};dest,err:=Resolve(s.CWD,a.Target);if err!=nil{return "",err};if dest==p||strings.HasPrefix(dest,p+"/"){return "",fmt.Errorf("invalid destination")};if err=writableParent(*s,dest);err!=nil{return "",err};nodes:=map[string]Node{};for k:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){v,err:=Read(*s,k);if err!=nil||(v.Directory&&!access(v,1)){return "",fmt.Errorf("source inaccessible")};q:=dest+strings.TrimPrefix(k,p);if _,exists:=s.Files[q];exists{return "",fmt.Errorf("destination exists")};v.Owner="operative";v.Group="operative";if v.Directory{v.Mode=0700}else{v.Mode=0600};v.Modified=s.TimeMS;nodes[q]=v}};for k,v:=range nodes{s.Files[k]=v}
   case "file.trash","file.move":
    if err:=writableParent(*s,p);err!=nil{return "",err};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("not movable")};if s.CWD==p||strings.HasPrefix(s.CWD,p+"/"){return "",fmt.Errorf("working directory in use")}
    nodes:=map[string]Node{};for k,v:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){if v.Owner!="operative"{return "",fmt.Errorf("protected descendant")};nodes[k]=v}}

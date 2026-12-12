@@ -54,7 +54,7 @@ func(s *Store)Load(profile string)(engine.State,bool,error){
 func atomic(p string,b []byte)error{
  f,err:=os.CreateTemp(filepath.Dir(p),".cypher-");if err!=nil{return err};name:=f.Name();defer os.Remove(name)
  if err=f.Chmod(0600);err==nil{_,err=f.Write(b)};if err==nil{err=f.Sync()};ce:=f.Close();if err==nil{err=ce};if err!=nil{return err}
- if err=os.Rename(name,p);err!=nil{return err}
+ if err=replaceFile(name,p);err!=nil{return err}
  // Best-effort directory sync after successful replacement; never report failure
  // after committing the rename, which would desynchronize in-memory state.
  if runtime.GOOS!="windows"{if dir,e:=os.Open(filepath.Dir(p));e==nil{_ = dir.Sync();_ = dir.Close()}}

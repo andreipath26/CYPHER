@@ -167,6 +167,13 @@
           "modified": {
             "type": "integer",
             "minimum": 0
+          },
+          "group": {
+            "enum": [
+              "root",
+              "operative",
+              "bureau"
+            ]
           }
         },
         "required": [
@@ -215,6 +222,13 @@
                 "modified": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "group": {
+                  "enum": [
+                    "root",
+                    "operative",
+                    "bureau"
+                  ]
                 }
               },
               "required": [
