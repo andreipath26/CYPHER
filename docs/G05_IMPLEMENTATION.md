@@ -47,3 +47,5 @@ G05 continuity tranche: bounded persisted transcript segments (16 × 32 older ex
 
 ## Full hybrid engineering comparison
 The new G05 full hybrid acceptance workflow runs all 120 isolated prompts, 20×30 and 5×200 sessions through the actual Go engine, desktop adapter and pinned llama-server. Five independent shards each run 344 turns, compare delivered authored/rules replies, reopen checksummed profile saves midway, record routing and latency, and reject any dialogue change to authoritative files, investigation or world. Actual outputs are archived by CI. This does not substitute for external human ratings; corpus is still draft. CI pending.
+
+Native UI now exposes older transcript segments and topical episode notes, and routes ordinary one-shot Marlowe shell dialogue through the same experimental adapter while reserved administrative commands stay deterministic. Actual Linux native-model smoke is a separate pinned-model workflow; it requires at least one accepted neural response and a successful concurrent virtual file operation. Windows/macOS stock native smoke remains separate. CI pending.

@@ -48,3 +48,11 @@ func applyNeural(s *State,a Action,reply string)(string,error){
  appendDialogue(s,a.Text,reply)
  return reply,nil
 }
+
+// Parse the shell command with the same grammar used by the terminal.
+// Reserved administrative subcommands remain deterministic typed actions.
+func TerminalDialogueText(line string)(string,error){
+ args,e:=splitCommand(line);if e!=nil{return "",e};if len(args)<2||args[0]!="marlowe"{return "",nil}
+ switch args[1]{case "memory","history","episodes","forget","proactive","export","confront":return "",nil}
+ return strings.Join(args[1:]," "),nil
+}

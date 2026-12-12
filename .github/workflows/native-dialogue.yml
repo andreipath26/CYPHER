@@ -1,0 +1,57 @@
+name: G05 real-model native smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-dialogue.yml'
+      - 'internal/inference/**'
+      - 'internal/desktop/dialogue.go'
+      - 'internal/engine/hybrid.go'
+      - 'native/main.go'
+permissions:
+  contents: read
+jobs:
+  native-dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+      - name: Acquire pinned evaluation-only CPU artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/marlowe-model"
+          cd "$RUNNER_TEMP/marlowe-model"
+          curl --fail --location --retry 3 --max-time 240 -o llama.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz
+          echo '9dfd06783e12d2d03db426fa77497f380acea847b8b3ce1c24b9d6b11b401e9b  llama.tar.gz' | sha256sum -c -
+          tar -xzf llama.tar.gz
+          curl --fail --location --retry 3 --max-time 480 -o model.gguf https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/df5bf01389a39c743ab467d734bf501681e041c5/qwen2.5-0.5b-instruct-q4_k_m.gguf
+          echo '74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db  model.gguf' | sha256sum -c -
+      - working-directory: native
+        run: go build -mod=readonly -tags production,desktop,webkit2_41 -o cypher .
+      - name: Actual model and native DOM interaction
+        working-directory: native
+        run: |
+          SERVER=$(find "$RUNNER_TEMP/marlowe-model" -type f -name llama-server -print -quit)
+          test -n "$SERVER"
+          export LD_LIBRARY_PATH="$(dirname "$SERVER")"
+          SHA=$(sha256sum "$SERVER" | cut -d " " -f 1)
+          setsid xvfb-run -a ./cypher --dialogue-smoke --dialogue-runtime "$SERVER" --dialogue-runtime-sha256 "$SHA" --dialogue-model "$RUNNER_TEMP/marlowe-model/model.gguf" >hybrid-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 180); do
+            if grep -q CYPHER_NATIVE_HYBRID_SMOKE_OK hybrid-smoke.log; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          cat hybrid-smoke.log
+          grep -q CYPHER_NATIVE_HYBRID_SMOKE_OK hybrid-smoke.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g05-native-model-smoke
+          path: native/hybrid-smoke.log
