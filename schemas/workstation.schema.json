@@ -1633,6 +1633,20 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 7
+              },
+              "Status": {
+                "enum": [
+                  "active",
+                  "withdrawn",
+                  "burned"
+                ]
+              },
+              "StatusReason": {
+                "const": "training-renunciation"
+              },
+              "StatusMS": {
+                "type": "integer",
+                "minimum": 0
               }
             },
             "required": [

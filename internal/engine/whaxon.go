@@ -113,13 +113,14 @@ func investigate(s *State,a Action)(string,error){
  case "whaxon.network":return caseJSON(publicNetwork(c)),nil
  case "whaxon.index":return caseIndex(c,a.Text),nil
  case "whaxon.timeline":return caseTimeline(c),nil
+ case "whaxon.debrief":return coverageDebrief(*s),nil
  case "whaxon.rubric":return caseJSON(rubric(*s)),nil
  case "whaxon.findings":var b strings.Builder;for _,d:=range caseSources(c){if f,ok:=c.Findings[d.Finding];ok{fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation)}};return b.String(),nil
  case "whaxon.evidence":if e:=checkChain(*s);e!=nil{return "",e};b,_:=json.MarshalIndent(c.Seals,"","  ");return string(b),nil
  case "whaxon.audit":b,_:=json.MarshalIndent(c.Audit,"","  ");return string(b),nil
  case "whaxon.report.preview":
   if c.Submitted==""{c.Pending="";if coverage(*s){c.Pending=reportToken(*s)}}
-  return report(*s),nil
+  if !coverage(*s){return "Coverage: INCOMPLETE.\n"+coverageDebrief(*s),nil};return report(*s),nil
  }
  if c.Submitted!=""{return "",fmt.Errorf("report already submitted; case is read-only")}
  // Reserve capacity for observations and mandatory completion. Optional edits are bounded.

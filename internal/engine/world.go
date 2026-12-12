@@ -9,7 +9,7 @@ var contacts=[]ContactDef{
  {"ruiz","Inspector Mateo Ruiz","THE FIXER","Barcelona","Transactional fictional police contact"},
 }
 func contactDef(id string)(ContactDef,bool){for _,d:=range contacts{if d.ID==id{return d,true}};return ContactDef{},false}
-type ContactState struct{ Respect,Trust,Familiarity,Tension,Debt int; NextSequence uint64; Messages []ContactMessage; ConsultedAttempt string `json:",omitempty"`; ReactionMask uint8 `json:",omitempty"` }
+type ContactState struct{ Status,StatusReason string `json:",omitempty"`; StatusMS int64 `json:",omitempty"`; Respect,Trust,Familiarity,Tension,Debt int; NextSequence uint64; Messages []ContactMessage; ConsultedAttempt string `json:",omitempty"`; ReactionMask uint8 `json:",omitempty"` }
 type ContactMessage struct{ Sequence uint64; TimeMS int64; Sender,Text,Source string }
 type WorldEvent struct{ ID,Kind,Contact,Text string; Due int64 }
 type LedgerEntry struct{ ID,Reason string; TimeMS int64; Amount int }
@@ -38,7 +38,7 @@ func ensureWorld(s *State)*WorldState{if s.World==nil{s.World=newWorld(*s)};retu
 func contactAvailable(s State,id string)bool{
  // Availability follows virtual time, not the user's location or real time.
  // Each independent asset has a predictable short off-duty interval.
- minutes:=s.TimeMS/60000;switch id{case "vance":return minutes%12<10;case "shaw":return (minutes+2)%12<10;case "ruiz":return (minutes+4)%12<10};return false
+ if s.World!=nil&&sourceClosed(s.World.Contacts[id]){return false};minutes:=s.TimeMS/60000;switch id{case "vance":return minutes%12<10;case "shaw":return (minutes+2)%12<10;case "ruiz":return (minutes+4)%12<10};return false
 }
 type PublicContact struct{ ContactDef; Available bool; State ContactState }
 func publicContacts(s State)[]PublicContact{out:=[]PublicContact{};if s.World==nil{return out};for _,d:=range contacts{out=append(out,PublicContact{d,contactAvailable(s,d.ID),s.World.Contacts[d.ID]})};return out}
@@ -78,7 +78,7 @@ func deliverWorld(s *State){
  w:=ensureWorld(s);sort.Slice(w.Events,func(i,j int)bool{if w.Events[i].Due==w.Events[j].Due{return w.Events[i].ID<w.Events[j].ID};return w.Events[i].Due<w.Events[j].Due})
  remaining:=[]WorldEvent{};for _,v:=range w.Events{if v.Due>s.TimeMS{remaining=append(remaining,v);continue};if w.Delivered[v.ID]{continue}
  switch v.Kind{
- case "reply","reaction":if !contactAvailable(*s,v.Contact){if s.TimeMS<=math.MaxInt64-60000{v.Due=s.TimeMS+60000;remaining=append(remaining,v);continue}};if v.Kind=="reaction"{appendContact(s,v.Contact,v.Contact,v.Text,"");notice(s,"Secure Messenger: contact update")}else{deliverContact(s,v.Contact,v.Text,"")}
+ case "reply","reaction":if sourceClosed(w.Contacts[v.Contact]){continue};if !contactAvailable(*s,v.Contact){if s.TimeMS<=math.MaxInt64-60000{v.Due=s.TimeMS+60000;remaining=append(remaining,v);continue}};if v.Kind=="reaction"{appendContact(s,v.Contact,v.Contact,v.Text,"");notice(s,"Secure Messenger: contact update")}else{deliverContact(s,v.Contact,v.Text,"")}
  case "mail":
   if s.Apps!=nil&&len(s.Apps.Mail)<64{exists:=false;for _,m:=range s.Apps.Mail{if m.ID=="g05-reference"{exists=true}};if !exists{body:="Attached: reference guide to independent records and confidence. This is training material, not an operational assignment.";s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"g05-reference",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"Source provenance reference",Body:body,Folder:"Inbox"});text:="BUREAU REFERENCE / SOURCE PROVENANCE\nDistinguish observations, inferred claims and independently corroborated evidence. Hashes establish byte integrity, not authorship or truth.\n";w.Attachments["g05-reference"]=[]MailAttachment{{"provenance","provenance-guide.txt",text,caseDigest([]byte(text))}};notice(s,"Secure Mail: new formal reference")}}
  case "news":if len(w.News)<32{w.News=append(w.News,Bulletin{v.ID,"Training library updated",v.Text,s.TimeMS});notice(s,"Fictional bulletin updated")}
@@ -101,8 +101,9 @@ func worldAction(s *State,a Action)(string,error){
  case "world.news":return caseJSON(w.News),nil
  case "world.ledger":return caseJSON(struct{Balance int;Entries []LedgerEntry}{w.Balance,w.Ledger}),nil
  case "world.favors":return caseJSON(w.Favors),nil
+ case "contact.renounce":if !a.Enabled||s.Investigation==nil||s.Investigation.Submitted!=""||w.Contacts[a.Target].ConsultedAttempt!=s.Investigation.Attempt{return "",fmt.Errorf("active consultation and explicit confirmation required")};if e:=closeSource(s,a.Target,"withdrawn","training-renunciation");e!=nil{return "",e};return "Cooperation permanently ended in this profile. Existing evidence and alternate records remain available.",nil
  case "contact.chat","contact.interview":
-  if _,ok:=contactDef(a.Target);!ok{return "",fmt.Errorf("unknown independent contact")};q:=strings.TrimSpace(a.Text);if q==""||len(q)>1024||!utf8.ValidString(q){return "",fmt.Errorf("enter a message of 1–1024 bytes")}
+  if _,ok:=contactDef(a.Target);!ok{return "",fmt.Errorf("unknown independent contact")};if sourceClosed(w.Contacts[a.Target]){return "",fmt.Errorf("source has permanently ended cooperation; use independent authorized records")};q:=strings.TrimSpace(a.Text);if q==""||len(q)>1024||!utf8.ValidString(q){return "",fmt.Errorf("enter a message of 1–1024 bytes")}
   if a.Kind=="contact.interview"{
    c:=s.Investigation;if c==nil||!a.Enabled{return "",fmt.Errorf("select evidence and confirm sharing with fictional contact")};d,ok:=caseSource(c,a.Path,false);if !ok||!c.Reads[d.ID]||!checkArtifact(*s,d){return "",fmt.Errorf("only observed authorized case sources may be shared")}
    if !contactAvailable(*s,a.Target){return "",fmt.Errorf("contact temporarily unavailable; no artifact shared")}
@@ -120,7 +121,7 @@ func worldAction(s *State,a Action)(string,error){
   if !a.Enabled{return "",fmt.Errorf("confirmation required")}
   for i,f:=range w.Favors{if f.ID!=a.Target{continue};c:=w.Contacts[f.Contact]
    switch a.Kind{
-   case "favor.accept":if f.Status!="offered"||s.TimeMS>=f.Expires{return "",fmt.Errorf("offer expired or resolved")};if e:=ledger(s,a.ID,"Optional archive consultation",-f.Cost);e!=nil{return "",e};f.Status="accepted";c.Debt++;c.Trust=clamp(c.Trust+2)
+   case "favor.accept":if sourceClosed(c){return "",fmt.Errorf("source cooperation ended")};if f.Status!="offered"||s.TimeMS>=f.Expires{return "",fmt.Errorf("offer expired or resolved")};if e:=ledger(s,a.ID,"Optional archive consultation",-f.Cost);e!=nil{return "",e};f.Status="accepted";c.Debt++;c.Trust=clamp(c.Trust+2)
    case "favor.decline":if f.Status!="offered"{return "",fmt.Errorf("offer not open")};f.Status="declined"
    case "favor.settle":if f.Status!="accepted"||c.Debt<1{return "",fmt.Errorf("no outstanding favor")};f.Status="settled";c.Debt--;c.Respect=clamp(c.Respect+3)
    };w.Contacts[f.Contact]=c;w.Favors[i]=f;return "Fictional favor updated. Authorization unchanged.",nil
@@ -136,7 +137,7 @@ func attachmentMetadata(v []MailAttachment)[]AttachmentInfo{out:=[]AttachmentInf
 func validateWorld(s State)error{
  w:=s.World;if w==nil{return nil}
  if w.Version!=1||len(w.Contacts)!=len(contacts)||w.Delivered==nil||len(w.Delivered)>2||len(w.Events)>64||len(w.Ledger)<1||len(w.Ledger)>128||len(w.Favors)>16||len(w.News)>32||w.Attachments==nil||len(w.Attachments)>1{return fmt.Errorf("invalid world limits")}
- for id,c:=range w.Contacts{if _,ok:=contactDef(id);!ok||len(c.Messages)>80||c.ReactionMask>7||c.ConsultedAttempt==""&&c.ReactionMask!=0||c.ConsultedAttempt!=""&&!validID(c.ConsultedAttempt)||c.Debt<0||c.Debt>16{return fmt.Errorf("invalid contact")};for _,n:=range []int{c.Respect,c.Trust,c.Familiarity,c.Tension}{if n<0||n>100{return fmt.Errorf("invalid contact relationship")}};var prev uint64;for _,m:=range c.Messages{if m.Sequence<=prev||m.Sequence>c.NextSequence||m.TimeMS<0||m.TimeMS>s.TimeMS||m.Sender!="operative"&&m.Sender!=id||m.Text==""||len(m.Text)>2048||len(m.Source)>128{return fmt.Errorf("invalid message")};prev=m.Sequence}}
+ for id,c:=range w.Contacts{if e:=validateSourceStatus(c,s.TimeMS);e!=nil{return e};if _,ok:=contactDef(id);!ok||len(c.Messages)>80||c.ReactionMask>7||c.ConsultedAttempt==""&&c.ReactionMask!=0||c.ConsultedAttempt!=""&&!validID(c.ConsultedAttempt)||c.Debt<0||c.Debt>16{return fmt.Errorf("invalid contact")};for _,n:=range []int{c.Respect,c.Trust,c.Familiarity,c.Tension}{if n<0||n>100{return fmt.Errorf("invalid contact relationship")}};var prev uint64;for _,m:=range c.Messages{if m.Sequence<=prev||m.Sequence>c.NextSequence||m.TimeMS<0||m.TimeMS>s.TimeMS||m.Sender!="operative"&&m.Sender!=id||m.Text==""||len(m.Text)>2048||len(m.Source)>128{return fmt.Errorf("invalid message")};prev=m.Sequence}}
  seen:=map[string]bool{};for _,v:=range w.Events{if !validID(v.ID)||seen[v.ID]||v.Due<s.TimeMS||len(v.Text)>1024||w.Delivered[v.ID]{return fmt.Errorf("invalid world event")};seen[v.ID]=true;switch v.Kind{case "reply":if _,ok:=contactDef(v.Contact);!ok{return fmt.Errorf("invalid reply contact")};case "reaction":if _,ok:=contactDef(v.Contact);!ok||!validReaction(v.Contact,v.Text){return fmt.Errorf("invalid contact reaction")};case "mail":if v.ID!="intro-mail"||v.Contact!=""{return fmt.Errorf("invalid mail event")};case "news":if v.ID!="intro-news"||v.Contact!=""{return fmt.Errorf("invalid news event")};default:return fmt.Errorf("invalid world event kind")}}
  for id,v:=range w.Delivered{if !v||id!="intro-mail"&&id!="intro-news"{return fmt.Errorf("invalid delivery marker")}}
  balance:=0;seen=map[string]bool{};for i,v:=range w.Ledger{if !validID(v.ID)||seen[v.ID]||v.TimeMS<0||v.TimeMS>s.TimeMS||len(v.Reason)>128||v.Amount==0||v.Amount>10000||v.Amount< -10000||i==0&&(v.ID!="opening"||v.Amount!=1000){return fmt.Errorf("invalid ledger")};seen[v.ID]=true;balance+=v.Amount;if balance<0||balance>100000{return fmt.Errorf("invalid balance")}};if balance!=w.Balance{return fmt.Errorf("ledger imbalance")}
@@ -167,7 +168,7 @@ func contactProgress(s *State,kind string){
  if s.Investigation==nil{return};w:=ensureWorld(s);attempt:=s.Investigation.Attempt
  var bit uint8;switch kind{case "seal":bit=1;case "contradiction":bit=2;case "submit":bit=4;default:return}
  for _,d:=range contacts{
-  c:=w.Contacts[d.ID];if c.ConsultedAttempt!=attempt||c.ReactionMask&bit!=0{continue}
+  c:=w.Contacts[d.ID];if sourceClosed(c)||c.ConsultedAttempt!=attempt||c.ReactionMask&bit!=0{continue}
   text:=contactReactions[d.ID][kind]
   if contactAvailable(*s,d.ID){appendContact(s,d.ID,d.ID,text,"");notice(s,"Secure Messenger: contact update")}else{
    if len(w.Events)>=64||s.TimeMS>math.MaxInt64-60000{continue}

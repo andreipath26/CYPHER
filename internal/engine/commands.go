@@ -22,7 +22,7 @@ func terminal(s *State,a Action)(string,error){
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
  case "world":if exact(1){switch args[0]{case "contacts","calendar","news","ledger","favors":v.Kind="world."+args[0];return apply(s,v)}}
- case "contact":if len(args)==3&&args[0]=="chat"{v.Kind="contact.chat";v.Target=args[1];v.Text=args[2];return apply(s,v)};if len(args)==5&&args[0]=="interview"&&args[4]=="confirm"{v.Kind="contact.interview";v.Target=args[1];v.Path=args[2];v.Text=args[3];v.Enabled=true;return apply(s,v)};if len(args)==3&&args[0]=="clear"&&args[2]=="confirm"{v.Kind="contact.clear";v.Target=args[1];v.Enabled=true;return apply(s,v)}
+ case "contact":if len(args)==3&&args[0]=="renounce"&&args[2]=="confirm"{v.Kind="contact.renounce";v.Target=args[1];v.Enabled=true;return apply(s,v)};if len(args)==3&&args[0]=="chat"{v.Kind="contact.chat";v.Target=args[1];v.Text=args[2];return apply(s,v)};if len(args)==5&&args[0]=="interview"&&args[4]=="confirm"{v.Kind="contact.interview";v.Target=args[1];v.Path=args[2];v.Text=args[3];v.Enabled=true;return apply(s,v)};if len(args)==3&&args[0]=="clear"&&args[2]=="confirm"{v.Kind="contact.clear";v.Target=args[1];v.Enabled=true;return apply(s,v)}
  case "favor":if len(args)==2&&args[0]=="offer"{v.Kind="favor.offer";v.Target=args[1];return apply(s,v)};if len(args)==3&&args[2]=="confirm"{switch args[0]{case "accept","decline","settle":v.Kind="favor."+args[0];v.Target=args[1];v.Enabled=true;return apply(s,v)}}
  case "whaxon":return whaxonCommand(s,a,args)
  case "uname","hostname","uptime","ps","free","df":if !exact(0){break};v.Kind="system.summary";v.Target=cmd;return apply(s,v)
@@ -71,7 +71,7 @@ func whaxonCommand(s *State,a Action,args []string)(string,error){
  case "host":if len(args)!=2{break};v.Kind="whaxon.host";v.Target=args[1];return apply(s,v)
  case "export":if len(args)!=3||args[2]!="confirm"{break};v.Kind="whaxon.export";v.Path=args[1];v.Enabled=true;return apply(s,v)
  case "media":if len(args)==2&&args[1]=="list"{v.Kind="whaxon.media.list";return apply(s,v)};if len(args)==3&&args[1]=="open"{v.Kind="whaxon.media.open";v.Target=args[2];out,e:=apply(s,v);if e!=nil{return "",e};var item struct{Record MediaRecord;Data string};if e=json.Unmarshal([]byte(out),&item);e!=nil{return "",e};return caseJSON(item.Record),nil};if len(args)==5&&args[1]=="mark"{n,e:=strconv.Atoi(args[3]);if e!=nil{return "",e};v.Kind="whaxon.media.mark";v.Target=args[2];v.Number=n;v.Text=args[4];return apply(s,v)}
- case "catalog","network","timeline","rubric","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
+ case "catalog","network","timeline","debrief","rubric","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
  case "index":if len(args)!=2{break};v.Kind="whaxon.index";v.Text=args[1];return apply(s,v)
  case "proof":if len(args)==4&&args[1]=="create"{v.Kind="whaxon.proof.create";v.Path=args[2];v.Target=args[3];return apply(s,v)};if len(args)==3&&args[1]=="verify"{v.Kind="whaxon.proof.verify";v.Text=args[2];return apply(s,v)}
  case "validate","seal":if len(args)!=2{break};v.Kind="whaxon."+args[0];v.Target=args[1];return apply(s,v)
