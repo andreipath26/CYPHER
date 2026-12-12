@@ -12,6 +12,8 @@ import (
  "os"
  "path/filepath"
  "runtime"
+ "reflect"
+ "strings"
  "sync"
 
  "github.com/andreipath26/CYPHER/internal/engine"
@@ -32,7 +34,7 @@ func strictJSON(b []byte,v any)error{
   return nil
  }
  if err:=visit(0);err!=nil{return err};if _,err:=d.Token();err!=io.EOF{return fmt.Errorf("trailing data")}
- d=json.NewDecoder(bytes.NewReader(b));d.DisallowUnknownFields();return d.Decode(v)
+ if err:=canonicalFields(b,reflect.TypeOf(v).Elem());err!=nil{return err};d=json.NewDecoder(bytes.NewReader(b));d.DisallowUnknownFields();return d.Decode(v)
 }
 func sum(b []byte)string{h:=sha256.Sum256(b);return hex.EncodeToString(h[:])}
 func decode(b []byte)(engine.State,error){
@@ -68,4 +70,27 @@ func(s *Store)Save(st engine.State)error{
   if err=atomic(s.path+".damaged",old);err!=nil{return err}
  }}else if !errors.Is(e,os.ErrNotExist){return e}
  return atomic(s.path,b)
+}
+
+// Require canonical struct-field spellings and required fields. Map keys remain
+// case-sensitive virtual paths/IDs, unlike encoding/json's struct matching.
+func canonicalFields(raw []byte,t reflect.Type)error{
+ if t==reflect.TypeOf(json.RawMessage{}){return nil}
+ if t.Kind()==reflect.Pointer{if bytes.Equal(bytes.TrimSpace(raw),[]byte("null")){return nil};return canonicalFields(raw,t.Elem())}
+ switch t.Kind(){
+ case reflect.Struct:
+  var m map[string]json.RawMessage;if err:=json.Unmarshal(raw,&m);err!=nil||m==nil{return fmt.Errorf("expected %s object",t.Name())}
+  legacy:=false;if t==reflect.TypeOf(engine.State{}){var v int;_ = json.Unmarshal(m["Version"],&v);legacy=v==1}
+  for i:=0;i<t.NumField();i++{f:=t.Field(i);if !f.IsExported(){continue};parts:=strings.Split(f.Tag.Get("json"),",");name:=parts[0];if name=="-"{continue};if name==""{name=f.Name};optional:=false;for _,p:=range parts[1:]{if p=="omitempty"{optional=true}}
+   if t==reflect.TypeOf(engine.State{})&&(name=="Investigation"||(legacy&&name=="System")){optional=true}
+   v,ok:=m[name];if !ok{if optional{continue};return fmt.Errorf("missing required field %s.%s",t.Name(),name)};delete(m,name)
+   if err:=canonicalFields(v,f.Type);err!=nil{return err}
+  };if len(m)!=0{return fmt.Errorf("unknown or noncanonical field in %s",t.Name())}
+ case reflect.Map:
+  var m map[string]json.RawMessage;if err:=json.Unmarshal(raw,&m);err!=nil{return err};for _,v:=range m{if err:=canonicalFields(v,t.Elem());err!=nil{return err}}
+ case reflect.Slice,reflect.Array:
+  var a []json.RawMessage;if err:=json.Unmarshal(raw,&a);err!=nil{return err};for _,v:=range a{if err:=canonicalFields(v,t.Elem());err!=nil{return err}}
+ default:if bytes.Equal(bytes.TrimSpace(raw),[]byte("null")){return fmt.Errorf("unexpected null %s",t.Kind())}
+ }
+ return nil
 }

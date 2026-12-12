@@ -108,7 +108,7 @@ func apply(s *State,a Action)(string,error){
   }
  case "trash.restore":
   t,ok:=s.Trash[a.Target];if !ok{return "",fmt.Errorf("trash entry missing")};if err:=writableParent(*s,t.Original);err!=nil{return "",err};for p:=range t.Nodes{if _,ok:=s.Files[p];ok{return "",fmt.Errorf("restore conflict")}};for p,n:=range t.Nodes{s.Files[p]=n};delete(s.Trash,a.Target)
- case "trash.purge":if _,ok:=s.Trash[a.Target];!ok||!a.Enabled{return "",fmt.Errorf("purge requires confirmation")};delete(s.Trash,a.Target)
+ case "trash.purge":if t,ok:=s.Trash[a.Target];!ok||!a.Enabled||(s.System.VolumeLocked&&volumePath(t.Original)){return "",fmt.Errorf("purge requires confirmation")};delete(s.Trash,a.Target)
  default:return "",fmt.Errorf("unsupported action: %s",a.Kind)
  };return "",nil
 }

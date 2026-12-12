@@ -73,8 +73,7 @@ func New(profile string) State {
  s.Files["/tmp"]=Node{Directory:true,Owner:"operative",Mode:0755}
  for _,p:=range []string{"","/Desktop","/Documents","/Downloads","/Contracts","/Evidence","/Tools","/Inbox","/Archive","/Development","/Personal","/Music","/.config","/.local","/.local/share","/.local/share/cypher","/.local/share/cypher/comms"} { s.Files[Home+p]=Node{Directory:true,Owner:"operative",Mode:0700} }
  s.Files[Home+"/Documents/Welcome.txt"]=Node{Owner:"operative",Mode:0600,Text:"CYPHER OS\nVirtual workstation online. All files and commands are simulated.\n"}
- s.Files["/etc/passwd"]=Node{Owner:"root",Mode:0444,Text:"root:x:0:0:Virtual system:/root:/bin/false\noperative:x:1000:1000:Operative:/home/operative:/bin/cypher\n"}
- s.Files["/etc/group"]=Node{Owner:"root",Mode:0444,Text:"root:x:0:\noperative:x:1000:operative\nbureau:x:1001:operative\n"}
+ for p,n:=range identityFiles(){s.Files[p]=n}
  s.Files["/etc/os-release"]=Node{Owner:"root",Mode:0644,Text:"NAME=CYPHER OS\nVERSION=development\n"}
  s.Processes["init"]=Process{"init","Virtual init",false,16}
  s.Processes["desktop"]=Process{"desktop","Desktop session",false,32}

@@ -31,7 +31,7 @@ func Migrate(s State)(State,error){
   if existing.Directory{s.Files[Vault]=existing};if volumePath(s.CWD){s.CWD=Home}
   s.Version=Version
  }
- return s,Validate(s)
+ if s.Files!=nil{for p,n:=range identityFiles(){if _,ok:=s.Files[p];!ok{s.Files[p]=n}}};return s,Validate(s)
 }
 func IsProfileID(id string)bool{
  if !validID(id)||len(id)>32||strings.Contains(id,".")||id!=strings.ToLower(id){return false}
@@ -89,3 +89,8 @@ func redactVolumeReceipts(s *State){
  for i:=range s.Receipts{s.Receipts[i].Output=""}
  s.Clipboard=""
 }
+
+func identityFiles()map[string]Node{return map[string]Node{
+ "/etc/passwd":{Owner:"root",Mode:0444,Text:"root:x:0:0:Virtual system:/root:/bin/false\noperative:x:1000:1000:Operative:/home/operative:/bin/cypher\n"},
+ "/etc/group":{Owner:"root",Mode:0444,Text:"root:x:0:\noperative:x:1000:operative\nbureau:x:1001:operative\n"},
+}}
