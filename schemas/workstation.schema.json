@@ -138,7 +138,7 @@
           "Minimized"
         ]
       },
-      "maxProperties": 8
+      "maxProperties": 11
     },
     "Files": {
       "type": "object",
@@ -721,6 +721,171 @@
         "Extensions",
         "Log"
       ]
+    },
+    "Apps": {
+      "type": "object",
+      "properties": {
+        "Mail": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "From": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "To": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Subject": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "Body": {
+                "type": "string",
+                "maxLength": 8192
+              },
+              "Folder": {
+                "enum": [
+                  "Inbox",
+                  "Sent",
+                  "Archive",
+                  "Drafts"
+                ]
+              },
+              "Read": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "ID",
+              "From",
+              "To",
+              "Subject",
+              "Body",
+              "Folder",
+              "Read"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 64
+        },
+        "Draft": {
+          "type": "object",
+          "properties": {
+            "ID": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "From": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "To": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "Subject": {
+              "type": "string",
+              "maxLength": 256
+            },
+            "Body": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "Folder": {
+              "enum": [
+                "Inbox",
+                "Sent",
+                "Archive",
+                "Drafts"
+              ]
+            },
+            "Read": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "ID",
+            "From",
+            "To",
+            "Subject",
+            "Body",
+            "Folder",
+            "Read"
+          ],
+          "additionalProperties": false
+        },
+        "BrowserHistory": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 64
+        },
+        "BrowserIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 63
+        },
+        "Bookmarks": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 16
+        },
+        "Chat": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "properties": {
+              "Player": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "Reply": {
+                "type": "string",
+                "maxLength": 2048
+              }
+            },
+            "required": [
+              "Player",
+              "Reply"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 200
+        }
+      },
+      "required": [
+        "Mail",
+        "Draft",
+        "BrowserHistory",
+        "BrowserIndex",
+        "Bookmarks",
+        "Chat"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

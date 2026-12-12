@@ -1,6 +1,6 @@
 package engine
 import("fmt";"strconv";"strings";"unicode")
-const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
+const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, mail list/read/archive/draft/send, browser go/page/back/forward/search/bookmark, marlowe <message>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
 func splitCommand(s string)([]string,error){
  if len(s)>4096{return nil,fmt.Errorf("command too long")}
  var args []string;var b strings.Builder;var quote rune;escaped,started:=false,false
@@ -22,6 +22,11 @@ func terminal(s *State,a Action)(string,error){
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
  case "whaxon":return whaxonCommand(s,a,args)
+ case "marlowe":if len(args)==0{return "Open the Marlowe tab in Terminal, or type marlowe followed by a message.",nil};v.Kind="marlowe.chat";v.Text=strings.Join(args," ");return apply(s,v)
+ case "mail":
+  if len(args)==1&&args[0]=="list"{v.Kind="mail.list";return apply(s,v)};if len(args)==2&&(args[0]=="read"||args[0]=="archive"){v.Kind="mail."+args[0];v.Target=args[1];return apply(s,v)};if len(args)==4&&args[0]=="draft"{v.Kind="mail.draft";v.Target=args[1];v.Path=args[2];v.Text=args[3];return apply(s,v)};if len(args)==2&&args[0]=="send"&&args[1]=="confirm"{v.Kind="mail.send";v.Enabled=true;return apply(s,v)}
+ case "browser":
+  if len(args)==1&&(args[0]=="page"||args[0]=="back"||args[0]=="forward"||args[0]=="bookmark"){v.Kind="browser."+args[0];return apply(s,v)};if len(args)==2&&(args[0]=="go"||args[0]=="search"){v.Kind="browser."+args[0];v.Target=args[1];v.Text=args[1];return apply(s,v)}
  case "id":if !exact(0){break};v.Kind="system.identity";return apply(s,v)
  case "chgrp":if !exact(2){break};v.Kind="file.chgrp";v.Text=args[0];v.Path=args[1];return apply(s,v)
  case "help","pwd","whoami":

@@ -6,3 +6,5 @@
 .bar:focus-visible{outline:2px solid #9ed5e4;outline-offset:-2px}
 
 .launcher-items{display:grid;gap:4px}.menu{max-height:70vh;max-width:min(400px,90vw);overflow:auto}.menu p{overflow-wrap:anywhere}
+
+.marlowe-line{color:#8ed1e6}.body img{display:block;height:auto}.body textarea{min-height:110px}.body input{min-width:80px}

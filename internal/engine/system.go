@@ -32,7 +32,7 @@ func Migrate(s State)(State,error){
   if existing.Directory{s.Files[Vault]=existing};if volumePath(s.CWD){s.CWD=Home}
   s.Version=Version
  }
- if s.Files!=nil{for p,n:=range identityFiles(){if _,ok:=s.Files[p];!ok{s.Files[p]=n}}};return s,Validate(s)
+ if s.Files!=nil{for p,n:=range identityFiles(){if _,ok:=s.Files[p];!ok{s.Files[p]=n}}};if s.Apps==nil{initApps(&s);seedPhoto(&s)};return s,Validate(s)
 }
 func IsProfileID(id string)bool{
  if !validID(id)||len(id)>32||strings.Contains(id,".")||id!=strings.ToLower(id){return false}

@@ -58,6 +58,8 @@ func apply(s *State,a Action)(string,error){
  case "extension.list","extension.pin","extension.unpin":return extensionAction(s,a)
  case "volume.lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;if volumePath(s.CWD){s.CWD=Home}
  case "volume.unlock":if !a.Enabled{return "",fmt.Errorf("explicit virtual unlock required")};s.System.VolumeLocked=false
+ case "photo.open":return photo(s,a)
+ case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
  case "terminal.exec":return terminal(s,a)
  case "whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)
  case "file.stat","file.hash","file.hex","file.diff","file.concat.hash","file.grep","file.search":return inspect(*s,a)
