@@ -38,9 +38,15 @@ type referenceManifest struct {
 type referenceCampaign struct {
 	SchemaVersion int `json:"schema_version"`
 	CampaignID    string `json:"campaign_id"`
+	Title         string `json:"title"`
+	Description   string `json:"description"`
 	StartMission  string `json:"start_mission"`
 	Missions []struct {
 		ID string `json:"id"`
+		Title string `json:"title"`
+		Act int `json:"act"`
+		Location string `json:"location"`
+		Objective string `json:"objective"`
 		Requires []string `json:"requires"`
 		Sources []struct { ID, Origin, Path string } `json:"sources"`
 		Routes [][]string `json:"routes"`
@@ -53,12 +59,17 @@ type referenceCampaign struct {
 type referenceApp struct {
 	SchemaVersion int `json:"schema_version"`
 	ID string `json:"id"`
+	Title string `json:"title"`
+	Description string `json:"description"`
 	Screens []struct {
 		ID string `json:"id"`
+		Title string `json:"title"`
 		Components []struct {
 			ID string `json:"id"`
 			Type string `json:"type"`
 			Action string `json:"action"`
+			Text string `json:"text"`
+			Label string `json:"label"`
 		} `json:"components"`
 	} `json:"screens"`
 	Actions []string `json:"actions"`
@@ -66,15 +77,21 @@ type referenceApp struct {
 
 type referenceSkin struct {
 	SchemaVersion int `json:"schema_version"`
+	Title string `json:"title"`
 	Tokens map[string]string `json:"tokens"`
+	Typography struct { Scale string `json:"scale"`; FontFamily string `json:"font_family"` } `json:"typography"`
 	Assets []string `json:"assets"`
 }
 
 type referenceHandler struct {
 	SchemaVersion int `json:"schema_version"`
 	ID string `json:"id"`
+	Name string `json:"name"`
+	Summary string `json:"summary"`
 	Compatibility struct { Scope string `json:"scope"`; CanonicalMarlowe string `json:"canonical_marlowe"` } `json:"compatibility"`
+	Persona struct { Voice string `json:"voice"`; Limits []string `json:"limits"` } `json:"persona"`
 	KnowledgePolicy struct { Source string `json:"source"`; RequireObserved bool `json:"require_observed_source_for_case_facts"`; SpoilerBoundary string `json:"spoiler_boundary"` } `json:"knowledge_policy"`
+	Memory struct { ProfileScoped bool `json:"profile_scoped"`; Remember []string `json:"remember"`; ExportRequiresConfirmation bool `json:"export_requires_confirmation"` } `json:"memory"`
 	Rules []struct { ID string `json:"id"`; Event string `json:"event"`; Reply string `json:"reply"` } `json:"rules"`
 	Executable bool `json:"executable"`
 }

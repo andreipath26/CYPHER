@@ -13,6 +13,11 @@ type g07g08Harness struct {
 	seq int
 }
 
+func (h *g07g08Harness) Fatalf(format string, args ...any) {
+	h.t.Helper()
+	h.t.Fatalf(format, args...)
+}
+
 func newG07G08Harness(t *testing.T) *g07g08Harness {
 	t.Helper()
 	s := New("g07-g08-test")
