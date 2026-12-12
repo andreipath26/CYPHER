@@ -91,6 +91,7 @@ type MarloweState struct{
  Generated uint64 `json:",omitempty"`
  Segments []TranscriptSegment `json:",omitempty"`
  Episodes map[string]Episode `json:",omitempty"`
+ Beat *HandlerBeat `json:",omitempty"`
 }
 func newMarlowe(s State)*MarloweState{
  n:=uint64(0);if s.Apps!=nil{n=uint64(len(s.Apps.Chat))}
@@ -106,7 +107,7 @@ func validateMarlowe(s State)error{
  for k,v:=range m.Memories{if !socialKey(k)||len(v.Value)>120||strings.TrimSpace(v.Value)==""||!utf8.ValidString(v.Value)||v.Turn>m.Turn||v.TimeMS<0||v.TimeMS>s.TimeMS{return fmt.Errorf("invalid social memory")}}
  var prev uint64;for _,v:=range m.Events{if v.Sequence<=prev||v.Sequence>m.EventSequence||v.TimeMS<0||v.TimeMS>s.TimeMS||len(v.Reply)>2048||v.Reply==""||!validID(v.Kind){return fmt.Errorf("invalid dialogue event")};prev=v.Sequence}
  for _,v:=range m.Recent{if len(v)>2048{return fmt.Errorf("invalid recent response")}}
- return validateHistory(s)
+ if err:=validateBeat(s);err!=nil{return err};return validateHistory(s)
 }
 func chooseLine(m *MarloweState,id string,lines []string)string{
  // Seeded variation, avoid the most recent eight exact utterances when possible.
@@ -149,6 +150,7 @@ func marloweTurn(s *State,q string)(string,error){
  m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")};m.Turn++;recordSocial(m,q);m.LastSocialMS=s.TimeMS
  var reply string
  if sensitiveTopic(q){reply=chooseLine(m,"boundary",[]string{"I discuss operational facts when they are available through the proper records. I won't speculate about sealed material.","That subject isn't something I can establish from the records available to us. We can discuss something else."});m.Matched++;m.That="boundary"
+ }else if v,ok:=handlerRequest(s,q);ok{reply=v;m.Matched++;m.That="handler-beat"
  }else if diagnosticRequest(q){reply=workstationAdvice(*s);m.Matched++;m.That="diagnostics"
  }else if v,ok:=episodeRecall(s,q);ok{reply=v;m.Matched++;m.That="episode"
  }else if v,ok:=rememberExplicit(s,q);ok{reply=v;m.Matched++;m.That="memory"
@@ -167,7 +169,7 @@ func marloweEvent(s *State,kind string,lines []string,force bool){
  m.Events=append(m.Events,DialogueEvent{m.EventSequence,s.TimeMS,reply,kind});if len(m.Events)>32{m.Events=m.Events[len(m.Events)-32:]};notice(s,"Marlowe: terminal message")
 }
 func dialogueTick(s *State){
- m:=ensureMarlowe(s);if !m.Proactive||s.TimeMS-m.LastSocialMS<180000{return}
+ handlerTick(s);m:=ensureMarlowe(s);if !m.Proactive||s.TimeMS-m.LastSocialMS<180000{return}
  if c:=s.Investigation;c!=nil&&c.Submitted==""{for _,f:=range c.Findings{if f.Verdict=="REFUTED"||f.Verdict=="INCONCLUSIVE"{marloweEvent(s,"idle",[]string{"The assessment contains an unresolved or conflicting claim. Keep the limits visible in the report.","We have conflicting accounts. A tidy story is not necessarily a correct one."},false);return}}}
  if m.Topic=="radio"{marloweEvent(s,"idle",[]string{"I still have that receiver on my bench. You were asking about radios earlier.","That old radio of mine is being stubborn. I suspect it learned from the Bureau."},false);return}
  marloweEvent(s,"idle",[]string{"Quiet for once. I might get that radio working before the next briefing.","The workstation hasn't complained in three minutes. A promising development.","No rush. A considered conclusion is worth more than a quick one.","I've put the kettle on, in the purely metaphorical sense."},false)

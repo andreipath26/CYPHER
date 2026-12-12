@@ -38,3 +38,5 @@ Asset testimony, psychological profiles and field reports are source material, n
 
 ## Current G05 runtime boundary
 The development build has only training assessments, not the campaign lifecycle described above. World scheduling advances with active virtual time; logged-out/off sessions do not accrue real-world absence penalties. Contact messages and scoped consultations are fictional, explicit and separate from findings. An expert interpretation cannot validate evidence, a favor cannot expand authorization, and Marlowe's authored chat cannot grant access or issue a campaign decision. Current story disclosures are not implemented. See [implementation status](IMPLEMENTATION_STATUS.md).
+
+Handler mechanics tranche: separate 90-second four-tier assessment hint clock, reset on actual progress and suppressed when complete or muted. Explicit hint requests remain available. A prerequisite-gated training contradiction exercises the three-second typing/silence beat with persisted observed state; general conversation remains available during the delay. Actual Tangier confrontation and campaign disclosures are not implemented here. CI pending.

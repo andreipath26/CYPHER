@@ -1488,6 +1488,39 @@
             ],
             "additionalProperties": false
           }
+        },
+        "Beat": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Attempt",
+            "ProgressMS",
+            "Tier",
+            "SilenceDue",
+            "SilenceObserved"
+          ],
+          "properties": {
+            "Attempt": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "ProgressMS": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "Tier": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "SilenceDue": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "SilenceObserved": {
+              "type": "boolean"
+            }
+          }
         }
       },
       "required": [

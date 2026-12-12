@@ -48,7 +48,7 @@ func seedLab(s *State){
 }
 func observe(s *State,p string,n Node){
  c:=s.Investigation;if c==nil||c.Submitted!=""{return}
- for _,d:=range caseSources(c){if d.Path!=p||n.Text!=d.Text||c.Reads[d.ID]{continue};c.Reads[d.ID]=true;c.Findings[d.Finding]=Finding{d.Finding,d.ID,d.Observation,"UNVALIDATED"};c.Pending="";addAudit(c,"read",d.ID)}
+ for _,d:=range caseSources(c){if d.Path!=p||n.Text!=d.Text||c.Reads[d.ID]{continue};c.Reads[d.ID]=true;c.Findings[d.Finding]=Finding{d.Finding,d.ID,d.Observation,"UNVALIDATED"};c.Pending="";addAudit(c,"read",d.ID);handlerProgress(s)}
 }
 func verdict(c *Investigation,id string)string{
  if c==nil{return ""};d,ok:=caseSource(c,id,true);if !ok||!c.Reads[d.ID]{return ""}
@@ -103,7 +103,7 @@ func investigate(s *State,a Action)(string,error){
  if a.Kind=="whaxon.start"{
   id:=a.Target;if id==""{id=labID};d,ok:=caseDef(id);if !ok||validateDefinition(d)!=nil{return "",fmt.Errorf("unknown or invalid authored case")};if s.Investigation!=nil{if err:=archiveCase(s);err!=nil{return "",err}}
   seedCase(s,d);s.Investigation=&Investigation{ID:id,Attempt:a.ID,Reads:map[string]bool{},Findings:map[string]Finding{},Links:map[string]string{},Seals:[]Seal{},Audit:[]CaseAudit{}}
-  addAudit(s.Investigation,"start",id);return "Training case opened. Read the records in "+d.Root+".",nil
+  addAudit(s.Investigation,"start",id);handlerProgress(s);return "Training case opened. Read the records in "+d.Root+".",nil
  }
  c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
  switch a.Kind{
@@ -128,18 +128,18 @@ func investigate(s *State,a Action)(string,error){
  case "whaxon.media.mark":if len(c.Audit)>=128{return "",fmt.Errorf("optional edit limit reached")};return mediaAction(s,a)
  case "whaxon.proof.create","whaxon.proof.verify":return proofAction(s,a)
  case "whaxon.validate":
-  f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);if v=="REFUTED"||v=="INCONCLUSIVE"{worldProgress(s,"contradiction")};return v,nil
+  f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);handlerProgress(s);if v=="REFUTED"||v=="INCONCLUSIVE"{worldProgress(s,"contradiction")};return v,nil
  case "whaxon.seal":
   f,ok:=c.Findings[a.Target];if !ok||f.Verdict!="VERIFIED"{return "",fmt.Errorf("only verified findings may be sealed")}
   if e:=checkChain(*s);e!=nil{return "",e};for _,seal:=range c.Seals{if seal.Record.Finding==f.ID{return seal.Digest,nil}}
   d,_:=caseSource(c,f.ID,true);if !checkArtifact(*s,d){return "",fmt.Errorf("source integrity failure")};prev:=strings.Repeat("0",64);if len(c.Seals)>0{prev=c.Seals[len(c.Seals)-1].Digest}
-  r:=SealRecord{d.ID,caseDigest([]byte(d.Text)),f.ID,f.Verdict,c.Attempt,len(c.Seals)+1,prev};h:=recordDigest(r);c.Seals=append(c.Seals,Seal{r,h});c.Pending="";addAudit(c,"seal",f.ID);worldProgress(s,"seal");return h,nil
+  r:=SealRecord{d.ID,caseDigest([]byte(d.Text)),f.ID,f.Verdict,c.Attempt,len(c.Seals)+1,prev};h:=recordDigest(r);c.Seals=append(c.Seals,Seal{r,h});c.Pending="";addAudit(c,"seal",f.ID);handlerProgress(s);worldProgress(s,"seal");return h,nil
  case "whaxon.hypothesis":
   if len(a.Text)>2048{return "",fmt.Errorf("hypothesis too long")};c.Hypothesis=a.Text;c.Pending="";addAudit(c,"hypothesis","");return "",nil
  case "whaxon.link":
   if _,ok:=c.Findings[a.Target];!ok{return "",fmt.Errorf("finding not observed")};switch a.Text{case "supports","contradicts","context":c.Links[a.Target]=a.Text;case "remove":delete(c.Links,a.Target);default:return "",fmt.Errorf("invalid relation")};c.Pending="";addAudit(c,"link",a.Target);return "",nil
  case "whaxon.report.submit":
-  if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",c.ID);worldProgress(s,"submit");notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
+  if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",c.ID);handlerProgress(s);worldProgress(s,"submit");notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
  default:return "",fmt.Errorf("unknown WHAXON action")
  }
 }
