@@ -47,7 +47,7 @@ func seedLab(s *State){
  for _,d:=range labSources{s.Files[d.Path]=Node{Owner:"root",Mode:0444,Text:d.Text}}
 }
 func observe(s *State,p string,n Node){
- c:=s.Investigation;if c==nil||c.Submitted!=""{return}
+ c:=s.Investigation;if c==nil||c.Submitted!=""{return};if c.ID==monacoID&&s.Mission!=nil&&s.Mission.Status!="ACTIVE"{return}
  for _,d:=range caseSources(c){if d.Path!=p||n.Text!=d.Text||c.Reads[d.ID]{continue};c.Reads[d.ID]=true;c.Findings[d.Finding]=Finding{d.Finding,d.ID,d.Observation,"UNVALIDATED"};c.Pending="";addAudit(c,"read",d.ID);handlerProgress(s)}
 }
 func verdict(c *Investigation,id string)string{
@@ -108,7 +108,7 @@ func investigate(s *State,a Action)(string,error){
  c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
  switch a.Kind{
  case "whaxon.media.list","whaxon.media.open":return mediaAction(s,a)
- case "whaxon.host":d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(c,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
+ case "whaxon.host":if c.ID==monacoID&&s.Mission!=nil&&s.Mission.Status=="ACTIVE"{d,_:=caseDef(c.ID);allowed:=false;for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{allowed=true}};if !allowed{return missionConnect(s,a.Target)}};d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(c,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
  case "whaxon.scope":d,_:=caseDef(c.ID);label:="TRAINING ONLY";if c.ID==monacoID{label="VIOLETTA / AUTHORIZED CONTRACT"};return label+"\nAuthorized fictional records: "+d.Root+"\nNo network access or real targets.",nil
  case "whaxon.network":return caseJSON(publicNetwork(c)),nil
  case "whaxon.index":return caseIndex(c,a.Text),nil
@@ -122,7 +122,7 @@ func investigate(s *State,a Action)(string,error){
   if c.Submitted==""{c.Pending="";if coverage(*s){c.Pending=reportToken(*s)}}
   if !coverage(*s){return "Coverage: INCOMPLETE.\n"+coverageDebrief(*s),nil};return report(*s),nil
  }
- if c.Submitted!=""{return "",fmt.Errorf("report already submitted; case is read-only")}
+ if c.Submitted!=""{return "",fmt.Errorf("report already submitted; case is read-only")};if c.ID==monacoID&&s.Mission!=nil&&s.Mission.Status!="ACTIVE"{return "",fmt.Errorf("contract not active; existing investigation retained read-only")}
  // Reserve capacity for observations and mandatory completion. Optional edits are bounded.
  if len(c.Audit)>=128&&(a.Kind=="whaxon.hypothesis"||a.Kind=="whaxon.link"){return "",fmt.Errorf("optional edit limit reached")}
  switch a.Kind{

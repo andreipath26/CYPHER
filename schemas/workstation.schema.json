@@ -1979,6 +1979,22 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 1
+        },
+        "Heat": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "Violations": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "FailureReason": {
+          "enum": [
+            "scope",
+            "deadline"
+          ]
         }
       }
     }

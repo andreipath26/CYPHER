@@ -10,6 +10,9 @@ type MissionState struct{
  ID,Status,Attempt,Outcome,Pending,Choice string
  ElapsedMS int64
  RecoveryCount int
+ Heat int `json:",omitempty"`
+ Violations int `json:",omitempty"`
+ FailureReason string `json:",omitempty"`
 }
 func monacoDefinition()CaseDefinition{
  return CaseDefinition{ID:monacoID,Title:"The Midnight Auction — Monaco",Root:monacoRoot,Version:1,Conclusion:"Independent records establish that the auction archive has conflicting provenance.",Hosts:[]CaseHost{
@@ -56,6 +59,8 @@ func missionAction(s *State,a Action)(string,error){
  m:=s.Mission;if m==nil{return "",fmt.Errorf("no contract issued")}
  switch a.Kind{
  case "mission.status":return caseJSON(m),nil
+ case "mission.debrief":return missionDebrief(*s),nil
+ case "mission.connect":return missionConnect(s,a.Target)
  case "mission.accept":
   if !a.Enabled||m.Status!="OFFERED"{return "",fmt.Errorf("confirm the offered contract")}
   read:=false;for _,v:=range s.Apps.Mail{if v.ID=="m01-brief"&&v.Read{read=true}};if !read{return "",fmt.Errorf("read the formal briefing before accepting")}
@@ -67,26 +72,26 @@ func missionAction(s *State,a Action)(string,error){
   return "Review the selected document and destination. This decision is irreversible. Confirmation token: "+m.Pending,nil
  case "mission.confirm":
   if !a.Enabled||m.Pending==""||a.Text!=m.Pending||m.Pending!=missionToken(*s,m.Choice){return "",fmt.Errorf("preview again and explicitly confirm the current decision")}
-  outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice=""
+  outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice="";missionOutcome(s)
   // Keep the investigation and evidence available. Do not fabricate a complete signed report.
   if s.Investigation!=nil{s.Investigation.Pending=""}
   notice(s,"VIOLETTA: decision recorded. Debrief available.");return "Contract decision recorded: "+outcome,nil
  case "mission.recover":
   if !a.Enabled||m.Status!="RECOVERY"||m.RecoveryCount>=1{return "",fmt.Errorf("no recovery window available")}
-  m.Status="ACTIVE";m.ElapsedMS=0;m.RecoveryCount++;return "A delayed private viewing provides a final recovery window. Existing evidence is retained.",nil
+  m.Status="ACTIVE";m.ElapsedMS=0;m.RecoveryCount++;m.Heat=0;m.FailureReason="";return "A delayed private viewing provides a final recovery window. Existing evidence is retained.",nil
  }
  return "",fmt.Errorf("unknown mission action")
 }
 func missionTick(s *State,delta int64){
  m:=s.Mission;if m==nil||m.Status!="ACTIVE"{return};m.ElapsedMS+=delta
- if m.ElapsedMS>=monacoBudget{m.ElapsedMS=monacoBudget;m.Pending="";m.Choice="";if m.RecoveryCount==0{m.Status="RECOVERY";notice(s,"VIOLETTA: viewing closed. A delayed viewing is available; evidence retained.")}else{m.Status="FAILED";notice(s,"VIOLETTA: final viewing closed. Evidence retained for debrief.")}}
+ if m.ElapsedMS>=monacoBudget{m.ElapsedMS=monacoBudget;missionSetback(s,"deadline")}
 }
 func validateMission(s State)error{
  m:=s.Mission;if m==nil{if s.Investigation!=nil&&s.Investigation.ID==monacoID{return fmt.Errorf("missing mission lifecycle")};return nil}
- if m.ID!=monacoID||m.ElapsedMS<0||m.ElapsedMS>monacoBudget||m.RecoveryCount<0||m.RecoveryCount>1{return fmt.Errorf("invalid mission state")}
- if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0{return fmt.Errorf("invalid offer")};return nil}
+ if m.ID!=monacoID||m.ElapsedMS<0||m.ElapsedMS>monacoBudget||m.RecoveryCount<0||m.RecoveryCount>1||m.Heat<0||m.Heat>3||m.Violations<0||m.Violations>6||m.Heat>m.Violations{return fmt.Errorf("invalid mission state")}
+ if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0||m.Heat!=0||m.Violations!=0||m.FailureReason!=""{return fmt.Errorf("invalid offer")};return nil}
  if !validID(m.Attempt)||s.Investigation==nil||s.Investigation.ID!=monacoID||s.Investigation.Attempt!=m.Attempt{return fmt.Errorf("mission investigation mismatch")}
- switch m.Status{case "ACTIVE":if m.ElapsedMS>=monacoBudget{return fmt.Errorf("expired contract")};case "RECOVERY":if m.RecoveryCount!=0||m.ElapsedMS!=monacoBudget{return fmt.Errorf("invalid recovery")};case "FAILED":if m.RecoveryCount!=1||m.ElapsedMS!=monacoBudget{return fmt.Errorf("invalid failure")};case "COMPLETED":switch m.Outcome{case "handed-real","sent-decoy","leaked","gambled":default:return fmt.Errorf("invalid outcome")};default:return fmt.Errorf("invalid mission status")}
+ switch m.Status{case "ACTIVE":if m.ElapsedMS>=monacoBudget||m.Heat>=3||m.FailureReason!=""{return fmt.Errorf("expired contract")};case "RECOVERY":if m.RecoveryCount!=0||!validMissionSetback(m){return fmt.Errorf("invalid recovery")};case "FAILED":if m.RecoveryCount!=1||!validMissionSetback(m){return fmt.Errorf("invalid failure")};case "COMPLETED":switch m.Outcome{case "handed-real","sent-decoy","leaked","gambled":default:return fmt.Errorf("invalid outcome")};default:return fmt.Errorf("invalid mission status")}
  if m.Status!="COMPLETED"&&m.Outcome!=""{return fmt.Errorf("premature outcome")}
  if m.Pending!=""{if m.Status!="ACTIVE"||m.Pending!=missionToken(s,m.Choice){return fmt.Errorf("stale mission confirmation")}}else if m.Choice!=""{return fmt.Errorf("orphaned choice")}
  return nil
@@ -95,5 +100,5 @@ func invalidateMission(s *State){if m:=s.Mission;m!=nil&&m.Pending!=""&&m.Pendin
 func missionSessionBoundary(s *State){if s.Mission!=nil{s.Mission.Pending="";s.Mission.Choice=""}}
 func missionDebrief(s State)string{
  m:=s.Mission;if m==nil{return ""};switch m.Outcome{case "handed-real":return "The selected archive was supported by an independent route.";case "sent-decoy":return "You deliberately delivered the catalog copy after comparing both records.";case "leaked":return "You released the selected archive outside the Bureau channel.";case "gambled":return "The original was delivered before independent provenance was fully established."}
- if m.Status=="RECOVERY"||m.Status=="FAILED"{return "The viewing window elapsed. Previously read records and seals remain intact."};return strings.TrimSpace("Independent provenance route: "+missionRoute(s))
+ if m.Status=="RECOVERY"||m.Status=="FAILED"{return "Viewing interrupted: "+m.FailureReason+". Previously read records and seals remain intact. "+coverageDebrief(s)};return strings.TrimSpace("Independent provenance route: "+missionRoute(s))
 }

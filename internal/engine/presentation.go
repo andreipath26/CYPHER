@@ -7,7 +7,7 @@ type AudioSettings struct{ Ambience,Effects,Voice int; ReducedMotion,AtmosphereD
 func audioDefaults()AudioSettings{return AudioSettings{15,35,70,false,false}}
 func audioSettings(s State)AudioSettings{if s.Settings.Audio==nil{return audioDefaults()};return *s.Settings.Audio}
 func atmosphere(s State)string{
- c:=s.Investigation;if c==nil{return "ordinary"};if c.Submitted!=""{return "aftermath"}
+ if m:=s.Mission;m!=nil{switch m.Status{case "COMPLETED","FAILED","RECOVERY":return "aftermath";case "ACTIVE":if m.Heat>=2||m.ElapsedMS>=monacoBudget*9/10{return "critical"};if m.Heat>=1||m.ElapsedMS>=monacoBudget*3/4{return "elevated"}}};c:=s.Investigation;if c==nil{return "ordinary"};if c.Submitted!=""{return "aftermath"}
  if s.Marlowe!=nil&&s.Marlowe.Beat!=nil&&s.Marlowe.Beat.Attempt==c.Attempt{
   if s.Marlowe.Beat.SilenceDue>0{return "critical"}
   if s.Marlowe.Beat.Tier>=2{return "elevated"}

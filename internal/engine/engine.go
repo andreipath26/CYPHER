@@ -63,7 +63,7 @@ func apply(s *State,a Action)(string,error){
  case "addon.example","addon.inspect","addon.install","addon.list","addon.activate","addon.disable","addon.remove","addon.rollback","addon.stock":return addonAction(s,a)
  case "file.head","file.tail","file.tree","file.du","system.summary":return utility(s,a)
  case "photo.open":return photo(s,a)
- case "mission.offer","mission.status","mission.accept","mission.preview","mission.confirm","mission.recover":return missionAction(s,a)
+ case "mission.offer","mission.status","mission.debrief","mission.connect","mission.accept","mission.preview","mission.confirm","mission.recover":return missionAction(s,a)
  case "world.contacts","world.calendar","world.news","world.ledger","world.favors","contact.renounce","contact.chat","contact.interview","contact.clear","favor.offer","favor.accept","favor.decline","favor.settle","mail.attachment.list","mail.attachment.read","mail.attachment.save":return worldAction(s,a)
  case "marlowe.history","marlowe.history.read","marlowe.episodes","marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
