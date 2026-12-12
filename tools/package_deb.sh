@@ -55,7 +55,21 @@ not include model weights. GTK 3 and WebKitGTK 4.1 are supplied by the system.
 EOF
 
 installed_kib="$(du -sk "${package_root}/usr" | cut -f1)"
-shlibs_output="$(dpkg-shlibdeps -O -e "${binary_path}")"
+mkdir -p "${build_root}/debian"
+cat >"${build_root}/debian/control" <<'EOF'
+Source: cypher-game
+Section: games
+Priority: optional
+Maintainer: CYPHER Playtest Package
+
+Package: cypher-game
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: offline espionage investigation game
+ Private playtest package dependency scan.
+EOF
+binary_absolute="$(cd "$(dirname "${binary_path}")" && pwd)/$(basename "${binary_path}")"
+shlibs_output="$(cd "${build_root}" && dpkg-shlibdeps -O -e "${binary_absolute}")"
 runtime_depends="$(printf '%s\n' "${shlibs_output}" | sed -n 's/^shlibs:Depends=//p')"
 if [[ -z "${runtime_depends}" ]]; then
   echo "Could not derive the native runtime dependencies from the binary." >&2
