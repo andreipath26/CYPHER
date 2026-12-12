@@ -1,0 +1,33 @@
+# CYPHER OS technical design — Batch 0
+
+Status: normative architecture, not a claim that the OS or campaign is implemented. The [approved screenshot](design/cypher_os_monaco_intelligence_workstation.png) is immutable: 1672×941, SHA-256 511cb93befd9c73f634da7247714c5fb2d275cf54c53a894b493f6a1c9426890. UI_REFERENCE.md and ROADMAP govern presentation.
+
+## Runtime boundaries
+Go owns domain state, persistence and all actions. The desktop uses local HTML/CSS/JavaScript with an eventual native embedded webview (candidate Wails; native viability gate required). This permits faithful GTK/Xfce-like chrome, document rendering, browser simulation, flexible windows and accessibility without implementing a graphics toolkit. The included dependency-free browser prototype validates window interactions and presentation technology only, not the native packaging choice. Production must not require a separate browser or external server; local HTTP is not the final architecture. Evaluate native Linux/Windows/macOS packaging, webview availability, memory, keyboard focus, file associations and asset embedding before selecting a specific toolkit. No real external browser navigation, host shell, network or filesystem calls from player commands. Do not copy Kali branding, copyrighted game assets, or third-party source without license review.
+
+Dependencies flow cmd -> adapters -> application -> engine -> domain. Planned packages:
+- internal/domain: typed IDs, virtual paths, permissions, entities, event types.
+- internal/engine: deterministic serialized reducer, action validation and snapshots.
+- internal/vfs: local and remote simulated files, users, permissions, metadata, trash.
+- internal/os: session, login, workspaces, desktop, clipboard, scheduler, virtual processes, resources and packages.
+- internal/world: fictional sites, mail, messenger, network, organizations, news, calendar, accounts.
+- internal/missions: strict YAML/JSON decoding, graph validation, lifecycle, content loader.
+- internal/whaxon: scope, findings, verdicts, seals, reports and audit.
+- internal/narrative: Marlowe, clues, timed events, consequences, epilogues.
+- internal/persistence: atomic versioned saves, backups, migration and validation.
+- internal/commands: parser, registry, virtual command dispatch.
+- internal/desktop: typed GUI bridge, embedded static assets, no direct mutation in UI.
+- cmd/cypher: release launcher; cmd/cypher-headless: test/replay adapter. Neither is implemented yet.
+- data/ for authored missions, artifacts, dialogue and world fixtures; tests/ for scripted campaigns, native smoke and screenshot comparison.
+
+## Shared state and transactions
+One authoritative WorldState; UI and CLI dispatch typed actions to same reducer. Action contains unique ID, expected revision, kind, structured payload and actor session; engine rejects stale/invalid actions and publishes ordered events after atomic commit. Snapshot projections filter unread/unauthorized content. No hidden answers in UI payload. No arbitrary command strings to OS or webview. Stable IDs independent of display text. Duplicate actions are idempotent. Persist state schema version, campaign/content version, revision, virtual files, identities, active mission, reads, findings, seals, pending decisions, budgets, flags, scheduled events, notebook/archive, economy, settings and workspace layouts. Use injected clock, deterministic ordering, bounded event queues; no sleep inside reducers. UI-only animation does not advance rules. Save in game-owned config directory via temp write, sync, atomic replacement and validated backup; offline time not charged. Corruption never overwrites last valid save.
+
+## Security invariants
+Everything in the game is fictional and offline. No OS subprocess, real package installation, scanning, DNS, HTTP or filesystem resolution from any game action. All sites resolve only against authored .example identifiers. Virtual paths normalize /, . and ..; clamp to root, never translate to real paths. Scope rejects access before mutation. Render untrusted text as text; disable external navigation, remote resources, privileged webview APIs and arbitrary HTML execution. Author assets may be embedded; no arbitrary imports. Limits for file size, event count, nested content, terminal output and save size. Release tests verify no outbound traffic or subprocesses during a full playthrough.
+
+## Desktop acceptance
+Boot/login, desktop/panel/launcher/taskbar/tray, four workspaces, window focus/z-order, move/resize/minimize/maximize/restore/close, keyboard and context menus, settings, notifications and simulated shutdown/restart. Native applications share state. Approved screenshot is seeded Monaco workspace, not a static backdrop replacing controls. Compare at reference resolution, allow responsive sizing without layout redesign; owner signs off visual match. All visible controls are implemented before release; no game HUD. Other applications and data are developed in subsequent batches.
+
+## Data contracts
+schemas/mission.schema.json and schemas/world-state.schema.json define initial structural contracts. YAML must decode to JSON-compatible values and reject duplicates, unknown fields, aliases and oversized input. Semantic rules in GAME_RULES.md supersede historical roadmap. Future schema changes require version/migration tests and documented gate evidence.

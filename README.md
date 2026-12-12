@@ -9,3 +9,7 @@ Pre-production. No playable implementation yet.
 ## Approved desktop design
 
 ![CYPHER OS — approved Monaco workstation](docs/design/cypher_os_monaco_intelligence_workstation.png)
+
+## Technical foundations
+
+[Architecture](docs/ARCHITECTURE.md) · [Game rules](docs/GAME_RULES.md) · [Gate ledger](docs/GATES.md) · [Desktop interaction proof](prototype/desktop/README.md). Native GUI and game implementation remain pending.

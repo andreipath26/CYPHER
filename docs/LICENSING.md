@@ -1,0 +1,3 @@
+# Rights and distribution
+
+No distribution license has been approved by the owner in this conversation. Do not infer open-source permission from repository visibility. Owner must choose source and asset licenses before distribution; document third-party package and asset obligations and maintain notices. Original CYPHER logo/wallpapers and fictional organizations, not Kali/OffSec or Bond franchise branding. Inspiration does not authorize copying code or assets. No dependency added merely to adopt another project's look. This is a release blocker, not a reason to delay independent technical prototyping.

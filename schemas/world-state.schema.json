@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "content_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "campaign_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "phase": {
+      "enum": [
+        "HOME",
+        "ACTIVE",
+        "PAUSED",
+        "COMPLETED",
+        "FAILED",
+        "ABANDONED",
+        "CAMPAIGN_COMPLETE"
+      ]
+    },
+    "mission_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attempt_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "remaining_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "heat": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "uniqueItems": true
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "uniqueItems": true
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "verdict": {
+            "enum": [
+              "UNVALIDATED",
+              "VERIFIED",
+              "REFUTED",
+              "INCONCLUSIVE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "verdict"
+        ]
+      }
+    },
+    "seals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "artifact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "previous_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "artifact",
+          "artifact_sha256",
+          "previous_digest",
+          "digest",
+          "sequence"
+        ]
+      }
+    },
+    "workspace": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "workspace": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "x": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "z": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minimized": {
+            "type": "boolean"
+          },
+          "maximized": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "workspace",
+          "x",
+          "y",
+          "width",
+          "height",
+          "z",
+          "minimized",
+          "maximized"
+        ]
+      }
+    },
+    "pending_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "due_ms": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "due_ms"
+        ]
+      }
+    },
+    "notebook": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "content_version",
+    "campaign_id",
+    "revision",
+    "phase",
+    "mission_id",
+    "attempt_id",
+    "remaining_ms",
+    "heat",
+    "flags",
+    "reads",
+    "findings",
+    "seals",
+    "workspace",
+    "windows",
+    "pending_events",
+    "notebook"
+  ]
+}

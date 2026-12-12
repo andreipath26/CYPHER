@@ -1,0 +1,15 @@
+# Acceptance ledger
+
+G01 — OPEN, technical foundation delivered; native GUI proof, CI result and distribution-license decision remain pending. Original approved image hash verified against Git blob; screenshot remains unchanged. This batch establishes architecture, data contracts, build/test workflow and interaction prototype. Native toolkit/platform validation must not be claimed from browser testing.
+
+G02 — OPEN: deterministic state, VFS, lifecycle, saves, virtual OS and desktop; replay and isolation tests; desktop fully interactive.
+G03 — OPEN: all CLI and GUI application contracts; shared state, negative tests, no decorative-only controls.
+G04 — OPEN: scope, WHAXON, evidence chain, report submission, proof, provenance; tamper and authorization tests.
+G05 — OPEN: fictional world, mail/browser/messenger, Marlowe, time/heat, consequences; persistent deterministic replay.
+G06 — OPEN: Monaco vertical slice, four outcomes, screenshot comparison/owner approval, three-person playtest and fixes.
+G07 — OPEN: Tangier/Vienna, eight prior combinations, proof, playtest.
+G08 — OPEN: Arctic, three final outcomes, all 24 target branch combinations, retries and epilogues.
+G09 — OPEN: accessibility, audio, settings, fuzz/race/regression, full campaign playtest, native platform smoke/performance.
+G10 — OPEN: owner-approved distribution license, third-party notices, reproducible packaged builds, checksums, clean-machine tests and release.
+
+A gate closes only with commit-pinned evidence, passing tests, and any required human/native validation. Record date, commit, test command, result and reviewer. No simulated test result, code presence, design checkbox or successful cross-compilation alone is acceptance.
