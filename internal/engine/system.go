@@ -28,7 +28,7 @@ func Migrate(s State)(State,error){
   if n,ok:=s.Files[Vault];ok&&!n.Directory{return State{},fmt.Errorf("legacy Vault conflicts with new volume")}
   existing:=s.Files[Vault]
   initSystem(&s)
-  if existing.Directory{s.Files[Vault]=existing}
+  if existing.Directory{s.Files[Vault]=existing};if volumePath(s.CWD){s.CWD=Home}
   s.Version=Version
  }
  return s,Validate(s)
@@ -81,4 +81,11 @@ func extensionAction(s *State,a Action)(string,error){
   if !a.Enabled{return "",fmt.Errorf("explicit consent required")};if _,ok:=s.System.Extensions[a.Target];!ok{return "",fmt.Errorf("extension not pinned")};delete(s.System.Extensions,a.Target);delete(s.Packages,a.Target);return "Extension unpinned.",nil
  }
  return "",fmt.Errorf("invalid extension action")
+}
+
+func redactVolumeReceipts(s *State){
+ // Output can contain an arbitrary copied excerpt, not just file.read.
+ // Preserve idempotency IDs/digests, redact retained output conservatively.
+ for i:=range s.Receipts{s.Receipts[i].Output=""}
+ s.Clipboard=""
 }

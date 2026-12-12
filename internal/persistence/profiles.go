@@ -22,7 +22,7 @@ func(p *Profiles)Open(id string)(*engine.Engine,bool,error){
  dir:=filepath.Join(p.root,id)
  if info,e:=os.Lstat(dir);e==nil{if !info.IsDir()||info.Mode()&os.ModeSymlink!=0{return nil,false,fmt.Errorf("invalid profile directory")}}else if !os.IsNotExist(e){return nil,false,e}
  st:=New(dir);s,recovered,e:=st.Load(id);if e!=nil{return nil,false,e}
- if e=st.Save(s);e!=nil{return nil,false,e}
+ if _,statErr:=os.Stat(dir);os.IsNotExist(statErr){if e=st.Save(s);e!=nil{return nil,false,e}}
  en,e:=engine.Open(s,st.Save);return en,recovered,e
 }
 // A single native instance owns the profile directory. Crash recovery is explicit:

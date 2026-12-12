@@ -8,7 +8,7 @@ function btn(txt,fn,label){const b=el("button",txt);b.onclick=fn;if(label)b.setA
 function input(value,label){const i=el("input");i.value=value;i.setAttribute("aria-label",label);return i}
 function row(...nodes){const r=el("div",undefined,"row");r.append(...nodes);return r}
 function displayError(e){bad=true;status=String(e);const f=document.querySelector("footer");if(f){f.textContent=status;f.className="error"}}
-function call(kind,fields={},after){const work=async()=>{try{const a={ID:runID+"-"+(++counter),Expected:state.Revision,Kind:kind,...fields};const r=await bridge().Dispatch(a);state=r.State;bad=false;status=kind+" completed";if(after)after(r.Output);render();return r}catch(e){displayError(e);return null}};queue=queue.then(work,work);return queue}
+function call(kind,fields={},after){const work=async()=>{try{const a={ID:runID+"-"+(++counter),Expected:state.Revision,Kind:kind,...fields};const r=await bridge().Dispatch(a);state=r.State;if(kind==="volume.lock"){draft="";log="CYPHER virtual terminal — help lists supported commands.\n";analysisOut="";whOut="";systemOut="";history=[];historyAt=0;currentInput="";selected="";dir=home}bad=false;status=kind+" completed";if(after)after(r.Output);render();return r}catch(e){displayError(e);return null}};queue=queue.then(work,work);return queue}
 function geometry(id){const desk=document.querySelector("#desk");return {X:Math.max(0,Math.min(130,(desk?.clientWidth||900)-260)),Y:20+Object.keys(state.Windows||{}).length*24,Width:Math.max(240,Math.min(650,(desk?.clientWidth||900)-150)),Height:Math.max(140,Math.min(430,(desk?.clientHeight||600)-65))}}
 function launch(id){menu="";return call("window.open",{App:id,Rect:geometry(id)})}
 function parent(p){return p==="/"?"/":p.slice(0,p.lastIndexOf("/"))||"/"}

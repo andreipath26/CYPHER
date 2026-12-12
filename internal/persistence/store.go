@@ -12,7 +12,6 @@ import (
  "os"
  "path/filepath"
  "runtime"
- "strings"
  "sync"
 
  "github.com/andreipath26/CYPHER/internal/engine"
@@ -22,13 +21,13 @@ type Store struct { mu sync.Mutex; path string }
 type envelope struct { Format int; SHA256 string; State json.RawMessage }
 func New(dir string)*Store{return &Store{path:filepath.Join(dir,"workstation.json")}}
 func strictJSON(b []byte,v any)error{
- // Reject duplicate object keys (including case variants), excessive depth and trailing data.
+ // Reject duplicate object keys (exact keys), excessive depth and trailing data.
  d:=json.NewDecoder(bytes.NewReader(b));d.UseNumber()
  var visit func(int)error
  visit=func(depth int)error{
   if depth>64{return fmt.Errorf("JSON nesting limit")}
   tok,err:=d.Token();if err!=nil{return err}
-  if tok==json.Delim('{'){seen:=map[string]bool{};for d.More(){key,err:=d.Token();if err!=nil{return err};k,ok:=key.(string);if !ok{return fmt.Errorf("invalid key")};k=strings.ToLower(k);if seen[k]{return fmt.Errorf("duplicate JSON key")};seen[k]=true;if err=visit(depth+1);err!=nil{return err}};_,err=d.Token();return err}
+  if tok==json.Delim('{'){seen:=map[string]bool{};for d.More(){key,err:=d.Token();if err!=nil{return err};k,ok:=key.(string);if !ok{return fmt.Errorf("invalid key")};if seen[k]{return fmt.Errorf("duplicate JSON key")};seen[k]=true;if err=visit(depth+1);err!=nil{return err}};_,err=d.Token();return err}
   if tok==json.Delim('['){for d.More(){if err=visit(depth+1);err!=nil{return err}};_,err=d.Token();return err}
   return nil
  }

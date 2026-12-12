@@ -17,3 +17,8 @@ func TestIntegrityAndStrictLegacy(t *testing.T){
  dir:=t.TempDir();st:=New(dir);if e:=st.Save(engine.New("test"));e!=nil{t.Fatal(e)}
  path:=filepath.Join(dir,"workstation.json");b,e:=os.ReadFile(path);if e!=nil{t.Fatal(e)};b=[]byte(strings.Replace(string(b),"Welcome.txt","Changed.txt",1));if _,e=decode(b);e==nil{t.Fatal("checksum mismatch accepted")}
 }
+
+func TestCaseSensitiveVirtualPathsSurviveSave(t *testing.T){
+ s:=engine.New("test");s.Files[engine.Home+"/Documents/A"]=engine.Node{Owner:"operative",Mode:0600,Text:"upper"};s.Files[engine.Home+"/Documents/a"]=engine.Node{Owner:"operative",Mode:0600,Text:"lower"}
+ st:=New(t.TempDir());if err:=st.Save(s);err!=nil{t.Fatal(err)};got,_,err:=st.Load("test");if err!=nil||got.Files[engine.Home+"/Documents/A"].Text!="upper"||got.Files[engine.Home+"/Documents/a"].Text!="lower"{t.Fatal(err)}
+}

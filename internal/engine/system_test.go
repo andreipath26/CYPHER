@@ -17,3 +17,9 @@ func TestSystemVolumeAndRegistry(t *testing.T){
  if Resources(e.Snapshot()).Bytes<=0{t.Fatal("resource count")}
 }
 func TestLegacyMigration(t *testing.T){s:=New("test");s.Version=1;s.System=SystemState{};delete(s.Files,Vault);s.Files[Home+"/Documents/keep"]=Node{Owner:"operative",Mode:0600,Text:"keep"};m,e:=Migrate(s);if e!=nil||m.Version!=Version||!m.System.VolumeLocked||m.Files[Home+"/Documents/keep"].Text!="keep"{t.Fatal(e)}}
+
+func TestVolumeLockRedactsReplay(t *testing.T){
+ s:=New("test");s.Session="ACTIVE";e,err:=Open(s,nil);if err!=nil{t.Fatal(err)}
+ for i,a:=range []Action{{ID:"unlock",Kind:"volume.unlock",Enabled:true},{ID:"create",Kind:"file.write",Path:Vault+"/secret",Text:"private"},{ID:"read",Kind:"file.read",Path:Vault+"/secret"},{ID:"lock",Kind:"volume.lock"}}{a.Expected=uint64(i);if _,err=e.Dispatch(a);err!=nil{t.Fatal(err)}}
+ r,err:=e.Dispatch(Action{ID:"read",Kind:"file.read",Path:Vault+"/secret",Expected:2});if err!=nil||!r.Duplicate||r.Output!=""{t.Fatal("locked replay disclosure",err)}
+}
