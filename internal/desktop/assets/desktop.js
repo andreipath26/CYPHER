@@ -217,6 +217,19 @@ async function smoke(){for(const [ID,Kind,fields] of [["native-smoke-boot","boot
 
 
 
+ await launch("whaxon");await byText("whaxon","Request VIOLETTA briefing");
+ await launch("mail");await byText("mail","Inbox");await byText("mail","• VIOLETTA — The Midnight Auction");
+ await call("mission.accept",{Enabled:true});await launch("whaxon");await byText("whaxon","Load scoped network");
+ const monaco="/opt/bureau/monaco";
+ for(const file of ["lot17-a.txt","lot17-b.txt","access-log.txt","time-register.txt"])await call("file.read",{Path:monaco+"/"+file});
+ await byText("whaxon","Findings");
+ for(const id of ["M01E","M01F"]){const card=()=>[...document.querySelectorAll('[data-app="whaxon"] .finding')].find(n=>n.textContent.startsWith(id+" ·"));card().querySelector("button").click();await queue;if(bad)throw Error(status);[...card().querySelectorAll("button")].find(n=>n.textContent==="Seal evidence").click();await queue;if(bad)throw Error(status)}
+ await byText("whaxon","Deliver document A to Bureau");if(!state.Mission.Pending||!document.querySelector('[data-app="whaxon"]').textContent.includes("Recipient: Bureau"))throw Error("Monaco decision preview failed");
+ await call("mission.confirm",{Enabled:true,Text:state.Mission.Pending});if(state.Mission.Outcome!=="handed-real")throw Error("Monaco outcome failed");
+ await launch("mail");await byText("mail","Inbox");await byText("mail","• VIOLETTA — operational debrief");
+ if(!document.querySelector('[data-app="mail"] pre')?.textContent.includes("independent provenance"))throw Error("Monaco debrief missing");
+ const g06=await bridge().Dispatch({ID:"native-smoke-g06",Expected:state.Revision,Kind:"mission.status"});state=g06.State;
+
 }
 async function switchProfile(id){const work=async()=>{try{state=await bridge().SwitchProfile(id);recoveryStatus=await bridge().RecoveryStatus();recoveryRequired=await bridge().RecoveryRequired();profileIDs=await bridge().Profiles();profileInput=state.Profile;dir=home;selected="";draftPath=home+"/Documents/Notes.txt";analysisPath=home+"/Documents/Welcome.txt";analysisTarget="";analysisTerm="";systemOut="";whTab="Scope";menu="";status=recoveryStatus||"Profile selected";bad=false;render()}catch(e){displayError(e)}};queue=queue.then(work,work);return queue}
 

@@ -150,7 +150,8 @@ func rememberExplicit(s *State,q string)(string,bool){
 func marloweTurn(s *State,q string)(string,error){
  m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")};m.Turn++;recordSocial(m,q);m.LastSocialMS=s.TimeMS
  var reply string
- if sensitiveTopic(q){reply=chooseLine(m,"boundary",[]string{"I discuss operational facts when they are available through the proper records. I won't speculate about sealed material.","That subject isn't something I can establish from the records available to us. We can discuss something else."});m.Matched++;m.That="boundary"
+ if v,ok:=monacoAnswer(*s,q);ok{reply=v;m.Matched++;m.That="mission-guide"
+ }else if sensitiveTopic(q){reply=chooseLine(m,"boundary",[]string{"I discuss operational facts when they are available through the proper records. I won't speculate about sealed material.","That subject isn't something I can establish from the records available to us. We can discuss something else."});m.Matched++;m.That="boundary"
  }else if v,ok:=handlerRequest(s,q);ok{reply=v;m.Matched++;m.That="handler-beat"
  }else if diagnosticRequest(q){reply=workstationAdvice(*s);m.Matched++;m.That="diagnostics"
  }else if v,ok:=episodeRecall(s,q);ok{reply=v;m.Matched++;m.That="episode"

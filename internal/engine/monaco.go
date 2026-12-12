@@ -69,7 +69,7 @@ func missionAction(s *State,a Action)(string,error){
   return "VIOLETTA accepted. Authorized records are available in WHAXON.",nil
  case "mission.preview":
   if _,e:=missionChoice(*s,a.Target);e!=nil{return "",e};m.Choice=a.Target;m.Pending=missionToken(*s,a.Target)
-  return "Review the selected document and destination. This decision is irreversible. Confirmation token: "+m.Pending,nil
+  return monacoDecisionPreview(*s,a.Target)+"\nConfirmation token: "+m.Pending,nil
  case "mission.confirm":
   if !a.Enabled||m.Pending==""||a.Text!=m.Pending||m.Pending!=missionToken(*s,m.Choice){return "",fmt.Errorf("preview again and explicitly confirm the current decision")}
   outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice="";missionOutcome(s)

@@ -64,14 +64,14 @@ jobs:
           pid=$!
           trap 'kill -- -"$pid" 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"' EXIT
           for i in $(seq 1 120); do
-            if grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log; then break; fi
+            if grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then break; fi
             sleep 1
           done
           cat native-smoke.log
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
-          grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log
+          grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log
       - if: runner.os == 'Windows'
         working-directory: native
         shell: pwsh
@@ -81,7 +81,7 @@ jobs:
             $ok = $false
             for ($i=0; $i -lt 120; $i++) {
               Start-Sleep -Seconds 1
-              if ((Get-Content native-smoke.log -Raw -ErrorAction SilentlyContinue) -match 'CYPHER_NATIVE_G05_SMOKE_OK') { $ok=$true; break }
+              if ((Get-Content native-smoke.log -Raw -ErrorAction SilentlyContinue) -match 'CYPHER_NATIVE_G06_SMOKE_OK') { $ok=$true; break }
               if ($p.HasExited) { break }
             }
             Get-Content native-smoke.log,native-smoke.err -ErrorAction SilentlyContinue
@@ -98,14 +98,14 @@ jobs:
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 120); do
-            if grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log; then break; fi
+            if grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then break; fi
             sleep 1
           done
           cat native-smoke.log
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
-          grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log
+          grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:
