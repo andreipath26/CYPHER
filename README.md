@@ -4,4 +4,8 @@ Offline espionage game inside a realistic Kali/Xfce-inspired fictional operating
 
 [Master roadmap](ROADMAP) · [Approved visual contract](docs/UI_REFERENCE.md) · [Original mission specification](docs/archive/roadmap-v0.2.1.md)
 
-Pre-production. Original approved PNG upload pending; no playable implementation yet.
+Pre-production. No playable implementation yet.
+
+## Approved desktop design
+
+![CYPHER OS — approved Monaco workstation](docs/design/cypher_os_monaco_intelligence_workstation.png)
