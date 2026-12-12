@@ -37,3 +37,6 @@ Add internal/dialogue for restricted AIML parsing, indexed pattern/that/topic ma
 
 ### Sustained conversation runtime
 Add a separate bounded dialogue worker (in-process or isolated local runtime chosen after benchmark), persona and memory stores, streaming text events, cancellation, and lexical/semantic retrieval. Evaluate compact quantized local inference during G05. No network, tools or direct state mutation; only permitted fact projections. Persist actual generated utterances for replay. Context compaction and disk-backed transcript storage support long sessions without growing prompt/RAM without bound. Required model assets are part of offline distribution; rules-only fallback is not accepted as full-quality production mode unless it passes the sustained-dialogue gate. See MARLOWE.md.
+
+### Technical specialist integration
+Marlowe's typed event router consumes permitted discovery, error, package, completion and relationship projections. Author versioned fictional utilities, delivery events and diagnostic rules; use existing mail and package-system adapters for authorized delivery and explicit player actions. Keep the character bible versioned and separate from mutable social state. See MARLOWE_CHARACTER.md.

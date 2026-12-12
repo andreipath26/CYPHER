@@ -19,3 +19,6 @@ Monaco: real with both read -> handed-real; decoy with both read -> sent-decoy; 
 
 ## Authoring validator
 Require unique IDs, canonical paths, valid references, allowed hosts, permissions, reachable artifacts, valid finding source/verdict and sibling/gap, defined flag producers/consumers, ending read predicates, non-overlapping triggers, declared silence, solved_by on idle hints, no explicit command syntax in handler lines, at least two distinct readable source files per deduction. Review independence manually. Verify all branches/epilogues, impossible prerequisites, conflicts and no softlocks. Historical roadmap is reference only where inconsistent with this document.
+
+## Marlowe technical handler
+Follow [the character bible](MARLOWE_CHARACTER.md). Contextual wit, independent professional judgment, technical advice and evolving respect/trust/familiarity/tension are mandatory. Authorized fictional utilities and formal documents may be delivered through deterministic events; dialogue never executes commands, modifies files, installs packages or changes mission state. Optional assistance is not a mandatory puzzle path. Live dialogue stays terminal-only and available in all relationship states.
