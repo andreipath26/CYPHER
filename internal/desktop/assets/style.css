@@ -10,3 +10,5 @@
 .marlowe-line{color:#8ed1e6}.body img{display:block;height:auto}.body textarea{min-height:110px}.body input{min-width:80px}
 
 #desk.addon-skin{background:var(--skin-background);color:var(--skin-foreground)}#desk.addon-skin .window,#desk.addon-skin .bar,#desk.addon-skin .body{background:var(--skin-panel);color:var(--skin-foreground)}#desk.addon-skin button{border-color:var(--skin-accent);color:var(--skin-foreground)}
+
+.entries button[hidden]{display:none}

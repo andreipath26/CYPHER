@@ -65,7 +65,7 @@ type State struct {
  Addons *AddonState `json:"Addons,omitempty"`
 }
 
-var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true,"whaxon":true,"photo":true,"mail":true,"browser":true,"software":true}
+var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true,"whaxon":true,"photo":true,"mail":true,"browser":true,"software":true,"document":true}
 func Apps() []string { a:=make([]string,0,len(apps)); for id:=range apps { a=append(a,id) }; sort.Strings(a); return a }
 
 func New(profile string) State {

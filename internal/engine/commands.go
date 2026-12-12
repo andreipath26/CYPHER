@@ -1,6 +1,6 @@
 package engine
 import("fmt";"strconv";"strings";"unicode")
-const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, addon list/activate/disable/remove/rollback/stock, mail list/read/archive/draft/send, browser go/page/back/forward/search/bookmark, marlowe <message>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
+const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, id, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, chgrp <group> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, tree [path], head/tail [-n count] <file>, less <file>, du [path], uname, hostname, uptime, ps, free, df, man <command>, addon list/activate/disable/remove/rollback/stock, mail list/read/archive/draft/send, browser go/page/back/forward/search/bookmark, marlowe <message>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
 func splitCommand(s string)([]string,error){
  if len(s)>4096{return nil,fmt.Errorf("command too long")}
  var args []string;var b strings.Builder;var quote rune;escaped,started:=false,false
@@ -22,9 +22,14 @@ func terminal(s *State,a Action)(string,error){
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
  case "whaxon":return whaxonCommand(s,a,args)
+ case "uname","hostname","uptime","ps","free","df":if !exact(0){break};v.Kind="system.summary";v.Target=cmd;return apply(s,v)
+ case "tree","du":if len(args)>1{break};v.Kind="file."+cmd;v.Path=s.CWD;if len(args)==1{v.Path=args[0]};return apply(s,v)
+ case "less":if !exact(1){break};v.Kind="file.read";v.Path=args[0];return apply(s,v)
+ case "head","tail":v.Kind="file."+cmd;v.Number=10;if len(args)==1{v.Path=args[0]}else if len(args)==3&&args[0]=="-n"{n,e:=strconv.Atoi(args[1]);if e!=nil{return "",fmt.Errorf("invalid line count")};v.Number=n;v.Path=args[2]}else{break};return apply(s,v)
+ case "man":if !exact(1){break};if h,ok:=manual[args[0]];ok{return h,nil};return "",fmt.Errorf("manual unavailable; type help")
  case "addon":
   if (len(args)==2&&args[0]=="inspect")||(len(args)==4&&args[0]=="install"&&args[3]=="confirm"){p,e:=Resolve(s.CWD,args[1]);if e!=nil{return "",e};n,e:=Read(*s,p);if e!=nil||n.Directory{return "",fmt.Errorf("package file inaccessible")};v.Kind="addon.inspect";v.Text=n.Text;if args[0]=="install"{v.Kind="addon.install";v.Target=args[2];v.Enabled=true};return apply(s,v)}
-  if len(args)==1&&(args[0]=="list"||args[0]=="stock"){v.Kind="addon."+args[0];return apply(s,v)};if len(args)==3&&args[2]=="confirm"&&(args[0]=="activate"||args[0]=="disable"||args[0]=="remove"||args[0]=="rollback"){v.Kind="addon."+args[0];v.Target=args[1];v.Enabled=true;return apply(s,v)}
+  if len(args)==1&&(args[0]=="list"||args[0]=="stock"||args[0]=="example"){v.Kind="addon."+args[0];return apply(s,v)};if len(args)==3&&args[2]=="confirm"&&(args[0]=="activate"||args[0]=="disable"||args[0]=="remove"||args[0]=="rollback"){v.Kind="addon."+args[0];v.Target=args[1];v.Enabled=true;return apply(s,v)}
  case "marlowe":if len(args)==0{return "Open the Marlowe tab in Terminal, or type marlowe followed by a message.",nil};v.Kind="marlowe.chat";v.Text=strings.Join(args," ");return apply(s,v)
  case "mail":
   if len(args)==1&&args[0]=="list"{v.Kind="mail.list";return apply(s,v)};if len(args)==2&&(args[0]=="read"||args[0]=="archive"){v.Kind="mail."+args[0];v.Target=args[1];return apply(s,v)};if len(args)==4&&args[0]=="draft"{v.Kind="mail.draft";v.Target=args[1];v.Path=args[2];v.Text=args[3];return apply(s,v)};if len(args)==2&&args[0]=="send"&&args[1]=="confirm"{v.Kind="mail.send";v.Enabled=true;return apply(s,v)}
@@ -66,4 +71,27 @@ func whaxonCommand(s *State,a Action,args []string)(string,error){
   if len(args)==3&&args[1]=="submit"{v.Kind="whaxon.report.submit";v.Enabled=true;v.Text=args[2];return apply(s,v)}
  }
  return "",fmt.Errorf("invalid WHAXON command; type whaxon")
+}
+
+var manual=map[string]string{
+ "ls":"ls [path] — list readable virtual directory entries.",
+ "cd":"cd [path] — change working directory; no argument selects home.",
+ "cat":"cat <file> — read a virtual text file; quote names containing spaces.",
+ "grep":"grep <literal> <file> — find case-sensitive literal matches.",
+ "find":"find <directory> <term> — find readable virtual records by name.",
+ "diff":"diff <file> <file> — compare lines in two virtual records.",
+ "sha256sum":"sha256sum <file> or sha256sum --concat <file> <file> — exact byte hashes.",
+ "head":"head [-n count] <file> — read first lines, default 10.",
+ "tail":"tail [-n count] <file> — read last lines, default 10.",
+ "whaxon":"whaxon — list local assessment commands.",
+ "marlowe":"marlowe <message> — send a message to the local handler preview; chat tab is available without commands.",
+ "mail":"mail list | read ID | archive ID | draft bureau@bureau.example SUBJECT BODY | send confirm.",
+ "browser":"browser go ADDRESS | page | back | forward | search TERM | bookmark. Fictional addresses only.",
+ "addon":"addon inspect FILE | install FILE DIGEST confirm | list | example | activate/disable/remove/rollback ID confirm | stock. FILE is a readable virtual file containing base64 ZIP data.",
+ "tree":"tree [path] — list readable descendants.",
+ "rm":"rm <path> — move virtual files to trash, not host deletion.",
+ "cp":"cp <source> <destination> — copy virtual records.",
+ "mv":"mv <source> <destination> — move virtual records.",
+ "chmod":"chmod <octal> <path> — change permissions of owned virtual records.",
+ "chgrp":"chgrp <group> <path> — set operative or bureau group on an owned virtual record.",
 }

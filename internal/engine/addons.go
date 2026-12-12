@@ -81,6 +81,7 @@ func addonAction(s *State,a Action)(string,error){
   if !a.Enabled||a.Target!=p.Digest{return "",fmt.Errorf("review the exact package and confirm installation")}
   previous,exists:=x.Installed[id];if exists{if !newer(p.Manifest.Version,previous.Current.Manifest.Version){return "",fmt.Errorf("update requires a newer version")};old:=previous.Current;x.Installed[id]=InstalledSkin{p,&old,previous.Enabled}}else{if len(x.Installed)>=32{return "",fmt.Errorf("package limit")};x.Installed[id]=InstalledSkin{Current:p}}
   return "Package installed. Enable and activate it explicitly.",nil
+ case "addon.example":return examplePackage()
  case "addon.list":b,_:=json.Marshal(x);return string(b),nil
  case "addon.activate","addon.disable","addon.remove","addon.rollback":
   if !a.Enabled{return "",fmt.Errorf("explicit confirmation required")};p,ok:=x.Installed[a.Target];if !ok{return "",fmt.Errorf("unknown installed package")}
@@ -93,4 +94,12 @@ func addonAction(s *State,a Action)(string,error){
  case "addon.stock":x.Active="";return "Stock theme restored.",nil
  }
  return "",fmt.Errorf("unknown package action")
+}
+
+func examplePackage()(string,error){
+ skin:=Skin{"#172636","#223448","#7dc5c7","#f2f4f8"}
+ payload,_:=json.Marshal(skin);m:=PackManifest{"example.harbor","1.0.0","CYPHER example","CC0-1.0","Declarative harbor palette for the virtual desktop.",1,"theme",caseDigest(payload)};manifest,_:=json.Marshal(m)
+ var b bytes.Buffer;z:=zip.NewWriter(&b)
+ for _,entry:=range []struct{name string;data []byte}{{"manifest.json",manifest},{"theme.json",payload}}{w,e:=z.Create(entry.name);if e!=nil{return "",e};if _,e=w.Write(entry.data);e!=nil{return "",e}}
+ if e:=z.Close();e!=nil{return "",e};return base64.StdEncoding.EncodeToString(b.Bytes()),nil
 }

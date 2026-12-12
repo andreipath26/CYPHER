@@ -26,7 +26,7 @@ func inspect(s State,a Action)(string,error){
  switch a.Kind{
  case "file.stat":
   kind:="file";if n.Directory{kind="directory"}
-  return fmt.Sprintf("Path: %s\nType: %s\nOwner: %s\nPermissions: %04o\nBytes: %d\nModified (virtual ms): %d",p,kind,n.Owner,n.Mode,len(n.Text),n.Modified),nil
+  return fmt.Sprintf("Path: %s\nType: %s\nOwner: %s\nGroup: %s\nPermissions: %04o\nBytes: %d\nModified (virtual ms): %d",p,kind,n.Owner,nodeGroup(n),n.Mode,len(n.Text),n.Modified),nil
  case "file.hash","file.hex","file.diff","file.concat.hash","file.grep":
   if n.Directory{return "",fmt.Errorf("expected a file")}
  default:return "",fmt.Errorf("unknown analysis action")
