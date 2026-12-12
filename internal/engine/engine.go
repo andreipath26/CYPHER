@@ -52,6 +52,8 @@ func apply(s *State,a Action)(string,error){
  }
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
+ case "terminal.exec":return terminal(s,a)
+ case "file.stat","file.hash","file.hex","file.diff","file.concat.hash","file.grep","file.search":return inspect(*s,a)
  case "lock":s.Session="LOCKED"
  case "logout":s.Session="LOGIN";setService(s,"desktop",false)
  case "tick":

@@ -60,7 +60,7 @@ type State struct {
  Receipts []Receipt
 }
 
-var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true}
+var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true}
 func Apps() []string { a:=make([]string,0,len(apps)); for id:=range apps { a=append(a,id) }; sort.Strings(a); return a }
 
 func New(profile string) State {

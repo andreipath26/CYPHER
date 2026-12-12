@@ -1,0 +1,43 @@
+package engine
+import("fmt";"strconv";"strings";"unicode")
+const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
+func splitCommand(s string)([]string,error){
+ if len(s)>4096{return nil,fmt.Errorf("command too long")}
+ var args []string;var b strings.Builder;var quote rune;escaped,started:=false,false
+ flush:=func(){if started{args=append(args,b.String());b.Reset();started=false}}
+ for _,r:=range s{
+  if escaped{b.WriteRune(r);escaped=false;started=true;continue}
+  if r=='\\'&&quote!='\''{escaped=true;started=true;continue}
+  if quote!=0{if r==quote{quote=0}else{b.WriteRune(r)};continue}
+  if r=='\''||r=='"'{quote=r;started=true;continue}
+  if unicode.IsSpace(r){flush();continue}
+  if strings.ContainsRune("|;&<>`$",r){return nil,fmt.Errorf("shell operators are not supported")}
+  b.WriteRune(r);started=true
+ }
+ if escaped||quote!=0{return nil,fmt.Errorf("unterminated quote or escape")};flush();if len(args)>16{return nil,fmt.Errorf("too many arguments")};return args,nil
+}
+func terminal(s *State,a Action)(string,error){
+ args,err:=splitCommand(a.Text);if err!=nil{return "",err};if len(args)==0{return "",nil}
+ cmd:=args[0];args=args[1:];v:=Action{ID:a.ID,Expected:a.Expected}
+ exact:=func(n int)bool{return len(args)==n}
+ switch cmd{
+ case "help","pwd","whoami":
+  if !exact(0){break};if cmd=="help"{return CommandHelp,nil};if cmd=="pwd"{return s.CWD,nil};return "operative",nil
+ case "ls","cd":
+  if len(args)>1{break};v.Kind="file.list";v.Path=s.CWD;if cmd=="cd"{v.Kind="file.cwd";v.Path=Home};if len(args)==1{v.Path=args[0]};return apply(s,v)
+ case "cat","mkdir","touch","rm","stat","hex":
+  if !exact(1){break};v.Kind=map[string]string{"cat":"file.read","mkdir":"file.mkdir","touch":"file.create","rm":"file.trash","stat":"file.stat","hex":"file.hex"}[cmd];v.Path=args[0];return apply(s,v)
+ case "cp","mv","diff":
+  if !exact(2){break};v.Kind=map[string]string{"cp":"file.copy","mv":"file.move","diff":"file.diff"}[cmd];v.Path=args[0];v.Target=args[1];return apply(s,v)
+ case "chmod":
+  if !exact(2){break};mode,e:=strconv.ParseUint(args[0],8,9);if e!=nil{return "",fmt.Errorf("invalid octal mode")};v.Kind="file.chmod";v.Number=int(mode);v.Path=args[1];return apply(s,v)
+ case "find":
+  if !exact(2){break};v.Kind="file.search";v.Path=args[0];v.Text=args[1];v.Target="name";return apply(s,v)
+ case "grep":
+  if !exact(2){break};v.Kind="file.grep";v.Path=args[1];v.Text=args[0];return apply(s,v)
+ case "sha256sum":
+  if exact(1){v.Kind="file.hash";v.Path=args[0];return apply(s,v)};if exact(3)&&args[0]=="--concat"{v.Kind="file.concat.hash";v.Path=args[1];v.Target=args[2];return apply(s,v)}
+ default:return "",fmt.Errorf("unknown virtual command; type help")
+ }
+ return "",fmt.Errorf("invalid arguments; type help")
+}
