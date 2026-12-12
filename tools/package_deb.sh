@@ -66,7 +66,7 @@ Package: cypher-game
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: offline espionage investigation game
- Private playtest package dependency scan.
+ Dependency scan for the unreleased playtest package.
 EOF
 binary_absolute="${package_root}/usr/bin/cypher"
 shlibs_output="$(cd "${build_root}" && dpkg-shlibdeps -O -e "${binary_absolute}")"

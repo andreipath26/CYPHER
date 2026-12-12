@@ -6,6 +6,14 @@ The Linux native candidate workflow builds an amd64 `cypher-game` Debian package
 
 The package is an unreleased playtest build, not a commercial release or a grant to redistribute CYPHER. The repository and CI artifact are public. It currently targets Debian-family amd64 systems with GTK 3 and WebKitGTK 4.1. The installer uses the host package manager to resolve those system libraries.
 
+## Verified artifact
+
+Native runtime run [48993783221](https://github.com/andreipath26/CYPHER/actions/runs/48993783221) built the amd64 package at commit `ce470ee`; download the `cypher-game-deb-amd64` artifact from that run. The `.deb` version is `0.7.3~alpha1+ce470ee`. Its verified SHA-256 is:
+
+```text
+867584488b171d5a5fe895dff7cf88d859b429415cd50300107b147730f27231
+```
+
 ## Build from a native CI checkout
 
 After the Linux native candidate has been built and smoke-checked:

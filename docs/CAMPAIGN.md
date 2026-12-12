@@ -129,6 +129,8 @@ See INTELLIGENCE_ASSETS.md. Vance contributes behavioral insight and Act V/VI re
 ## Current implementation boundary
 G05 includes training-world events and independent contacts. The selected G06–G08 implementation instantiates the 14+6 launch cases, including evidence-gated character disclosures and authored campaign endings. Foundation run [48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and native runtime run [48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218) passed on Linux, Windows and macOS at commit `8d6b201`. The campaign PR remains open; G06 visual review and external playtests remain outstanding. The planned 30+25 catalog remains unchanged. [Status](IMPLEMENTATION_STATUS.md).
 
+The current engineering candidate adds an authored callback for every selected main and optional decision. After an operation is archived, its next contract briefing reports the immediate disposition with the original uncertainty preserved; the callback is derived from the immutable decision record and does not change canonical evidence or create new branches. The code has not yet been accepted by commit-pinned CI. Callback completeness and narrative quality remain open until engineering verification and human review.
+
 ## Investigative experience requirements
 [Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
 

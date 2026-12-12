@@ -11,7 +11,7 @@
 | G07 selected story | Selected engineering acceptance passed at `8d6b201` (Foundation 48979986340; native runtime 48979986218) | [Campaign](CAMPAIGN.md) |
 | G08 selected story and endings | Selected engineering acceptance passed at `8d6b201` (Foundation 48979986340; native runtime 48979986218); source-form reference add-on examples included | [Campaign](CAMPAIGN.md), [Add-ons](ADDONS.md) |
 | G09 Quality | Pending | [Gate ledger](GATES.md) |
-| G10 Distribution | Pending | [Rights](LICENSING.md) |
+| G10 Distribution | Unreleased amd64 playtest package built as a public CI artifact; commercial rights, notices, and clean-machine release acceptance remain open | [Rights](LICENSING.md), [Kali package](KALI_PACKAGE.md) |
 
 Current G07/G08 evidence is pinned to commit `8d6b201`: [Foundation 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and [native runtime 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218), all three platforms. The historical tranche notes below retain status at the time they were written; their older `CI pending` statements are superseded by this current evidence where applicable.
 

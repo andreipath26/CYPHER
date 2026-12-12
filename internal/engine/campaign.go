@@ -210,17 +210,74 @@ func campaignBriefMailID(id string) string { return strings.ReplaceAll(id,".","-
 func campaignContext(c *CampaignState,next string) string {
 	if c==nil { return "" }
 	var out []string
-	for _,r:=range c.Records {
-		switch r.ID {
-		case "m01-monaco": out=append(out,"VIOLETTA decision recorded: "+r.Outcome+". The archive is preserved; no later finding is implied.")
-		case "m08-tangier-shipment": if r.Outcome=="marlowe-confronted" { out=append(out,"The Tangier confrontation and its evidence are on file.") }
-		case "m16-vienna-fixer": if r.Outcome=="vienna-met" { out=append(out,"Kessler's Vienna testimony is retained in the campaign archive.") }
-		}
+	// Make the latest completed decision visible in the next operation's formal
+	// briefing. The callback is authored per choice and derived from the
+	// immutable campaign record, so saves remain the source of truth and no
+	// generated dialogue can invent or mutate a consequence.
+	if len(c.Records)>0 {
+		r:=c.Records[len(c.Records)-1]
+		if r.Status=="COMPLETED" { if note:=campaignCallback(r); note!="" { out=append(out,"Prior operation callback: "+note) } }
 	}
 	if next=="m30-arctic-station" && c.Flags["pryce-betrayal"]!="" { out=append(out,"Earlier verified records establish the reason to question Pryce; the station confession still requires independent corroboration.") }
 	if next=="m25-insurance-policy" && c.Flags["vance-disclosure"]!="" { out=append(out,"The independent review establishes that Vance's earlier operation had prior authorization, but the signatory remains sealed. Do not assign the decision to anyone without a released record.") }
 	if next=="side-25" { switch c.Ending { case "ending-bureau":out=append(out,"The sealed campaign evidence was delivered to the Bureau custodian. The source asks that no further identity disclosure be made.");case "ending-kessler":out=append(out,"The sealed campaign evidence was sent through Kessler's authenticated channel. The Bureau has not received the packet.");case "ending-arctic-walk":out=append(out,"You left the station without sending a message. The evidence remains sealed in your local archive.") } }
 	return strings.Join(out,"\n")
+}
+
+// campaignCallback describes the immediate, bounded consequence of a
+// confirmed choice. It never asserts facts beyond the selected outcome and
+// the already-authored case conclusion. A callback is delivered with the
+// next contract, giving every choice a visible follow-through without
+// multiplying the campaign into unbounded branches.
+func campaignCallback(r CampaignRecord) string {
+	switch r.ID {
+	case monacoID:
+		switch r.Outcome {
+		case "handed-real": return "The Bureau receipt confirms the original VIOLETTA document was delivered; its authorization metadata remains under review."
+		case "sent-decoy": return "The Bureau receipt confirms the catalog copy was delivered; the archive retains the distinction between that copy and the original."
+		case "leaked": return "A rival acknowledged receipt of the released document. The Bureau has not received it, and the disclosure is recorded."
+		case "gambled": return "The original was delivered before the comparison copy was read; the report records that unresolved verification choice."
+		}
+	case "m02-false-provenance":
+		switch r.Outcome { case "intermediary-reported": return "The Geneva custody trail was reported with Aster Vale identified as intermediary; beneficial ownership remains unestablished."; case "qualified-report": return "The Geneva trail was submitted with the ownership caveat preserved, so no beneficial owner is attributed." }
+	case "m04-glass-envelope":
+		switch r.Outcome { case "pelican-documented": return "PELICAN was entered as the supported route reference with the courier trail retained."; case "pelican-held": return "The PELICAN reference remains provisional in the handoff record pending the requested second review." }
+	case "m05-port-of-call":
+		switch r.Outcome { case "shipment-preserved": return "The complete custody record was preserved and a follow-up manifest requested."; case "movement-summary-sent": return "The client received only the bounded movement summary; the full custody record remains in the archive." }
+	case "m07-missing-container":
+		switch r.Outcome { case "tangier-lead-sent": return "The corroborated Tangier lead was sent with the independent arrival record attached."; case "identifier-withheld": return "The container identifier was withheld from the handoff until arrival confirmation; the evidence remains archived." }
+	case "m08-tangier-shipment":
+		switch r.Outcome { case "pelican-documented": return "The Tangier shipment and image were documented for review; no personal attribution was made from the equipment token."; case "marlowe-confronted": return "Marlowe's response to the observed equipment records is preserved alongside the shipment evidence." }
+	case "m09-dead-letter":
+		switch r.Outcome { case "contact-route-preserved": return "The controlled reply route remains available in the archive; no reply is treated as delivered until a receipt exists."; case "packet-left-sealed": return "The packet remains sealed and only its documented existence was reported." }
+	case "m10-the-mirror":
+		switch r.Outcome { case "alteration-recorded": return "The deliberate alteration was recorded, while responsibility remains explicitly unresolved."; case "attribution-deferred": return "Both source copies were retained and attribution was deferred; neither version was silently discarded." }
+	case "m13-black-register":
+		switch r.Outcome { case "forgery-sealed": return "The supported forgery finding was sealed with attribution reserved for further evidence."; case "suspect-escalated": return "The named suspect was escalated despite incomplete attribution; the record marks that uncertainty for review." }
+	case "m15-proof-of-life":
+		switch r.Outcome { case "kessler-channel-open": return "The authenticated Kessler channel was opened; the preserved proof remains independently available."; case "channel-proof-retained": return "The proof was retained without opening direct contact; the channel remains unused." }
+	case "m16-vienna-fixer":
+		switch r.Outcome { case "vienna-met": return "Kessler's testimony and the independently corroborated trail are preserved together."; case "vienna-recorded": return "The corroborated Vienna record is preserved without a face-to-face account from Kessler." }
+	case "m18-glass-house":
+		switch r.Outcome { case "witness-protected": return "The approved redacted index was sent; the witness remains unnamed in the distribution copy."; case "review-delayed": return "The index remains on hold pending renewed authorization; no restricted witness identity was released." }
+	case "m25-insurance-policy":
+		switch r.Outcome { case "custody-secured": return "Both evidence copies were sealed through separate channels; the authorized recipient choice remains open."; case "custody-exposed": return "The packet was released before the second custody receipt; the incomplete chain is recorded for the final review." }
+	case "m30-arctic-station":
+		switch r.Outcome { case "ending-bureau": return "The sealed evidence was delivered to the Bureau custodian; no copy was sent to Kessler."; case "ending-kessler": return "The sealed evidence was sent through Kessler's authenticated channel; the Bureau received no copy."; case "ending-arctic-walk": return "No message was sent; the evidence remains sealed in the local archive." }
+	case "side-01":
+		switch r.Outcome { case "profile-restored": return "The approved workstation revision was restored; the incomplete export remains distinguishable in the audit trail."; case "copy-quarantined": return "The incomplete export was quarantined without replacing the approved revision." }
+	case "side-03":
+		switch r.Outcome { case "catalogue-corrected": return "The duplicate catalogue row was merged while the original accession and image history remain traceable."; case "duplicate-documented": return "Both catalogue rows remain visible with a correction note; the archive still records one physical object." }
+	case "side-06":
+		switch r.Outcome { case "transit-corrected": return "The transit record now reflects the corroborated berth and seal history."; case "audit-referred": return "The mismatch was referred for a bounded audit without implying contraband or a broken seal." }
+	case "side-11":
+		switch r.Outcome { case "caption-corrected": return "The caption correction is attached to the original image provenance."; case "caption-qualified": return "The original caption remains visible with an appended provenance correction." }
+	case "side-16":
+		switch r.Outcome { case "prototype-retained": return "The verified offline prototype archive was retained; no host installation or network use is authorized."; case "prototype-rejected": return "The package was rejected and its review trail retained; no executable was installed." }
+	case "side-25":
+		switch r.Outcome { case "delivery-status-confirmed": return "The bounded report confirms queue status only and does not infer why the recipient stayed silent."; case "copy-withdrawn": return "The source's report copy was withdrawn; the sealed archive preserves the limited delivery finding." }
+	}
+	return ""
 }
 func campaignOptions(id string) []campaignChoiceSpec {
 	if id==monacoID { return []campaignChoiceSpec{{"send-a","Deliver document A to Bureau","handed-real"},{"send-b","Deliver document B to Bureau","sent-decoy"},{"leak-a","Release document A to a rival","leaked"},{"gamble","Deliver A without reading B","gambled"}} }
