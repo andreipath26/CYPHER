@@ -34,3 +34,19 @@ func TestConcurrentRevisionAndReplay(t *testing.T){
  for _,id:=range []string{"x","y"}{wg.Add(1);go func(id string){defer wg.Done();_,err:=e.Dispatch(Action{ID:id,Kind:"settings.sound",Enabled:false});results<-err==nil}(id)};wg.Wait();close(results);count:=0;for ok:=range results{if ok{count++}};if count!=1{t.Fatal("lost revision check")}
  a,_:=Open(s,nil);b,_:=Open(s,nil);for _,e:=range []*Engine{a,b}{for _,action:=range []Action{{ID:"x",Kind:"settings.theme",Text:"contrast"},{ID:"y",Expected:1,Kind:"tick",DeltaMS:100}}{if _,err:=e.Dispatch(action);err!=nil{t.Fatal(err)}}};if !reflect.DeepEqual(a.Snapshot(),b.Snapshot()){t.Fatal("nondeterministic")}
 }
+
+func TestCopyPermissionsAndCreate(t *testing.T){
+ s:=New("test");s.Session="ACTIVE";e,err:=Open(s,nil);if err!=nil{t.Fatal(err)}
+ seq:=0;run:=func(a Action,ok bool){t.Helper();seq++;a.ID=fmtID(seq);a.Expected=e.Snapshot().Revision;before:=e.Snapshot();_,err:=e.Dispatch(a);if (err==nil)!=ok{t.Fatalf("%s: %v",a.Kind,err)};if !ok&&!reflect.DeepEqual(before,e.Snapshot()){t.Fatal("failed action changed state")}}
+ run(Action{Kind:"file.create",Path:"~/Documents/new",Text:"keep"},true)
+ run(Action{Kind:"file.create",Path:"~/Documents/new"},false)
+ run(Action{Kind:"file.copy",Path:"~/Documents/new",Target:"~/Documents/copy"},true)
+ if e.Snapshot().Files[Home+"/Documents/copy"].Text!="keep"{t.Fatal("copy lost content")}
+ run(Action{Kind:"file.chmod",Path:"~/Documents/copy",Number:0},true)
+ run(Action{Kind:"file.read",Path:"~/Documents/copy"},false)
+ run(Action{Kind:"file.copy",Path:"~/Documents/copy",Target:"~/Documents/no"},false)
+ run(Action{Kind:"file.chmod",Path:"~/Documents/copy",Number:0600},true)
+ run(Action{Kind:"file.copy",Path:"/root",Target:"~/Documents/no"},false)
+ run(Action{Kind:"file.chmod",Path:"/etc/os-release",Number:0777},false)
+}
+func TestLockedReplay(t *testing.T){s:=New("test");s.Session="ACTIVE";e,_:=Open(s,nil);a:=Action{ID:"read",Kind:"file.read",Path:"~/Documents/Welcome.txt"};r,err:=e.Dispatch(a);if err!=nil||r.Output==""{t.Fatal(err)};if _,err=e.Dispatch(Action{ID:"lock",Expected:1,Kind:"lock"});err!=nil{t.Fatal(err)};r,err=e.Dispatch(a);if err!=nil||!r.Duplicate||r.Output!=""{t.Fatal("locked replay exposed content",err)}}

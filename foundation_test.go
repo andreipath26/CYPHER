@@ -15,7 +15,7 @@ func TestApprovedImage(t *testing.T) {
  if got := hex.EncodeToString(h[:]); got != "511cb93befd9c73f634da7247714c5fb2d275cf54c53a894b493f6a1c9426890" { t.Fatalf("approved image changed: %s", got) }
 }
 func TestSchemaDocuments(t *testing.T) {
- for _, path := range []string{"schemas/mission.schema.json","schemas/world-state.schema.json"} {
+ for _, path := range []string{"schemas/mission.schema.json","schemas/world-state.schema.json","schemas/workstation.schema.json"} {
   b, err := os.ReadFile(path); if err != nil { t.Fatal(err) }
   var schema map[string]any
   if err := json.Unmarshal(b, &schema); err != nil { t.Fatal(err) }

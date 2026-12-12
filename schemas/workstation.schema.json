@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "Version": {
+      "const": 1
+    },
+    "Profile": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+    },
+    "Revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Session": {
+      "enum": [
+        "OFF",
+        "LOGIN",
+        "ACTIVE",
+        "LOCKED"
+      ]
+    },
+    "TimeMS": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Workspace": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "Z": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "Windows": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ID": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Workspace": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "Z": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "Rect": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "X": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8192
+              },
+              "Y": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8192
+              },
+              "Width": {
+                "type": "integer",
+                "minimum": 240,
+                "maximum": 8192
+              },
+              "Height": {
+                "type": "integer",
+                "minimum": 140,
+                "maximum": 8192
+              }
+            },
+            "required": [
+              "X",
+              "Y",
+              "Width",
+              "Height"
+            ]
+          },
+          "Restore": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "X": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8192
+                  },
+                  "Y": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 8192
+                  },
+                  "Width": {
+                    "type": "integer",
+                    "minimum": 240,
+                    "maximum": 8192
+                  },
+                  "Height": {
+                    "type": "integer",
+                    "minimum": 140,
+                    "maximum": 8192
+                  }
+                },
+                "required": [
+                  "X",
+                  "Y",
+                  "Width",
+                  "Height"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "Minimized": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ID",
+          "Workspace",
+          "Z",
+          "Rect",
+          "Restore",
+          "Minimized"
+        ]
+      },
+      "maxProperties": 6
+    },
+    "Files": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "directory": {
+            "type": "boolean"
+          },
+          "owner": {
+            "enum": [
+              "root",
+              "operative"
+            ]
+          },
+          "mode": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 511
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "modified": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "directory",
+          "owner",
+          "mode",
+          "modified"
+        ]
+      },
+      "maxProperties": 4096
+    },
+    "Trash": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "Original": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "Nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "directory": {
+                  "type": "boolean"
+                },
+                "owner": {
+                  "enum": [
+                    "root",
+                    "operative"
+                  ]
+                },
+                "mode": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 511
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 262144
+                },
+                "modified": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "directory",
+                "owner",
+                "mode",
+                "modified"
+              ]
+            },
+            "maxProperties": 4096
+          }
+        },
+        "required": [
+          "Original",
+          "Nodes"
+        ]
+      },
+      "maxProperties": 128
+    },
+    "Processes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ID": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Running": {
+            "type": "boolean"
+          },
+          "MemoryMB": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1024
+          }
+        },
+        "required": [
+          "ID",
+          "Name",
+          "Running",
+          "MemoryMB"
+        ]
+      },
+      "maxProperties": 2
+    },
+    "Notices": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "Sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Text": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "Sequence",
+          "Text"
+        ]
+      },
+      "maxItems": 128
+    },
+    "Scheduled": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ID": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Due": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Text": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "ID",
+          "Due",
+          "Text"
+        ]
+      },
+      "maxItems": 128
+    },
+    "Packages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ID": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Version": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "Digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "ID",
+          "Version",
+          "Digest"
+        ]
+      },
+      "maxProperties": 1024
+    },
+    "Settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Theme": {
+          "enum": [
+            "stock",
+            "contrast"
+          ]
+        },
+        "Wallpaper": {
+          "enum": [
+            "night",
+            "plain"
+          ]
+        },
+        "Sound": {
+          "type": "boolean"
+        },
+        "FontSize": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 24
+        }
+      },
+      "required": [
+        "Theme",
+        "Wallpaper",
+        "Sound",
+        "FontSize"
+      ]
+    },
+    "Clipboard": {
+      "type": "string",
+      "maxLength": 262144
+    },
+    "CWD": {
+      "type": "string",
+      "maxLength": 1024
+    },
+    "Receipts": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ID": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "Digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "Revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "Output": {
+            "type": "string",
+            "maxLength": 262144
+          }
+        },
+        "required": [
+          "ID",
+          "Digest",
+          "Revision",
+          "Output"
+        ]
+      },
+      "maxItems": 256
+    }
+  },
+  "required": [
+    "Version",
+    "Profile",
+    "Revision",
+    "Session",
+    "TimeMS",
+    "Workspace",
+    "Z",
+    "Windows",
+    "Files",
+    "Trash",
+    "Processes",
+    "Notices",
+    "Scheduled",
+    "Packages",
+    "Settings",
+    "Clipboard",
+    "CWD",
+    "Receipts"
+  ]
+}

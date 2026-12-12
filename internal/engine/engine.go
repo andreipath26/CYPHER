@@ -32,11 +32,11 @@ func(e *Engine)Dispatch(a Action)(Result,error){
  e.mu.Lock();defer e.mu.Unlock()
  if !validID(a.ID)||len(a.Kind)>64||len(a.Text)>MaxFile||len(a.Path)>1024||len(a.Target)>1024||len(a.App)>128{return Result{},fmt.Errorf("invalid action")}
  b,_:=json.Marshal(a);h:=sha256.Sum256(b);digest:=hex.EncodeToString(h[:])
- for _,r:=range e.state.Receipts{if r.ID==a.ID{if r.Digest!=digest{return Result{},fmt.Errorf("action ID reused")};return Result{Clone(e.state),r.Output,true},nil}}
+ for _,r:=range e.state.Receipts{if r.ID==a.ID{if r.Digest!=digest{return Result{},fmt.Errorf("action ID reused")};out:=r.Output;if e.state.Session!="ACTIVE"{out=""};return Result{Clone(e.state),out,true},nil}}
  if a.Expected!=e.state.Revision{return Result{},fmt.Errorf("stale revision: %d",e.state.Revision)}
  if e.state.Revision==math.MaxUint64{return Result{},fmt.Errorf("revision exhausted")}
  s:=Clone(e.state);out,err:=apply(&s,a);if err!=nil{return Result{},err}
- s.Revision++;s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});if len(s.Receipts)>256{s.Receipts=s.Receipts[len(s.Receipts)-256:]}
+ s.Revision++;s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
  if err=Validate(s);err!=nil{return Result{},err}
  if e.save!=nil{if err=e.save(Clone(s));err!=nil{return Result{},fmt.Errorf("save failed: %w",err)}}
  e.state=s;return Result{Clone(s),out,false},nil
@@ -73,15 +73,19 @@ func apply(s *State,a Action)(string,error){
  case "settings.font":if a.Number<10||a.Number>24{return "",fmt.Errorf("invalid font size")};s.Settings.FontSize=a.Number
  case "clipboard.set":s.Clipboard=a.Text
  case "clipboard.get":return s.Clipboard,nil
- case "file.list","file.read","file.cwd","file.mkdir","file.write","file.trash","file.move":
+ case "file.list","file.read","file.cwd","file.mkdir","file.create","file.write","file.trash","file.move","file.copy","file.chmod":
   p,err:=Resolve(s.CWD,a.Path);if err!=nil{return "",err}
   switch a.Kind {
   case "file.list":entries,err:=List(*s,p);return strings.Join(entries,"\n"),err
   case "file.read":n,err:=Read(*s,p);if err!=nil{return "",err};if n.Directory{return "",fmt.Errorf("is a directory")};return n.Text,nil
   case "file.cwd":n,err:=Read(*s,p);if err!=nil||!n.Directory||!access(n,1){return "",fmt.Errorf("directory inaccessible")};s.CWD=p;return p,nil
-  case "file.mkdir","file.write":
-   if err:=writableParent(*s,p);err!=nil{return "",err};old,exists:=s.Files[p];if exists&&(a.Kind=="file.mkdir"||old.Directory||!access(old,2)){return "",fmt.Errorf("file exists or not writable")}
+  case "file.mkdir","file.create","file.write":
+   if err:=writableParent(*s,p);err!=nil{return "",err};old,exists:=s.Files[p];if exists&&(a.Kind!="file.write"||old.Directory||!access(old,2)){return "",fmt.Errorf("file exists or not writable")}
    n:=Node{Directory:a.Kind=="file.mkdir",Owner:"operative",Mode:0600,Modified:s.TimeMS};if n.Directory{n.Mode=0700}else{n.Text=a.Text};if exists{n.Owner=old.Owner;n.Mode=old.Mode};s.Files[p]=n
+  case "file.chmod":
+   if !mutable(p)||traverse(*s,p)!=nil||a.Number<0||a.Number>0777{return "",fmt.Errorf("permission denied")};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("permission denied")};n.Mode=uint32(a.Number);n.Modified=s.TimeMS;s.Files[p]=n
+  case "file.copy":
+   if _,err:=Read(*s,p);err!=nil{return "",err};dest,err:=Resolve(s.CWD,a.Target);if err!=nil{return "",err};if dest==p||strings.HasPrefix(dest,p+"/"){return "",fmt.Errorf("invalid destination")};if err=writableParent(*s,dest);err!=nil{return "",err};nodes:=map[string]Node{};for k:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){v,err:=Read(*s,k);if err!=nil||(v.Directory&&!access(v,1)){return "",fmt.Errorf("source inaccessible")};q:=dest+strings.TrimPrefix(k,p);if _,exists:=s.Files[q];exists{return "",fmt.Errorf("destination exists")};v.Owner="operative";if v.Directory{v.Mode=0700}else{v.Mode=0600};v.Modified=s.TimeMS;nodes[q]=v}};for k,v:=range nodes{s.Files[k]=v}
   case "file.trash","file.move":
    if err:=writableParent(*s,p);err!=nil{return "",err};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("not movable")};if s.CWD==p||strings.HasPrefix(s.CWD,p+"/"){return "",fmt.Errorf("working directory in use")}
    nodes:=map[string]Node{};for k,v:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){if v.Owner!="operative"{return "",fmt.Errorf("protected descendant")};nodes[k]=v}}

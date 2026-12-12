@@ -98,12 +98,13 @@ func List(s State,p string)([]string,error){
 }
 func mutable(p string)bool{return strings.HasPrefix(p,Home+"/")||strings.HasPrefix(p,"/tmp/")}
 func writableParent(s State,p string)error{if !mutable(p){return fmt.Errorf("protected path")};if err:=traverse(s,p);err!=nil{return err};n:=s.Files[path.Dir(p)];if !access(n,2){return fmt.Errorf("permission denied")};return nil}
+func receiptBytes(rs []Receipt)int{n:=0;for _,r:=range rs{n+=len(r.Output)};return n}
 func totalBytes(s State)int{n:=0;for _,v:=range s.Files{n+=len(v.Text)};for _,e:=range s.Trash{for _,v:=range e.Nodes{n+=len(v.Text)}};return n}
 func Validate(s State)error{
  if s.Version!=Version||!validID(s.Profile)||s.TimeMS<0||s.Workspace<0||s.Workspace>3{return fmt.Errorf("invalid state header")}
  switch s.Session{case "OFF","LOGIN","ACTIVE","LOCKED":default:return fmt.Errorf("invalid session")}
  if s.Files==nil||s.Windows==nil||s.Processes==nil||s.Trash==nil||s.Packages==nil{return fmt.Errorf("missing state maps")}
- if len(s.Files)>MaxNodes||len(s.Trash)>128||len(s.Receipts)>256||len(s.Notices)>128||len(s.Scheduled)>128||totalBytes(s)>MaxBytes{return fmt.Errorf("state limit exceeded")}
+ if len(s.Files)>MaxNodes||len(s.Trash)>128||len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20||len(s.Notices)>128||len(s.Scheduled)>128||totalBytes(s)>MaxBytes{return fmt.Errorf("state limit exceeded")}
  if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
  checkNode:=func(p string,n Node)error{q,err:=Resolve("/",p);if err!=nil||q!=p||!strings.HasPrefix(p,"/")||n.Mode>0777||(n.Owner!="root"&&n.Owner!="operative")||len(n.Text)>MaxFile||!utf8.ValidString(n.Text)||(n.Directory&&n.Text!="")||n.Modified<0||n.Modified>s.TimeMS{return fmt.Errorf("invalid node %s",p)};return nil}
  for p,n:=range s.Files{if err:=checkNode(p,n);err!=nil{return err};if p!="/"{if parent,ok:=s.Files[path.Dir(p)];!ok||!parent.Directory{return fmt.Errorf("missing parent %s",p)}}}
