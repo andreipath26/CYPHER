@@ -41,3 +41,5 @@ These are synthetic CI observations, not end-user hardware guarantees or human q
 ## Documentation maintenance contract
 
 Every implementation batch must update README when user-visible capability or status changes, ROADMAP for actual progress, GATES for commit-pinned acceptance, and the affected design, architecture, rules, usage and licensing documents. Keep implementation status, verified test evidence, experiments and planned requirements distinct. Preserve normative requirements and historical archives. Record save/contracts changes, restrictions, user steps, known failures, rights and evidence. Do not silently drop planned features or change the approved visual reference.
+
+Hybrid adapter implementation added in two passes: trusted Go commit path and native opt-in local process/UI. Earlier benchmark evidence remains pinned to the earlier commit; final CI and actual native inference validation pending.

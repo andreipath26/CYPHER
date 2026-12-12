@@ -36,3 +36,9 @@ These are synthetic CI observations, not end-user hardware guarantees or human q
 
 ## Hybrid integration pass 1
 Trusted Go dialogue planning and commit, bounded social context projection, one cancellable asynchronous bridge job, stale-context rejection, authored fallback and generated-turn accounting added. Adapter tests added; no native model process is connected yet. CI pending.
+
+## Hybrid integration pass 2
+Native launcher and local streaming client, executable and model checksum checks, one generation slot, bounded replies, cancellation and composing UI implemented. Authored fallback remains default. Regression tests cover stream parsing and file validation; final CI and live native model test pending.
+
+## Experimental native local model
+With a separately obtained and reviewed llama-server executable and the pinned Qwen GGUF from MARLOWE_EVALUATION.md, launch the native binary with `--dialogue-runtime /absolute/path/to/llama-server --dialogue-runtime-sha256 REVIEWED_EXECUTABLE_SHA256 --dialogue-model /absolute/path/to/model.gguf`. This is a developer option, not a game command. The launcher checks file sizes and digests, starts a loopback-only process, and falls back to authored dialogue if startup fails. Open Terminal → Marlowe for background generation, composing progress and Cancel reply. Operational topics use authored responses. The shell's one-shot marlowe command still uses authored rules. No automatic download, bundled weights, hard OS sandbox or enforced RSS ceiling. Live candidate integration and human acceptance are still to be verified; this is experimental.
