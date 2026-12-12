@@ -2,9 +2,9 @@
 
 ## Current state
 
-CYPHER's source language is English. The first implementation pass adds a persisted language preference, an English-fallback catalog interface, document-language metadata that stays English until a locale is marked complete, and font/layout readiness. Non-English catalogs are not yet translated; selecting a planned locale must be labeled clearly as using English fallback.
+CYPHER's source language is English. The settings choice persists per profile. Five draft catalogs cover a limited set of common navigation, file, investigation and settings controls in Simplified Chinese, Russian, Spanish (Spain), Brazilian Portuguese and German, including a translated coverage notice. Other interface controls and all campaign, evidence, document and dialogue text remain English. These are partial drafts, not complete supported translations; each locale stays marked incomplete until coverage, layout and native-language review are finished. French, Japanese and Korean remain disabled in the language picker until their interface catalogs exist.
 
-The first catalog scaffold currently uses the English source phrase as its lookup key. Before adding translated entries, move interface copy to durable namespaced keys and add parameterized formatting for dynamic values. Keep UI labels explicitly distinguishable from authored records and player text; the current empty catalogs make the generic lookup inert, but translations should not be applied to canonical evidence text by phrase matching.
+Localized UI entries resolve through a small source-phrase-to-`ui.*` registry in `internal/desktop/assets/locales.js`; translated values are stored under the stable namespaced keys. Only interface calls that go through the localization helper are translated. Unregistered controls deliberately fall back to their English source text. Expand the registry before translating more of the desktop, then add parameterized formatting for dynamic strings. Keep UI labels separate from authored records and player text; never translate canonical evidence through phrase matching.
 
 Localization is a foundation task, not a change to the story canon. Stable action IDs, file paths, case/source IDs, evidence bytes, hashes, save keys and validation results remain language-neutral. Localized presentation text must be keyed by those stable identifiers and must never replace or alter the canonical bytes used for evidence, provenance, reports or composite proofs. Names, places and codename spelling remain authored canon unless the localization guide explicitly supplies a display form.
 
@@ -24,7 +24,7 @@ French (`fr`), Japanese (`ja`) and Korean (`ko`) are the next candidates. Add Tr
 
 ## Translation sequence
 
-1. Keep English canonical copy under source control and give each UI string a durable namespaced key. The current scaffold uses English phrases provisionally; replace those lookups before translations are commissioned. Never key strings by translated value.
+1. Keep English canonical copy under source control and give each UI string a durable namespaced key. The first-wave control strings resolve from English source copy to stable `ui.*` keys. Move remaining strings to this registry before expanding coverage. Never key strings by translated value.
 2. Localize the desktop interface, settings, onboarding, accessibility labels and system guidance first.
 3. Lock and review the English narrative, authored dialogue and operation content before translating them. Use a professional translator familiar with investigative fiction, plus an independent in-context review for each language.
 4. Localize story text as presentation overlays keyed by stable content IDs. Keep evidence record bytes and hashes unchanged; show an explicit original-language view when a translated rendering is available.

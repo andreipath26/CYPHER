@@ -6,6 +6,8 @@ Current scope: functional native workstation, playable selected campaign (14 mai
 
 Use the native executable built according to the native workflow. Boot, log in, open Applications and select a tool. Virtual profile names are lowercase identifiers. Log out before switching profiles. Each profile saves its own files, settings, conversations and investigation; shut down from System. Damaged saves are preserved and may be recovered from the previous valid backup. No external service or real Bureau account is needed.
 
+Settings → Language persists the preferred locale. Partial control-label translations are available for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German. Untranslated controls and all campaign, evidence, document and dialogue content remain in English; locale completion awaits native-language review.
+
 ## Investigate without knowing Unix
 
 Open WHAXON and select Provenance training or Composite proof training. Load scoped network, select an authorized host and read its records. Findings appear from observed sources. Independently corroborate, validate and seal verified findings only. Use Document Analysis for metadata, hashes and comparisons. Board links express reasoning; they do not prove truth. Composite proof requires both authored fragments in the right order. Preview report, inspect rubric and explicitly confirm submission. Archive preserves observed source bytes and seals. Export writes to the virtual Evidence folder. The supplied synthetic image and calibration audio are training fixtures.

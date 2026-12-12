@@ -6,7 +6,7 @@
 
 ## Current status
 
-CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign passed the Foundation and native runtime workflows on Linux, macOS and Windows. The G05 source-interview/localization foundation also passed at `e7135ca`. The current branch is [PR #1](https://github.com/andreipath26/CYPHER/pull/1); it remains open and unmerged.
+CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign and follow-up callbacks passed the Foundation and native runtime workflows on Linux, macOS and Windows. The source-linked WHAXON notebook panel also passed on all three platforms. The current branch is [PR #1](https://github.com/andreipath26/CYPHER/pull/1); it remains open and unmerged. The current locale-picker refinement is pending CI.
 
 | Area | Current state |
 |---|---|
@@ -14,11 +14,11 @@ CYPHER has a working native desktop and a playable selected story campaign. G01�
 | Applications | Terminal, File Manager, editor, persistent source-linked notebook in WHAXON and the editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
 | World and contacts | Marlowe terminal chat, source-aware Vance/Shaw/Ruiz follow-ups, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
-| Localization | Persisted locale preference, English-fallback catalogs and multilingual font/layout readiness; translations are not installed yet |
+| Localization | Persisted locale preference; partial draft control labels for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German; untranslated locales are disabled; story and remaining interface copy are English pending native review |
 | Add-on examples | Campaign, declarative app/tool, skin and alternate-handler references; API 1 validation and archive packaging are available, while runtime installation remains theme-only |
 | Still open | G05 character/world quality, G06 visual and external playtests, G09 quality acceptance, and G10 rights/distribution |
 
-The launch selection is 14 main and 6 optional operations. The full catalog of 30 main and 25 optional operations remains planned; the unselected operations are not playable yet. The four reference add-on packs are authoring examples, not importable archives. A bounded read-only validator for their manifests and content is in the current engineering candidate; only theme packages can be installed. See the [campaign](docs/CAMPAIGN.md), [add-on boundary](docs/ADDONS.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
+The launch selection is 14 main and 6 optional operations. The full catalog of 30 main and 25 optional operations remains planned; the unselected operations are not playable yet. The four reference add-on packs are authoring examples, not importable archives. Their manifests and source-folder packer passed cross-platform CI; only theme packages can currently be installed. See the [campaign](docs/CAMPAIGN.md), [add-on boundary](docs/ADDONS.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
 All targets, records, contacts and payments are fictional simulations. The game performs no live network scanning, actual surveillance, host shell execution or real financial transactions.
 
@@ -52,6 +52,8 @@ The G07/G08 campaign commit `8d6b201` passed:
 - [Native runtime run 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218): native builds, dependency audits and smoke checks; Linux, Windows and macOS.
 
 These runs verify the selected campaign's engineering paths and native build/runtime checks. G05 source interview and locale-persistence foundations passed Foundation run [48990925772](https://github.com/andreipath26/CYPHER/actions/runs/48990925772) and native runtime run [48990925840](https://github.com/andreipath26/CYPHER/actions/runs/48990925840) at `e7135ca`. Native runtime run [48993783221](https://github.com/andreipath26/CYPHER/actions/runs/48993783221) built and smoke-checked an amd64 Debian playtest package at `ce470ee`; the artifact is public with the repository. Its SHA-256 is recorded in [Kali package instructions](docs/KALI_PACKAGE.md). These engineering runs do not close G06 visual or human-playtest acceptance, G05 character quality, G09 release quality or G10 distribution rights.
+
+Follow-up engineering at `03ae667` passed Foundation [49001020265](https://github.com/andreipath26/CYPHER/actions/runs/49001020265) and native runtime [49001020496](https://github.com/andreipath26/CYPHER/actions/runs/49001020496): decision callbacks, add-on source validation and packaging, profile-persistent notes, and source-aware contact replies. The native WHAXON notebook panel passed Foundation [49001621116](https://github.com/andreipath26/CYPHER/actions/runs/49001621116) and native runtime [49001621138](https://github.com/andreipath26/CYPHER/actions/runs/49001621138). The current candidate corrects the settings coverage notice, disables untranslated locale choices and presents draft translation coverage accurately. Ordinary pushes do not create Debian packages; the final package is reserved for the manual release-candidate workflow after engineering work is complete.
 
 ## Documentation
 
