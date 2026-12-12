@@ -61,3 +61,5 @@ G05 tranche A: original restricted XML rule compiler, bounded wildcard/context m
 G05 tranche B: deterministic independent contacts (Vance, Shaw, Ruiz), availability and queued messages, consented scoped-source consultations, fictional favors and credit ledger, scheduled formal mail with immutable reference attachment, dynamic bulletin and calendar, investigation event-driven handler respect. No contact dialogue changes scope or validates findings. No campaign secrets or actual operations authored. CI pending.
 
 G05 tranche C: native Secure Messenger and Operations Calendar, Marlowe conversation/memory settings, attachment controls, terminal access, world UI smoke; clear retains professional relationship and proactive preference. G05 remains OPEN for sustained quality, hybrid runtime evaluation and remaining acceptance.
+
+G05 tranche D: frozen synthetic dialogue corpus, deterministic rules evaluation command, pinned neural CPU candidate and dedicated evaluation workflow. This developer-only evaluation is not connected to the game. Human review and full production hybrid requirements remain open.
