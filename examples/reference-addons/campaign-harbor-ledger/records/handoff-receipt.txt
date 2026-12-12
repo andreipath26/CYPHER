@@ -1,0 +1,2 @@
+Courier handoff receipt
+Envelope HL-17-A was accepted with seal intact; it contains the records index, not cargo.

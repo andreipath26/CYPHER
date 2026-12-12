@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "reference.harbor-night",
+  "type": "skin",
+  "version": "1.0.0",
+  "author": "CYPHER Reference Authors",
+  "license": "CC0-1.0",
+  "description": "Token-only palette; no CSS, scripts, fonts or remote assets.",
+  "api": {
+    "min": 1,
+    "max": 1
+  },
+  "dependencies": [],
+  "conflicts": [],
+  "permissions": [
+    "theme:tokens"
+  ],
+  "content_files": {
+    "skin.json": "3a6bb4447656a774bb3ce88e2394cd38cb5f060fe5dba178eb696444417351b1"
+  },
+  "signature": null
+}

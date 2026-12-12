@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "reference.harbor-ledger",
+  "type": "campaign",
+  "version": "1.0.0",
+  "author": "CYPHER Reference Authors",
+  "license": "CC0-1.0",
+  "description": "Standalone fictional campaign graph for a modded profile.",
+  "api": {
+    "min": 1,
+    "max": 1
+  },
+  "dependencies": [],
+  "conflicts": [],
+  "permissions": [
+    "campaign-content"
+  ],
+  "content_files": {
+    "campaign.json": "1849ded1866168e6d47aad559f2cd0d792e56cfe538f884247ff10a690108994",
+    "records/berth-register.txt": "38d58953cda8e78309387ef43708c8b7a308613b8b2d3a39291fdd0332ac6882",
+    "records/clock-record.txt": "2700a232b15a2cb08f808b38d2bc77e4f66f29c13303a03af6028bad0f698369",
+    "records/manifest-copy.txt": "5d8419e14b58926601544aee2b3f7890ceedb208e3b18033d5ea4585d8e5cfa9",
+    "records/pilot-chart.txt": "8f55fb4f5a7f609b54cdf26c6ebf65126a4bbefcdb178911572e0dc52d1fae60",
+    "records/lease-entry.txt": "c0088be9972838c23b2d5e96c36fc8b0eac21f3de40c607bdba769079803dbdd",
+    "records/invoice-stub.txt": "4110dbae5f4de8a6ef1ce7a734fc88aac3ee82daaa7bc7d70d4cf69e88c05488",
+    "records/handoff-receipt.txt": "d461db9af618a679c81c34ec3c0df0ec270d3d3d29666feaece2a201da52578e",
+    "records/archive-index.txt": "0c5c7103afb43b57fb0020ef964c9714daaf4626dbff041ec02430c23e3a16df"
+  },
+  "signature": null
+}

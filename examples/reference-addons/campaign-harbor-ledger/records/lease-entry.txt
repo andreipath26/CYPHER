@@ -1,0 +1,2 @@
+Warehouse lease ledger
+HL-17 was assigned to cold store 4 under consignee code M-8.

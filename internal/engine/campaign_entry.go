@@ -6,8 +6,11 @@ import("fmt";"strings")
 // converted. The first operational briefing is delivered into Secure Mail.
 func startCampaign(s *State,a Action)(string,error){
  if !a.Enabled{return "",fmt.Errorf("confirm campaign start")}
+	if s.Campaign!=nil{return "",fmt.Errorf("campaign already started; use campaign status")}
  if s.Investigation!=nil&&s.Investigation.Submitted==""{return "",fmt.Errorf("finish the current assessment first")}
+	s.Campaign=&CampaignState{Status:"ACTIVE",NextIndex:0,Flags:map[string]string{},Records:[]CampaignRecord{}}
  if err:=offerMonaco(s);err!=nil{return "",err}
+	s.Campaign.CurrentID=monacoID
  if err:=seedMonacoContract(s);err!=nil{return "",err}
  return "Campaign started. Read your VIOLETTA briefing in Secure Mail.",nil
 }
@@ -21,6 +24,7 @@ func seedMonacoContract(s *State)error{
 // player mail; ordinary outgoing mail must leave slots available.
 func missionMailReserve(s State)int{
  if s.Mission==nil{return 4}
+	if s.Mission.ID!=monacoID { if s.Mission.Status=="OFFERED"||s.Mission.Status=="ACTIVE"&&s.Mission.RecoveryCount==0{return 1};return 0 }
  reserved:=0
  for _,id:=range []string{"m01-orientation","m01-recovery","m01-debrief"}{
   found:=false;if s.Apps!=nil{for _,m:=range s.Apps.Mail{if m.ID==id{found=true}}}

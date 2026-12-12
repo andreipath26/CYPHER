@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "reference.harbor-night",
+  "title": "Harbor Night",
+  "tokens": {
+    "background": "#101b25",
+    "panel": "#1b2b38",
+    "accent": "#67b7b7",
+    "foreground": "#f1f5f7",
+    "muted": "#a7bac5",
+    "warning": "#e6bd70",
+    "danger": "#e07c78",
+    "focus": "#a4d8ff"
+  },
+  "typography": {
+    "scale": "comfortable",
+    "font_family": "system-ui"
+  },
+  "assets": []
+}

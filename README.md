@@ -6,7 +6,7 @@
 
 ## Development status
 
-G01–G04 launch engineering gates are closed. G05 (world and character intelligence) is in progress. Native desktop builds and automated interaction tests pass on Linux, Windows and macOS. The current build is a functional development workstation with two fictional training investigations; the playable campaign is not yet implemented.
+G01–G04 launch engineering gates are closed. G05 (world and character intelligence) is in progress. This working branch adds a playable selected campaign through the three Arctic endings; G07/G08 Go tests and three-platform native acceptance are pending. Exact Monaco visual review and independent first-three-hours playtests remain open.
 
 | Available in the development build | Scope |
 |---|---|
@@ -16,6 +16,7 @@ G01–G04 launch engineering gates are closed. G05 (world and character intellig
 | Marlowe | Always-available terminal chat, original authored rules, contextual replies, preferences and optional proactive messages |
 | Secure Messenger | Vance, Shaw and Ruiz, separate conversations and consented source consultations |
 | Living world | Scheduled fictional mail/news, contact availability, calendar, credit ledger and optional favors |
+| Campaign candidate | Monaco through selected Geneva, Paris, Marseille, Gibraltar, Tangier, Lisbon, Prague, Zurich, Salzburg, Vienna, The Hague, Svalbard and Arctic operations; six optional cases |
 
 All gameplay files, targets, contacts and payments are simulated. No live network scanning, actual surveillance, host shell or real-world financial transactions.
 
@@ -63,7 +64,7 @@ G05 atmospheric foundation: deterministic ordinary/elevated/critical/aftermath p
 Final disclosure/audio regression tranche: common obfuscated canon names and indirect disclosure probes route to authored boundaries; tests cover fresh, partially discovered and restored training states, ordinary adjacent topics, rejected generated text and unchanged authoritative state. Audio regression uses a simulated WebAudio context to verify cooldown, mute, state projection and accessibility override; human listening and campaign-specific reveal-state tests remain downstream. No finite lexical test proves zero leakage. CI pending.
 
 ## G06 first playable implementation slice
-Monaco VIOLETTA formal briefing, explicit acceptance, scoped fictional records, two independently corroborated routes (social register/courier or forensic access/chronology), persistent mission status, four document decisions, a 45-minute active-time budget and one evidence-preserving delayed-viewing recovery window. GUI WHAXON and terminal share typed mission actions. This is the initial authored slice, not final Monaco content or visual acceptance. No heat mechanics, production audio, full narrative debrief, campaign transition or external playtest yet. CI pending. G05 human quality and final model approval are deferred by owner to G09; automated regressions remain required.
+Monaco VIOLETTA formal briefing, explicit acceptance, scoped fictional records, two independently corroborated routes (social register/courier or forensic access/chronology), persistent mission status, four document decisions, a 45-minute active-time budget and one evidence-preserving delayed-viewing recovery window. GUI WHAXON and terminal share typed mission actions. Campaign transition is implemented in this working branch; exact visual acceptance and external human playtests remain open. G05 human quality and final model approval are deferred to G09; automated regressions remain required.
 
 G06 counterintelligence tranche: explicit fictional host connection attempts enforce authorized scope; denied connections persist heat exactly once per unique action receipt, never expose records. Three denied attempts close the viewing window; one evidence-preserving recovery opportunity resets current heat but retains cumulative violations. Outcome-specific terminal reactions and formal debrief correspondence are authored. Terminal and native WHAXON share the same reducer. Campaign tension drives accessible workstation presentation. CI pending.
 

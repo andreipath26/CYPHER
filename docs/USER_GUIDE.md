@@ -10,6 +10,10 @@ Use the native executable built according to the native workflow. Boot, log in, 
 
 Open WHAXON and select Provenance training or Composite proof training. Load scoped network, select an authorized host and read its records. Findings appear from observed sources. Independently corroborate, validate and seal verified findings only. Use Document Analysis for metadata, hashes and comparisons. Board links express reasoning; they do not prove truth. Composite proof requires both authored fragments in the right order. Preview report, inspect rubric and explicitly confirm submission. Archive preserves observed source bytes and seals. Export writes to the virtual Evidence folder. The supplied synthetic image and calibration audio are training fixtures.
 
+## Campaign candidate
+
+Select **Start campaign**, read the VIOLETTA message in Secure Mail, then accept the contract in WHAXON. Read only the assigned fictional records, validate and seal a complete independent route, preview the decision and explicitly confirm it. Archive the closure before continuing. The working branch contains the selected sequence through the three Arctic endings and six optional operations; locked optional cases unlock as the main story advances. In the terminal, use `campaign status`, `campaign next`, `campaign side <SIDE-ID>`, and `mission options`. G07/G08 tests and native cross-platform CI are pending on the candidate branch; visual and human-playtest acceptance are still open.
+
 ## Terminal
 
 Type help for virtual commands. Examples: ls, cat, grep, diff, sha256sum, whaxon scope, whaxon findings, whaxon evidence, marlowe hello. Quote paths and multiword arguments. There is no host shell or external command execution. Enter marlowe alone in the desktop shell to open her chat tab.
@@ -26,7 +30,7 @@ Formal mail and reference attachments arrive through simulated active time. Read
 
 ## Add-ons and limitations
 
-Software Manager accepts bounded declarative .cypherpack theme packages; inspect, confirm and activate. It is not a host software installer. Restore stock theme at any time. Other add-on types remain downstream. Current audio is synthetic training media; production voice, campaign content, visual fidelity, human usability and release installation are pending. See [G05 status](G05_IMPLEMENTATION.md) and [roadmap](../ROADMAP).
+Software Manager accepts bounded declarative .cypherpack theme packages; inspect, confirm and activate. It is not a host software installer. Restore stock theme at any time. Other add-on types remain downstream. Current audio is synthetic training media; production voice, visual fidelity, human usability and release installation are pending. See [G05 status](G05_IMPLEMENTATION.md), [campaign status](IMPLEMENTATION_STATUS.md) and [roadmap](../ROADMAP).
 
 ## Experimental native local model
 With a separately obtained and reviewed llama-server executable and the pinned Qwen GGUF from MARLOWE_EVALUATION.md, launch the native binary with `--dialogue-runtime /absolute/path/to/llama-server --dialogue-runtime-sha256 REVIEWED_EXECUTABLE_SHA256 --dialogue-model /absolute/path/to/model.gguf`. This is a developer option, not a game command. The launcher checks file sizes and digests, starts a loopback-only process, and falls back to authored dialogue if startup fails. Open Terminal → Marlowe for background generation, composing progress and Cancel reply. Operational topics use authored responses. The shell's one-shot marlowe command still uses authored rules. No automatic download, bundled weights, hard OS sandbox or enforced RSS ceiling. Live candidate integration and human acceptance are still to be verified; this is experimental.

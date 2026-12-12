@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "campaign_id": "reference.harbor-ledger",
+  "title": "The Harbor Ledger",
+  "description": "A short, standalone records investigation for an isolated modded profile. It does not alter CYPHER canon.",
+  "start_mission": "container-index",
+  "missions": [
+    {
+      "id": "container-index",
+      "title": "The Container Index",
+      "act": 1,
+      "location": "Marseille",
+      "requires": [],
+      "objective": "Establish which berth handled container HL-17 using independent port records.",
+      "sources": [
+        {
+          "id": "berth-register",
+          "origin": "port-authority-register",
+          "path": "records/berth-register.txt"
+        },
+        {
+          "id": "clock-record",
+          "origin": "harbor-clock-office",
+          "path": "records/clock-record.txt"
+        },
+        {
+          "id": "manifest-copy",
+          "origin": "carrier-manifest",
+          "path": "records/manifest-copy.txt"
+        },
+        {
+          "id": "pilot-chart",
+          "origin": "pilot-office-chart",
+          "path": "records/pilot-chart.txt"
+        }
+      ],
+      "routes": [
+        [
+          "berth-register",
+          "clock-record"
+        ],
+        [
+          "manifest-copy",
+          "pilot-chart"
+        ]
+      ],
+      "outcomes": [
+        "verified",
+        "unresolved"
+      ]
+    },
+    {
+      "id": "lease-ledger",
+      "title": "The Lease Ledger",
+      "act": 1,
+      "location": "Marseille",
+      "requires": [
+        "container-index"
+      ],
+      "objective": "Determine whether the storage lease names the same container and authorized consignee.",
+      "sources": [
+        {
+          "id": "lease-entry",
+          "origin": "warehouse-ledger",
+          "path": "records/lease-entry.txt"
+        },
+        {
+          "id": "invoice-stub",
+          "origin": "independent-invoice-book",
+          "path": "records/invoice-stub.txt"
+        }
+      ],
+      "routes": [
+        [
+          "lease-entry",
+          "invoice-stub"
+        ]
+      ],
+      "outcomes": [
+        "matched",
+        "disputed"
+      ]
+    },
+    {
+      "id": "sealed-handoff",
+      "title": "The Sealed Handoff",
+      "act": 1,
+      "location": "Marseille",
+      "requires": [
+        "container-index"
+      ],
+      "objective": "Archive a provenance summary that separates verified movements from the remaining uncertainty.",
+      "sources": [
+        {
+          "id": "handoff-receipt",
+          "origin": "courier-receipts",
+          "path": "records/handoff-receipt.txt"
+        },
+        {
+          "id": "archive-index",
+          "origin": "municipal-archive-index",
+          "path": "records/archive-index.txt"
+        }
+      ],
+      "routes": [
+        [
+          "handoff-receipt",
+          "archive-index"
+        ]
+      ],
+      "outcomes": [
+        "sealed",
+        "withheld"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "container-index",
+      "to": "lease-ledger",
+      "when": "verified"
+    },
+    {
+      "from": "container-index",
+      "to": "sealed-handoff",
+      "when": "unresolved"
+    },
+    {
+      "from": "lease-ledger",
+      "to": "sealed-handoff",
+      "when": "matched"
+    },
+    {
+      "from": "lease-ledger",
+      "to": "sealed-handoff",
+      "when": "disputed"
+    }
+  ],
+  "endings": [
+    "sealed-handoff"
+  ]
+}

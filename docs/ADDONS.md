@@ -28,3 +28,9 @@ Initial implementation: see [G03 local theme packages](G03_PACKAGES.md). Other p
 
 ## Current implementation boundary
 G05 does not add new pack types: local theme package lifecycle remains the implemented G03 subset. Handler, mission, application and world pack import are not yet enabled. [Status](IMPLEMENTATION_STATUS.md).
+
+## G08 reference authoring examples
+
+`examples/reference-addons/` contains four source-form reference packages: a standalone campaign graph, a declarative fictional dossier app, a token-only skin, and a restricted alternate-handler profile. Each manifest pins the SHA-256 digest of every included content file. The examples use fictional records, local typed action names, local color tokens and authored dialogue data. They contain no executable payloads, remote assets, or publisher signatures.
+
+These folders are authoring examples, **not importable `.cypherpack` archives**. The current importer accepts only the two-file theme package in [G03_PACKAGES.md](G03_PACKAGES.md); it does not install campaigns, apps/tools, or handlers. The campaign and handler examples are explicitly scoped to a modded profile and do not replace stock campaign truth or Marlowe. `internal/persistence/reference_addons_test.go` checks manifest hashes, campaign graph references, independent evidence routes, declarative app actions, token-only skin values, handler knowledge boundaries, and persistence isolation of an installed sample skin from the stock save. This verifies the examples and current theme-profile isolation; it does not claim that the other pack types are supported by the runtime.

@@ -7,11 +7,13 @@
 | G03 Native applications | Closed, launch engineering | [Acceptance](G03_ACCEPTANCE.md) |
 | G04 Intelligence | Closed, launch engineering | [Acceptance](G04_ACCEPTANCE.md) |
 | G05 World and characters | In progress | [Implementation](G05_IMPLEMENTATION.md), [evaluation](MARLOWE_EVALUATION.md) |
-| G06–G08 Campaign | Not implemented | [Campaign](CAMPAIGN.md) |
+| G06 Monaco and campaign entry | Engineering implemented; candidate CI pending | [Campaign](CAMPAIGN.md), [G06 playtest protocol](G06_PLAYTEST.md) |
+| G07 selected story | Implementation candidate; Go CI pending | [Campaign](CAMPAIGN.md) |
+| G08 selected story and endings | Campaign implementation candidate; reference add-on examples authored; Go CI pending | [Campaign](CAMPAIGN.md), [Add-ons](ADDONS.md) |
 | G09 Quality | Pending | [Gate ledger](GATES.md) |
 | G10 Distribution | Pending | [Rights](LICENSING.md) |
 
-The selected launch catalog targets 14 main and 6 optional missions; the full 30+25 catalog remains planned. Current build has two fictional training investigations, not a playable campaign. Exact Monaco design reproduction remains G06.
+The selected launch catalog targets 14 main and 6 optional missions; the full 30+25 catalog remains planned. This branch implements the 14 selected main operations and 6 selected optional operations, along with campaign progression, optional unlocks, evidence gated choices, recoverable operation interruptions, persistent closures, contact introductions, and the three Arctic endings. The full campaign suite has not yet passed CI on this branch. G06 visual review and independent human playtests remain open.
 
 ## Verified evidence — 2026-12-12
 
@@ -49,3 +51,7 @@ Progress-aware hints escalate through four levels every 90 seconds of active vir
 
 ## Current verification boundary
 Foundation [48964760937](https://github.com/andreipath26/CYPHER/actions/runs/48964760937) and stock native [48964760970](https://github.com/andreipath26/CYPHER/actions/runs/48964760970) passed at 76e6181 on Linux, Windows and macOS. Real-model native Linux smoke [48964577831](https://github.com/andreipath26/CYPHER/actions/runs/48964577831) passed at ce8ce1a. This verifies accepted model text through the actual native desktop while a virtual file operation proceeds. Full-corpus hybrid comparison and latest handler regression remain pending; external human ratings and final production selection are not accepted yet.
+
+## G07–G08 selected campaign implementation candidate
+
+Branch `codex/finish-g07-g08-campaign` adds the selected M02/M04/M05/M07/M08/M09/M10/M13/M15/M16, M18/M25/M30 and S01/S03/S06/S11/S16/S25 operations. G07 preserves the VIOLETTA decision, Tangier handler boundary and Vienna disclosure order; optional contacts and Vance's Act V record are independently source backed. G08 preserves all three Arctic evidence pairs, all three recipient outcomes and the walk's exact silence. The engine acceptance tests exercise the selected path, optional independence, the 24 combinations of four Monaco outcomes, two Tangier outcomes and three Arctic endings, save validation and end-state persistence. Four declarative reference add-on examples and a focused manifest/content-graph/profile-save isolation check are present under `examples/reference-addons/` and `internal/persistence/reference_addons_test.go`. These are authoring examples only; campaign, app/tool and alternate-handler import remain unsupported by the runtime. This is an implementation claim only; the Go suite and three-platform native workflow must pass on the candidate commit before engineering acceptance is recorded. G06 visual and human-playtest requirements remain open.
