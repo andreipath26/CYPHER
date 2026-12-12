@@ -23,7 +23,7 @@ func validMissionSetback(m *MissionState)bool{
 }
 func missionSetback(s *State,reason string){
  m:=s.Mission;m.Pending="";m.Choice="";m.FailureReason=reason
- if m.RecoveryCount==0{m.Status="RECOVERY";notice(s,"VIOLETTA: viewing interrupted; delayed viewing available. Evidence retained.")}else{m.Status="FAILED";notice(s,"VIOLETTA: final viewing closed. Evidence retained for debrief.")}
+ if m.RecoveryCount==0{m.Status="RECOVERY";monacoRecoveryMail(s,reason);notice(s,"VIOLETTA: viewing interrupted; delayed viewing available. Evidence retained.")}else{m.Status="FAILED";notice(s,"VIOLETTA: final viewing closed. Evidence retained for debrief.")}
  if ensureMarlowe(s).Proactive{
  line:="The viewing window has closed. Keep your records. We may have another opportunity."
  if reason=="scope"{line="You have attracted attention outside the agreed scope. Stop testing the perimeter. Your evidence is safe."}

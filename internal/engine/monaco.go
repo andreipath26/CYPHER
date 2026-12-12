@@ -31,7 +31,7 @@ func monacoDefinition()CaseDefinition{
 }
 func offerMonaco(s *State)error{
  if s.Mission!=nil{return fmt.Errorf("Monaco contract already issued")}
- if s.Apps==nil{initApps(s)};if len(s.Apps.Mail)>=64{return fmt.Errorf("mailbox full")}
+ if s.Apps==nil{initApps(s)};if len(s.Apps.Mail)>60{return fmt.Errorf("mailbox needs four free slots for operational correspondence")}
  for _,m:=range s.Apps.Mail{if m.ID=="m01-brief"{return fmt.Errorf("briefing already exists")}}
  s.Mission=&MissionState{ID:monacoID,Status:"OFFERED"}
  s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"m01-brief",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"VIOLETTA — The Midnight Auction",Body:monacoBrief,Folder:"Inbox"})

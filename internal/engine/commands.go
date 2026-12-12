@@ -21,6 +21,7 @@ func terminal(s *State,a Action)(string,error){
  cmd:=args[0];args=args[1:];v:=Action{ID:a.ID,Expected:a.Expected}
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
+ case "campaign":if len(args)==2&&args[0]=="start"&&args[1]=="confirm"{v.Kind="campaign.start";v.Enabled=true;return apply(s,v)}
  case "workspace":if len(args)==2&&args[0]=="monaco"&&args[1]=="confirm"{v.Kind="workspace.monaco";v.Enabled=true;v.Rect=Rect{Width:1672,Height:881};return apply(s,v)}
  case "mission":if len(args)==1&&(args[0]=="offer"||args[0]=="status"||args[0]=="progress"||args[0]=="debrief"){v.Kind="mission."+args[0];return apply(s,v)};if len(args)==2&&(args[0]=="accept"||args[0]=="recover"||args[0]=="archive")&&args[1]=="confirm"{v.Kind="mission."+args[0];v.Enabled=true;return apply(s,v)};if len(args)==2&&args[0]=="connect"{v.Kind="mission.connect";v.Target=args[1];return apply(s,v)};if len(args)==2&&args[0]=="preview"{v.Kind="mission.preview";v.Target=args[1];return apply(s,v)};if len(args)==3&&args[0]=="confirm"&&args[2]=="confirm"{v.Kind="mission.confirm";v.Text=args[1];v.Enabled=true;return apply(s,v)}
  case "world":if exact(1){switch args[0]{case "contacts","calendar","news","ledger","favors":v.Kind="world."+args[0];return apply(s,v)}}
