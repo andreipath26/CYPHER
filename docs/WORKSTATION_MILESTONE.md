@@ -27,3 +27,6 @@ G02 final hardening: platform-held instance file locks release on process termin
 Recovery hardening: canonical required-field validation for saves, old identity-file hydration, locked-volume trash isolation, native recovery-only screen if default profile cannot load, explicit profile choice with preserved originals, recovered-backup status. Native smoke now requested on Windows/macOS as well as Linux. CI pending.
 
 G02 acceptance: see G02_ACCEPTANCE.md. Extended smoke validates launcher and profile switching/reopen in the real webview. Final gate evidence must be pinned; no automatic closure based on documentation.
+
+## Accepted launch-scope engineering evidence
+2026-12-12 — implementation commit `1ec3136252c917e3312826c7640b1ee4aa4a8695`. Foundation [48920398203](https://github.com/andreipath26/CYPHER/actions/runs/48920398203) PASS; Native runtime [48920398204](https://github.com/andreipath26/CYPHER/actions/runs/48920398204) PASS. Both workflows passed on Linux, Windows and macOS; native smoke exercised actual webview interaction, profile switching and persistent file recovery. Reviewer: automated CI, results inspected by ChatGPT. G02 launch-scope engineering gate closed. This is not a claim of final artwork, full human usability acceptance, release licensing, or expanded post-launch systems. G01 and G03–G10 remain independently open.
