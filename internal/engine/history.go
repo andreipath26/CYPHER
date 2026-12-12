@@ -3,8 +3,8 @@ package engine
 import("fmt";"strconv";"strings";"unicode/utf8")
 
 // Archived chunks reside in the profile save. This is bounded persisted
-// history, not a separately paged database. Never project these bodies
-// to the neural generator or native snapshot.
+// history, not a separately paged database. Only a selected, bounded
+// social exchange may enter the model context; no archive body in snapshots.
 const retainedSegments=16
 const segmentTurns=32
 type TranscriptSegment struct{ First,Last uint64; ArchivedMS int64; Turns []ChatTurn }
@@ -24,11 +24,13 @@ func appendDialogue(s *State,q,reply string){
   if t:=lexicalTopic(q);t!=""{if m.Episodes==nil{m.Episodes=map[string]Episode{}};e:=m.Episodes[t];if e.Count==0{e=Episode{Topic:t,First:m.Turn}};e.Last=m.Turn;e.Count++;e.TimeMS=s.TimeMS;m.Episodes[t]=e}
  }
 }
-func episodeRecall(m *MarloweState,q string)(string,bool){
+func episodeRecall(s *State,q string)(string,bool){
+ m:=s.Marlowe
  low:=strings.ToLower(q);if !strings.Contains(low,"we discuss")&&!strings.Contains(low,"we talk")&&!strings.Contains(low,"our conversation")&&!strings.Contains(low,"last time"){return "",false}
  t:=lexicalTopic(q);if t==""{return "",false}
  e,ok:=m.Episodes[t];if !ok{return "I don't have a retained note of us discussing "+t+". We can start now.",true}
- return fmt.Sprintf("Yes. My notes record %d previous messages about %s, most recently at turn %d. Which part shall we revisit?",e.Count,e.Topic,e.Last),true
+ prefix:=fmt.Sprintf("Yes. My notes record %d previous messages about %s, most recently at turn %d.",e.Count,e.Topic,e.Last)
+ if t,ok:=retainedTurn(*s,e.Last,m.Turn-1);ok&&ordinaryDialogue(t.Reply)&&len(t.Reply)<=500{return prefix+" My earlier reply was: "+t.Reply,true};return prefix+" The exact exchange may no longer be retained. Which part shall we revisit?",true
 }
 func validateHistory(s State)error{
  m:=s.Marlowe;if m==nil{return nil}
@@ -50,4 +52,23 @@ func historyAction(s *State,a Action)(string,error){
  case "marlowe.episodes":return caseJSON(m.Episodes),nil
  }
  return "",fmt.Errorf("unknown history action")
+}
+
+func retainedTurn(s State,n,end uint64)(ChatTurn,bool){
+ if n==0||n>end||s.Marlowe==nil{return ChatTurn{},false}
+ if s.Apps!=nil&&end-n<uint64(len(s.Apps.Chat)){return s.Apps.Chat[len(s.Apps.Chat)-1-int(end-n)],true}
+ for _,v:=range s.Marlowe.Segments{if n>=v.First&&n<=v.Last{return v.Turns[int(n-v.First)],true}}
+ return ChatTurn{},false
+}
+func contextualPair(t ChatTurn)bool{return len(t.Player)+len(t.Reply)<=600&&ordinaryDialogue(t.Player)&&ordinaryDialogue(t.Reply)}
+func olderTopicPair(s State,q string)(ChatTurn,bool){
+ if s.Marlowe==nil||s.Apps==nil{return ChatTurn{},false}
+ topic:=lexicalTopic(q);if topic==""{return ChatTurn{},false}
+ // Search at most the retained 712 exchanges, newest first, excluding
+ // the two most recent turns. Topic identity and exact text are provenance.
+ for offset:=uint64(2);offset<712&&offset<s.Marlowe.Turn;offset++{
+  t,ok:=retainedTurn(s,s.Marlowe.Turn-offset,s.Marlowe.Turn);if !ok{continue}
+  if lexicalTopic(t.Player)==topic&&contextualPair(t){return t,true}
+ }
+ return ChatTurn{},false
 }

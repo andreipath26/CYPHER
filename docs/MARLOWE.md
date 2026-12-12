@@ -60,3 +60,5 @@ Marlowe can discuss fictional software releases, media, economy and recoverable 
 
 ## Implemented G05 subset (2026-12-12)
 57 original restricted categories; exact/wildcard/context matching, bounded redirects, lexical topic fallback, seeded variation; explicit five-key social preference memory, 200 recent exchanges, 32 proactive events, independent mute and clear/export. The 1,720-turn rules baseline recorded 15.47% fallback; first neural candidate ran 120 generations without errors. No human dialogue acceptance, full AIML, disk-backed segmented history, complete voice/streaming, or production model selection yet. [Evaluation](MARLOWE_EVALUATION.md) and [usage](USER_GUIDE.md).
+
+G05 continuity refinement: relevant older retained social exchange retrieval (one pair, bounded six-message prompt), exact prior reply recall where still retained, deterministic read-only virtual diagnostics, bounded relationship tension from explicit conversational acknowledgments, context-aware optional idle advice. No archived operational evidence enters model context; no generated state authority. CI pending.

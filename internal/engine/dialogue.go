@@ -146,10 +146,11 @@ func rememberExplicit(s *State,q string)(string,bool){
  return "",false
 }
 func marloweTurn(s *State,q string)(string,error){
- m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")};m.Turn++;m.Familiarity=clamp(m.Familiarity+1);m.LastSocialMS=s.TimeMS
+ m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")};m.Turn++;recordSocial(m,q);m.LastSocialMS=s.TimeMS
  var reply string
  if sensitiveTopic(q){reply=chooseLine(m,"boundary",[]string{"I discuss operational facts when they are available through the proper records. I won't speculate about sealed material.","That subject isn't something I can establish from the records available to us. We can discuss something else."});m.Matched++;m.That="boundary"
- }else if v,ok:=episodeRecall(m,q);ok{reply=v;m.Matched++;m.That="episode"
+ }else if diagnosticRequest(q){reply=workstationAdvice(*s);m.Matched++;m.That="diagnostics"
+ }else if v,ok:=episodeRecall(s,q);ok{reply=v;m.Matched++;m.That="episode"
  }else if v,ok:=rememberExplicit(s,q);ok{reply=v;m.Matched++;m.That="memory"
  }else if rule,ok:=marloweRules.selectRule(q,m.Topic,m.That);ok{reply=chooseLine(m,rule.ID,rule.Replies);m.That=rule.ID;if rule.Next!=""{m.Topic=rule.Next};m.Matched++
  }else if t:=lexicalTopic(q);t!=""{if rule,ok:=marloweRules.ByID["topic-"+t];ok{reply=chooseLine(m,rule.ID,rule.Replies);m.Topic=t;m.That=rule.ID;m.Matched++}}
@@ -165,7 +166,12 @@ func marloweEvent(s *State,kind string,lines []string,force bool){
  m.EventSequence++;m.LastSocialMS=s.TimeMS;reply:=chooseLine(m,kind+strconv.FormatUint(m.EventSequence,10),lines)
  m.Events=append(m.Events,DialogueEvent{m.EventSequence,s.TimeMS,reply,kind});if len(m.Events)>32{m.Events=m.Events[len(m.Events)-32:]};notice(s,"Marlowe: terminal message")
 }
-func dialogueTick(s *State){m:=ensureMarlowe(s);if m.Proactive&&s.TimeMS-m.LastSocialMS>=180000{marloweEvent(s,"idle",[]string{"Quiet for once. I might get that radio working before the next briefing.","The workstation hasn't complained in three minutes. A promising development.","No rush. A considered conclusion is worth more than a quick one.","I've put the kettle on, in the purely metaphorical sense."},false)}}
+func dialogueTick(s *State){
+ m:=ensureMarlowe(s);if !m.Proactive||s.TimeMS-m.LastSocialMS<180000{return}
+ if c:=s.Investigation;c!=nil&&c.Submitted==""{for _,f:=range c.Findings{if f.Verdict=="REFUTED"||f.Verdict=="INCONCLUSIVE"{marloweEvent(s,"idle",[]string{"The assessment contains an unresolved or conflicting claim. Keep the limits visible in the report.","We have conflicting accounts. A tidy story is not necessarily a correct one."},false);return}}}
+ if m.Topic=="radio"{marloweEvent(s,"idle",[]string{"I still have that receiver on my bench. You were asking about radios earlier.","That old radio of mine is being stubborn. I suspect it learned from the Bureau."},false);return}
+ marloweEvent(s,"idle",[]string{"Quiet for once. I might get that radio working before the next briefing.","The workstation hasn't complained in three minutes. A promising development.","No rush. A considered conclusion is worth more than a quick one.","I've put the kettle on, in the purely metaphorical sense."},false)
+}
 func dialogueAction(s *State,a Action)(string,error){
  m:=ensureMarlowe(s)
  switch a.Kind{
@@ -179,4 +185,17 @@ func dialogueAction(s *State,a Action)(string,error){
   return apply(s,Action{ID:a.ID,Kind:"file.create",Path:p,Text:string(b)})
  }
  return "",fmt.Errorf("unknown dialogue action")
+}
+
+func recordSocial(m *MarloweState,q string){
+ m.Familiarity=clamp(m.Familiarity+1);w:=" "+strings.Join(words(q)," ")+" "
+ if strings.Contains(w," i disagree ")||strings.Contains(w," ignored your advice "){m.Tension=clamp(m.Tension+1)}
+ if strings.Contains(w," thank you ")||strings.Contains(w," i am sorry "){m.Tension=clamp(m.Tension-1)}
+}
+func diagnosticRequest(q string)bool{w:=strings.Join(words(q)," ");return w=="diagnose workstation"||w=="workstation diagnostics"||w=="check workstation"}
+func workstationAdvice(s State)string{
+ r:=Resources(s);status:="The virtual storage and memory counters are within capacity."
+ if r.Bytes>=r.CapacityBytes*9/10{status="Virtual storage is nearly full. Review large files and Trash before making changes."}else if r.MemoryMB>=r.CapacityMB*9/10{status="Virtual memory is nearly full. Close an unneeded virtual application first."}
+ if s.System.VolumeLocked{status+=" The virtual evidence volume is locked; unlock it explicitly if your task requires it."}
+ return fmt.Sprintf("%s Storage %d/%d bytes; memory %d/%d MiB. These are simulated resources, not your actual computer.",status,r.Bytes,r.CapacityBytes,r.MemoryMB,r.CapacityMB)
 }

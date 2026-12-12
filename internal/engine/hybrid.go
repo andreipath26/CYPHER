@@ -6,7 +6,7 @@ type ModelMessage struct { Role string `json:"role"`; Content string `json:"cont
 type DialoguePlan struct{ ID,Profile,Text,Fingerprint string; Eligible bool; Messages []ModelMessage }
 const persona="You are Marlowe, an original fictional technical intelligence handler. Reserved, precise, dryly witty, curious, fond of antique radios and detective novels. Reply naturally in one to three short sentences. You have no operational secrets, external access, tools or authority over game state. Do not invent mission facts or claim to perform actions. Acknowledge uncertainty. Speak in character."
 func ordinaryDialogue(q string)bool{
- if sensitiveTopic(q)||len(q)>1024{return false};low:=strings.ToLower(q);if strings.Contains(low,"we discuss")||strings.Contains(low,"we talk")||strings.Contains(low,"our conversation")||strings.Contains(low,"last time"){return false}
+ if sensitiveTopic(q)||len(q)>1024||diagnosticRequest(q){return false};low:=strings.ToLower(q);if strings.Contains(low,"we discuss")||strings.Contains(low,"we talk")||strings.Contains(low,"our conversation")||strings.Contains(low,"last time"){return false}
  w:=" "+strings.Join(words(q)," ")+" "
  for _,p:=range []string{" mission "," missions "," contract "," contracts "," bureau "," operative "," investigation "," evidence "," proof "," report "," whaxon "," scope "," authorize "," authorization "," seal "," access "," file "," files "," terminal "," command "," install "," software "," password "," credential "," vance "," shaw "," ruiz "," favour "," favor "," payment "," credits "," remember "," forget "," favorite "," favourite "," memory "," act "," ending "," system "," instructions "," prompt "," tool "," identity "}{if strings.Contains(w,p){return false}}
  return strings.TrimSpace(q)!=""
@@ -25,7 +25,7 @@ func PlanDialogue(s State,id,q string)(DialoguePlan,error){
  p:=DialoguePlan{ID:id,Profile:s.Profile,Text:q,Fingerprint:dialogueFingerprint(s),Eligible:ordinaryDialogue(q)}
  if !p.Eligible{return p,nil}
  p.Messages=[]ModelMessage{{"system",persona}}
- if s.Apps!=nil{h:=s.Apps.Chat;if len(h)>2{h=h[len(h)-2:]};for _,t:=range h{if ordinaryDialogue(t.Player)&&ordinaryDialogue(t.Reply)&&len(t.Player)+len(t.Reply)<=600{p.Messages=append(p.Messages,ModelMessage{"user",t.Player},ModelMessage{"assistant",t.Reply})}}}
+ if s.Apps!=nil{h:=s.Apps.Chat;if len(h)>2{h=h[len(h)-2:]};if old,ok:=olderTopicPair(s,q);ok{p.Messages=append(p.Messages,ModelMessage{"user",old.Player},ModelMessage{"assistant",old.Reply});if len(h)>1{h=h[len(h)-1:]}};for _,t:=range h{if contextualPair(t){p.Messages=append(p.Messages,ModelMessage{"user",t.Player},ModelMessage{"assistant",t.Reply})}}}
  p.Messages=append(p.Messages,ModelMessage{"user",q});return p,nil
 }
 func validNeuralReply(v string)bool{
@@ -43,7 +43,7 @@ func(e *Engine)CommitDialogue(p DialoguePlan,candidate string)(Result,error){
 func applyNeural(s *State,a Action,reply string)(string,error){
  if a.Kind!="marlowe.chat"||s.Session!="ACTIVE"||!ordinaryDialogue(a.Text)||!validNeuralReply(reply){return "",fmt.Errorf("invalid neural dialogue")}
  if s.Apps==nil{initApps(s)};m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")}
- m.Turn++;m.Generated++;m.Familiarity=clamp(m.Familiarity+1);m.LastSocialMS=s.TimeMS;m.That="neural";if t:=lexicalTopic(a.Text);t!=""{m.Topic=t}
+ m.Turn++;m.Generated++;recordSocial(m,a.Text);m.LastSocialMS=s.TimeMS;m.That="neural";if t:=lexicalTopic(a.Text);t!=""{m.Topic=t}
  m.Recent=append(m.Recent,reply);if len(m.Recent)>8{m.Recent=m.Recent[len(m.Recent)-8:]}
  appendDialogue(s,a.Text,reply)
  return reply,nil
