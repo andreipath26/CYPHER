@@ -57,5 +57,6 @@ These runs verify the selected campaign's engineering paths and native build/run
 
 - [Architecture](docs/ARCHITECTURE.md), [game rules](docs/GAME_RULES.md), [visual contract](docs/UI_REFERENCE.md).
 - [Gate ledger](docs/GATES.md), [campaign](docs/CAMPAIGN.md), [add-ons](docs/ADDONS.md), [campaign usage](docs/USER_GUIDE.md).
+- [Genre research and design transfer](docs/GENRE_RESEARCH.md), [investigative experience contract](docs/INVESTIGATIVE_EXPERIENCE.md).
 - [Marlowe](docs/MARLOWE.md), [character bible](docs/MARLOWE_CHARACTER.md), [intelligence assets](docs/INTELLIGENCE_ASSETS.md), [living world](docs/LIVING_WORLD.md).
 - [Rights notice](RIGHTS.md), [distribution clearance](docs/LICENSING.md), [investigation authoring](docs/G04_AUTHORING.md), [theme package format](docs/G03_PACKAGES.md).

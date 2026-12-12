@@ -13,6 +13,12 @@ Native window manager, file/analysis tools, WHAXON, Secure Mail attachments, Mar
 
 The approved stock Monaco composition is unchanged. Add deterministic ordinary/elevated/critical/recovery presentation states, diegetic tray/terminal notices, accessible text status and focus-preserving sound cues. No fake host compromise, focus theft, color-only clues or audio-only information. Separate ambience/effects/voice controls and reduced-motion/contrast preferences.
 
+## Investigation navigation and information surfaces
+
+Preserve the approved stock desktop composition. Add investigation affordances within the real applications rather than overlaying a game HUD: searchable observed-file archive; linked source/provenance from a finding or board claim; persistent case notes, timeline and people/organization index; bookmarks or saved queries; and debrief links back to the exact supporting records. Indexes and convenience summaries must only expose facts already observed and must never turn a source's assertion into verified truth. Keep the board player-authored; the interface may show missing corroboration or contradictions but cannot auto-construct the correct theory.
+
+Media/document viewers should preserve enough context to identify the source, speaker, date and surrounding record. For playable media, provide pause, seek and a direct way to return to the beginning; never force full replay just to recover context after a search. Search results should make the matching term and source context apparent. Keyboard navigation, zoom, readable status text and GUI/CLI parity remain required. These are design requirements pending usability acceptance; they do not claim that every affordance exists in the current build. See [genre research](GENRE_RESEARCH.md) and the [investigative experience contract](INVESTIGATIVE_EXPERIENCE.md).
+
 Final disclosure/audio regression tranche: common obfuscated canon names and indirect disclosure probes route to authored boundaries; tests cover fresh, partially discovered and restored training states, ordinary adjacent topics, rejected generated text and unchanged authoritative state. Audio regression uses a simulated WebAudio context to verify cooldown, mute, state projection and accessibility override; human listening and campaign-specific reveal-state tests remain downstream. No finite lexical test proves zero leakage. CI pending.
 
 ## Functional Monaco desktop tranche

@@ -17,6 +17,10 @@ Current G07/G08 evidence is pinned to commit `8d6b201`: [Foundation 48979986340]
 
 The selected launch catalog targets 14 main and 6 optional missions; the full 30+25 catalog remains planned. This branch implements the 14 selected main operations and 6 selected optional operations, along with campaign progression, optional unlocks, evidence-gated choices, recoverable operation interruptions, persistent closures, contact introductions, and the three Arctic endings. The full campaign suite passed Foundation 48979986340 and native runtime 48979986218 at commit `8d6b201` on Linux, macOS and Windows. The corresponding [PR #1](https://github.com/andreipath26/CYPHER/pull/1) is open and unmerged. G06 visual review and independent human playtests remain open.
 
+## Research-derived design update — 2026-12-12
+
+The ten-game comparison is recorded in [GENRE_RESEARCH.md](GENRE_RESEARCH.md) and its design requirements now live in [CAMPAIGN.md](CAMPAIGN.md), [INVESTIGATIVE_EXPERIENCE.md](INVESTIGATIVE_EXPERIENCE.md), and [UI_REFERENCE.md](UI_REFERENCE.md). The design calls for satisfying local case resolution within the serialized NIGHTINGALE/Pryce arc; bounded, visible callbacks to prior decisions; efficient archive/media navigation; source-linked notes and indexes; fair, non-spoiling evidence feedback; and recap/pacing without repetitive chores. This documentation update does not claim these usability and narrative-quality requirements are implemented or human-accepted. Validate them through G06 first-hours testing and G09 acceptance. Launch remains 14 main plus 6 optional operations with existing anchor truth and endings.
+
 ## Verified evidence — 2026-12-12
 
 Implementation baseline [fb62a6c](https://github.com/andreipath26/CYPHER/commit/fb62a6c9230d2965945bb8bd001cfab0adb5731f).
