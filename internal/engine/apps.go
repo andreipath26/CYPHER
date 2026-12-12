@@ -75,7 +75,7 @@ func appsAction(s *State,a Action)(string,error){
   q:=strings.TrimSpace(a.Text);if q==""||len(q)>2048{return "",fmt.Errorf("enter a message of 1–2048 bytes")}
   reply,e:=marloweTurn(s,q);if e!=nil{return "",e};x.Chat=append(x.Chat,ChatTurn{q,reply});if len(x.Chat)>200{x.Chat=x.Chat[len(x.Chat)-200:]};return reply,nil
  case "marlowe.clear":
-  if !a.Enabled{return "",fmt.Errorf("confirmation required")};x.Chat=[]ChatTurn{};s.Marlowe=newMarlowe(*s);return "",nil
+  if !a.Enabled{return "",fmt.Errorf("confirmation required")};x.Chat=[]ChatTurn{};m:=ensureMarlowe(s);m.Memories=map[string]SocialMemory{};m.Recent=nil;m.Events=nil;m.Topic="";m.That="";redactVolumeReceipts(s);return "",nil
  default:return "",fmt.Errorf("unknown application action")
  }
  page,_:=worldSite(*s,x.BrowserHistory[x.BrowserIndex]);b,_:=json.Marshal(page);return string(b),nil

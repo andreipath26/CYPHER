@@ -61,12 +61,12 @@ jobs:
           set -o pipefail
           export XDG_CONFIG_HOME="$(mktemp -d)"
           rc=0
-          timeout 90s xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 || rc=$?
+          timeout 120s xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 || rc=$?
           cat native-smoke.log
           test "$rc" -eq 124
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
-          grep -q CYPHER_NATIVE_G04_SMOKE_OK native-smoke.log
+          grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log
       - if: runner.os == 'Windows'
         working-directory: native
         shell: pwsh
@@ -74,9 +74,9 @@ jobs:
           $p = Start-Process -FilePath ".\cypher.exe" -ArgumentList "--smoke" -PassThru -RedirectStandardOutput "native-smoke.log" -RedirectStandardError "native-smoke.err"
           try {
             $ok = $false
-            for ($i=0; $i -lt 90; $i++) {
+            for ($i=0; $i -lt 120; $i++) {
               Start-Sleep -Seconds 1
-              if ((Get-Content native-smoke.log -Raw -ErrorAction SilentlyContinue) -match 'CYPHER_NATIVE_G04_SMOKE_OK') { $ok=$true; break }
+              if ((Get-Content native-smoke.log -Raw -ErrorAction SilentlyContinue) -match 'CYPHER_NATIVE_G05_SMOKE_OK') { $ok=$true; break }
               if ($p.HasExited) { break }
             }
             Get-Content native-smoke.log,native-smoke.err -ErrorAction SilentlyContinue
@@ -92,15 +92,15 @@ jobs:
           ./cypher --smoke >native-smoke.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          for i in $(seq 1 90); do
-            if grep -q CYPHER_NATIVE_G04_SMOKE_OK native-smoke.log; then break; fi
+          for i in $(seq 1 120); do
+            if grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then break; fi
             sleep 1
           done
           cat native-smoke.log
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
-          grep -q CYPHER_NATIVE_G04_SMOKE_OK native-smoke.log
+          grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:

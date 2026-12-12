@@ -102,7 +102,7 @@ func worldAction(s *State,a Action)(string,error){
   if !contactAvailable(*s,a.Target){if len(w.Events)>=64||s.TimeMS>math.MaxInt64-60000{return "",fmt.Errorf("contact queue unavailable")};for _,e:=range w.Events{if e.ID==a.ID{return "",fmt.Errorf("message already queued")}};appendContact(s,a.Target,"operative",q,"");w.Events=append(w.Events,WorldEvent{a.ID,"reply",a.Target,q,s.TimeMS+60000});return "Message queued for the next virtual availability window.",nil}
   appendContact(s,a.Target,"operative",q,"");deliverContact(s,a.Target,q,"");return "Reply received.",nil
  case "contact.clear":
-  c,ok:=w.Contacts[a.Target];if !ok||!a.Enabled{return "",fmt.Errorf("confirm contact transcript reset")};c.Messages=nil;w.Contacts[a.Target]=c;events:=[]WorldEvent{};for _,e:=range w.Events{if e.Kind!="reply"||e.Contact!=a.Target{events=append(events,e)}};w.Events=events;return "",nil
+  c,ok:=w.Contacts[a.Target];if !ok||!a.Enabled{return "",fmt.Errorf("confirm contact transcript reset")};c.Messages=nil;w.Contacts[a.Target]=c;events:=[]WorldEvent{};for _,e:=range w.Events{if e.Kind!="reply"||e.Contact!=a.Target{events=append(events,e)}};w.Events=events;redactVolumeReceipts(s);return "",nil
  case "favor.offer":
   if a.Target!="ruiz"||!contactAvailable(*s,"ruiz")||len(w.Favors)>=16||s.TimeMS>math.MaxInt64-300000{return "",fmt.Errorf("offer unavailable")}
   for _,f:=range w.Favors{if f.Status=="offered"||f.Status=="accepted"{return "",fmt.Errorf("resolve existing offer first")}}

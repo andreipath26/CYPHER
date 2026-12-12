@@ -166,7 +166,7 @@ func dialogueAction(s *State,a Action)(string,error){
  m:=ensureMarlowe(s)
  switch a.Kind{
  case "marlowe.memory":return caseJSON(m.Memories),nil
- case "marlowe.forget":if !a.Enabled||!socialKey(a.Target){return "",fmt.Errorf("select a preference and confirm")};delete(m.Memories,a.Target);return "Preference removed.",nil
+ case "marlowe.forget":if !a.Enabled||!socialKey(a.Target){return "",fmt.Errorf("select a preference and confirm")};delete(m.Memories,a.Target);redactVolumeReceipts(s);return "Preference removed.",nil
  case "marlowe.proactive":m.Proactive=a.Enabled;m.LastSocialMS=s.TimeMS;return "Proactive dialogue preference saved.",nil
  case "marlowe.export":
   if !a.Enabled{return "",fmt.Errorf("confirm transcript export")};p,e:=Resolve(s.CWD,a.Path);if e!=nil||!strings.HasPrefix(p,Home+"/.local/share/cypher/comms/"){return "",fmt.Errorf("export to virtual communications directory")}
