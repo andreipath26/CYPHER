@@ -8,6 +8,8 @@ Use the native executable built according to the native workflow. Boot, log in, 
 
 Settings → Language persists the preferred locale. English is complete; partial draft control labels are available for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German. French, Japanese and Korean remain disabled until their catalogs exist. Untranslated controls and all campaign, evidence, document and dialogue content remain in English; locale completion awaits native-language review.
 
+Windows move by dragging the title bar and resize from the lower-right corner. For keyboard control, focus a window title bar, press an arrow key to move it, or press Shift+an arrow key to resize it. The title bar announces these shortcuts to assistive technology. Right-click the empty desktop for application search. `Ctrl+Alt+T` opens Terminal; `Ctrl+Alt+1` through `4` switch workspaces; `Alt+F4` closes the active window. In Terminal, Up/Down navigates command history and Tab completes a command.
+
 ## Investigate without knowing Unix
 
 Open WHAXON and select Provenance training or Composite proof training. Load scoped network, select an authorized host and read its records. Findings appear from observed sources. Independently corroborate, validate and seal verified findings only. Use Document Analysis for metadata, hashes and comparisons. Board links express reasoning; they do not prove truth. Composite proof requires both authored fragments in the right order. Preview report, inspect rubric and explicitly confirm submission. Archive preserves observed source bytes and seals. Export writes to the virtual Evidence folder. The supplied synthetic image and calibration audio are training fixtures.
