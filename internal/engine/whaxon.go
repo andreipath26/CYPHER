@@ -128,7 +128,7 @@ func investigate(s *State,a Action)(string,error){
  case "whaxon.media.mark":if len(c.Audit)>=128{return "",fmt.Errorf("optional edit limit reached")};return mediaAction(s,a)
  case "whaxon.proof.create","whaxon.proof.verify":return proofAction(s,a)
  case "whaxon.validate":
-  f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);return v,nil
+  f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);if v=="REFUTED"||v=="INCONCLUSIVE"{worldProgress(s,"contradiction")};return v,nil
  case "whaxon.seal":
   f,ok:=c.Findings[a.Target];if !ok||f.Verdict!="VERIFIED"{return "",fmt.Errorf("only verified findings may be sealed")}
   if e:=checkChain(*s);e!=nil{return "",e};for _,seal:=range c.Seals{if seal.Record.Finding==f.ID{return seal.Digest,nil}}

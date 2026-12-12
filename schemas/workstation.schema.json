@@ -1591,6 +1591,15 @@
                   ]
                 },
                 "maxItems": 80
+              },
+              "ConsultedAttempt": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "ReactionMask": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 7
               }
             },
             "required": [
@@ -1621,7 +1630,8 @@
                 "enum": [
                   "reply",
                   "mail",
-                  "news"
+                  "news",
+                  "reaction"
                 ]
               },
               "Contact": {

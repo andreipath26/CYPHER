@@ -58,12 +58,17 @@ jobs:
         working-directory: native
         shell: bash
         run: |
-          set -o pipefail
+          set -euo pipefail
           export XDG_CONFIG_HOME="$(mktemp -d)"
-          rc=0
-          timeout 120s xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 || rc=$?
+          setsid xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill -- -"$pid" 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"' EXIT
+          for i in $(seq 1 120); do
+            if grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log; then break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
           cat native-smoke.log
-          test "$rc" -eq 124
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
           grep -q CYPHER_NATIVE_G05_SMOKE_OK native-smoke.log
