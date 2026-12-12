@@ -3,7 +3,7 @@ Upstream-Name: CYPHER
 Source: https://github.com/andreipath26/CYPHER
 
 Files: *
-Copyright: 2026 Andrei Bulciu
+Copyright: See RIGHTS.md
 License: proprietary
  CYPHER is provided under a proprietary-by-default development policy.
  This package is a private playtest build. No public source-code, artwork,

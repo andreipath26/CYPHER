@@ -28,7 +28,8 @@ fi
 
 build_root="$(mktemp -d)"
 trap 'rm -rf "${build_root}"' EXIT
-package_root="${build_root}/cypher-game"
+package_root="${build_root}/debian/tmp"
+mkdir -p "${package_root}"
 install -D -m 0755 "${binary_path}" "${package_root}/usr/bin/cypher"
 install -D -m 0644 "${repo_root}/packaging/cypher-game.desktop" "${package_root}/usr/share/applications/cypher-game.desktop"
 install -D -m 0644 "${repo_root}/packaging/cypher-game.svg" "${package_root}/usr/share/icons/hicolor/scalable/apps/cypher-game.svg"
@@ -68,7 +69,7 @@ Depends: ${shlibs:Depends}, ${misc:Depends}
 Description: offline espionage investigation game
  Private playtest package dependency scan.
 EOF
-binary_absolute="$(cd "$(dirname "${binary_path}")" && pwd)/$(basename "${binary_path}")"
+binary_absolute="${package_root}/usr/bin/cypher"
 shlibs_output="$(cd "${build_root}" && dpkg-shlibdeps -O -e "${binary_absolute}")"
 runtime_depends="$(printf '%s\n' "${shlibs_output}" | sed -n 's/^shlibs:Depends=//p')"
 if [[ -z "${runtime_depends}" ]]; then
@@ -76,6 +77,7 @@ if [[ -z "${runtime_depends}" ]]; then
   exit 2
 fi
 runtime_depends+="${runtime_depends:+, }xdg-utils"
+mkdir -p "${package_root}/DEBIAN"
 cat >"${package_root}/DEBIAN/control" <<EOF
 Package: cypher-game
 Version: ${package_version}
