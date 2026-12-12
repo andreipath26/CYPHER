@@ -11,6 +11,7 @@ import re
 import stat
 import sys
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -82,19 +83,21 @@ def read_directory(root: Path) -> dict[str, bytes]:
                     if entries_seen > MAX_ENTRIES:
                         fail(f"directory contains more than {MAX_ENTRIES} entries")
                     path = Path(child.path)
-                    mode = path.lstat().st_mode
-                    if stat.S_ISLNK(mode):
-                        fail(f"symlink is forbidden: {path.relative_to(root)}")
-                    if stat.S_ISDIR(mode):
-                        pending.append(path)
-                        continue
-                    if not stat.S_ISREG(mode):
-                        fail(f"non-regular file is forbidden: {path.relative_to(root)}")
-                    name = safe_name(path.relative_to(root).as_posix())
+                    name = path.relative_to(root).as_posix()
                     normalized = name.casefold()
                     if normalized in normalized_names:
                         fail(f"case-insensitive duplicate content path: {name}")
                     normalized_names.add(normalized)
+                    mode = path.lstat().st_mode
+                    safe_name(name, is_dir=stat.S_ISDIR(mode))
+                    if stat.S_ISLNK(mode):
+                        fail(f"symlink is forbidden: {name}")
+                    if stat.S_ISDIR(mode):
+                        pending.append(path)
+                        continue
+                    if not stat.S_ISREG(mode):
+                        fail(f"non-regular file is forbidden: {name}")
+                    name = safe_name(name)
                     if normalized == "manifest.json" and name != "manifest.json":
                         fail("manifest path must use exact lowercase spelling")
                     if name == "manifest.json":
@@ -112,7 +115,10 @@ def read_directory(root: Path) -> dict[str, bytes]:
 
 
 def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
-    size = path.stat().st_size
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        fail(f"cannot inspect ZIP archive: {exc}")
     if size > MAX_ARCHIVE_BYTES:
         fail(f"archive exceeds {MAX_ARCHIVE_BYTES} bytes")
     try:
@@ -136,12 +142,14 @@ def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
             normalized_names.add(normalized)
             if normalized == "manifest.json" and name != "manifest.json":
                 fail("manifest path must use exact lowercase spelling")
-            if info.is_dir():
-                continue
             if name in result or name == "manifest.json" and manifest is not None:
                 fail(f"duplicate archive entry: {name}")
             mode = (info.external_attr >> 16) & 0xFFFF
             file_type = stat.S_IFMT(mode)
+            if info.is_dir():
+                if file_type not in (0, stat.S_IFDIR) or mode & (stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX):
+                    fail(f"unsafe directory metadata: {name}")
+                continue
             if file_type not in (0, stat.S_IFREG):
                 fail(f"non-regular archive entry is forbidden: {name}")
             if mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH | stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX):
@@ -161,7 +169,7 @@ def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
                             fail(f"package exceeds {MAX_TOTAL_BYTES} uncompressed bytes")
                         chunks.append(chunk)
                 data = b"".join(chunks)
-            except (RuntimeError, NotImplementedError, zipfile.BadZipFile) as exc:
+            except (RuntimeError, NotImplementedError, zipfile.BadZipFile, OSError, EOFError, zlib.error) as exc:
                 fail(f"cannot safely read {name}: {exc}")
             if actual_size != info.file_size:
                 fail(f"declared size does not match contents: {name}")
