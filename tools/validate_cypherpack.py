@@ -1,0 +1,386 @@
+#!/usr/bin/env python3
+"""Validate declarative CYPHER reference add-on packages without installing them."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import stat
+import sys
+import zipfile
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+MAX_ARCHIVE_BYTES = 2 * 1024 * 1024
+MAX_TOTAL_BYTES = 8 * 1024 * 1024
+MAX_FILE_BYTES = 512 * 1024
+MAX_ENTRIES = 1024
+ALLOWED_TYPES = {"campaign", "app-tool", "skin", "alternate-handler"}
+EXECUTABLE_SUFFIXES = {".bat", ".cmd", ".com", ".dll", ".dylib", ".exe", ".js", ".mjs", ".ps1", ".py", ".sh", ".so", ".wasm"}
+PACKAGE_ID = re.compile(r"^[a-z0-9][a-z0-9.-]{2,95}$")
+SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+SHA256 = re.compile(r"^[0-9a-f]{64}$")
+COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+PERMISSION = re.compile(r"^(?:action:[a-z][a-z0-9_.-]{1,63}|theme:tokens|campaign-content|handler:profile-memory|handler:authored-rules)$")
+
+
+class ValidationError(ValueError):
+    pass
+
+
+def fail(message: str) -> None:
+    raise ValidationError(message)
+
+
+def exact_fields(value: dict[str, Any], required: set[str], label: str, optional: set[str] | None = None) -> None:
+    optional = optional or set()
+    missing = required - value.keys()
+    extra = value.keys() - required - optional
+    if missing:
+        fail(f"{label} is missing fields: " + ", ".join(sorted(missing)))
+    if extra:
+        fail(f"{label} has unsupported fields: " + ", ".join(sorted(extra)))
+
+
+def safe_name(name: str) -> str:
+    if not name or "\\" in name or name.startswith("/"):
+        fail(f"unsafe content path: {name!r}")
+    path = PurePosixPath(name)
+    if any(part in ("", ".", "..") for part in path.parts) or path.as_posix() != name:
+        fail(f"unsafe content path: {name!r}")
+    if Path(name).suffix.lower() in EXECUTABLE_SUFFIXES:
+        fail(f"executable or script payload is forbidden: {name}")
+    return name
+
+
+def read_directory(root: Path) -> dict[str, bytes]:
+    if not root.is_dir():
+        fail(f"not a directory: {root}")
+    result: dict[str, bytes] = {}
+    total = 0
+    entries = sorted(root.rglob("*"))
+    if len(entries) > MAX_ENTRIES:
+        fail(f"directory contains more than {MAX_ENTRIES} entries")
+    for path in entries:
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            fail(f"symlink is forbidden: {path.relative_to(root)}")
+        if stat.S_ISDIR(mode):
+            continue
+        if not stat.S_ISREG(mode):
+            fail(f"non-regular file is forbidden: {path.relative_to(root)}")
+        name = safe_name(path.relative_to(root).as_posix())
+        if name == "manifest.json":
+            continue
+        size = path.stat().st_size
+        if size > MAX_FILE_BYTES:
+            fail(f"file exceeds {MAX_FILE_BYTES} bytes: {name}")
+        total += size
+        if total > MAX_TOTAL_BYTES:
+            fail(f"package exceeds {MAX_TOTAL_BYTES} uncompressed bytes")
+        result[name] = path.read_bytes()
+    return result
+
+
+def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
+    size = path.stat().st_size
+    if size > MAX_ARCHIVE_BYTES:
+        fail(f"archive exceeds {MAX_ARCHIVE_BYTES} bytes")
+    try:
+        archive = zipfile.ZipFile(path)
+    except (OSError, zipfile.BadZipFile) as exc:
+        fail(f"invalid ZIP archive: {exc}")
+    with archive:
+        infos = archive.infolist()
+        if len(infos) > MAX_ENTRIES:
+            fail(f"archive contains more than {MAX_ENTRIES} entries")
+        result: dict[str, bytes] = {}
+        total = 0
+        manifest: bytes | None = None
+        for info in infos:
+            name = safe_name(info.filename[:-1] if info.is_dir() and info.filename.endswith("/") else info.filename)
+            if info.is_dir():
+                continue
+            if name in result or name == "manifest.json" and manifest is not None:
+                fail(f"duplicate archive entry: {name}")
+            mode = (info.external_attr >> 16) & 0xFFFF
+            if stat.S_ISLNK(mode) or mode and not stat.S_ISREG(mode):
+                fail(f"non-regular archive entry is forbidden: {name}")
+            if info.file_size > MAX_FILE_BYTES:
+                fail(f"file exceeds {MAX_FILE_BYTES} bytes: {name}")
+            total += info.file_size
+            if total > MAX_TOTAL_BYTES:
+                fail(f"package exceeds {MAX_TOTAL_BYTES} uncompressed bytes")
+            if info.file_size > 0 and info.compress_size == 0:
+                fail(f"invalid compression metadata: {name}")
+            if info.compress_size and info.file_size / info.compress_size > 200:
+                fail(f"compression ratio exceeds 200:1: {name}")
+            try:
+                data = archive.read(info)
+            except (RuntimeError, NotImplementedError, zipfile.BadZipFile) as exc:
+                fail(f"cannot safely read {name}: {exc}")
+            if len(data) != info.file_size:
+                fail(f"declared size does not match contents: {name}")
+            if name == "manifest.json":
+                manifest = data
+            else:
+                result[name] = data
+        if manifest is None:
+            fail("archive must contain manifest.json at its root")
+        return manifest, result
+
+
+def parse_json(data: bytes, label: str) -> dict[str, Any]:
+    try:
+        value = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        fail(f"{label} is not valid UTF-8 JSON: {exc}")
+    if not isinstance(value, dict):
+        fail(f"{label} must contain a JSON object")
+    return value
+
+
+def check_manifest(manifest: dict[str, Any], files: dict[str, bytes], api_version: int) -> str:
+    required = {"schema_version", "id", "type", "version", "author", "license", "description", "api", "dependencies", "conflicts", "permissions", "content_files", "signature"}
+    missing = required - manifest.keys()
+    extra = manifest.keys() - required
+    if missing:
+        fail("manifest is missing fields: " + ", ".join(sorted(missing)))
+    if extra:
+        fail("manifest has unsupported fields: " + ", ".join(sorted(extra)))
+    if manifest["schema_version"] != 1:
+        fail("unsupported manifest schema_version")
+    package_id = manifest["id"]
+    if not isinstance(package_id, str) or not PACKAGE_ID.fullmatch(package_id):
+        fail("id must be a lowercase namespaced package ID")
+    pack_type = manifest["type"]
+    if not isinstance(pack_type, str) or pack_type not in ALLOWED_TYPES:
+        fail("type must be one of: " + ", ".join(sorted(ALLOWED_TYPES)))
+    if not isinstance(manifest["version"], str) or not SEMVER.fullmatch(manifest["version"]):
+        fail("version must use MAJOR.MINOR.PATCH semantic-version form")
+    for field in ("author", "license", "description"):
+        value = manifest[field]
+        if not isinstance(value, str) or not value.strip() or len(value) > 500:
+            fail(f"{field} must be a non-empty string of at most 500 characters")
+    api = manifest["api"]
+    if not isinstance(api, dict) or set(api) != {"min", "max"}:
+        fail("api must contain integer min and max fields")
+    if any(type(api[k]) is not int or api[k] < 1 for k in ("min", "max")) or api["min"] > api["max"]:
+        fail("api range is invalid")
+    if not api["min"] <= api_version <= api["max"]:
+        fail(f"package API range does not include validator API {api_version}")
+    for field in ("dependencies", "conflicts", "permissions"):
+        if not isinstance(manifest[field], list) or any(not isinstance(v, str) or not v for v in manifest[field]):
+            fail(f"{field} must be an array of non-empty strings")
+        if len(set(manifest[field])) != len(manifest[field]):
+            fail(f"{field} contains duplicate values")
+    if package_id in manifest["dependencies"] or package_id in manifest["conflicts"]:
+        fail("a package cannot depend on or conflict with itself")
+    for field in ("dependencies", "conflicts"):
+        if any(not PACKAGE_ID.fullmatch(value) for value in manifest[field]):
+            fail(f"{field} must contain namespaced package IDs")
+    if any(not PERMISSION.fullmatch(value) for value in manifest["permissions"]):
+        fail("permissions contain an unsupported capability")
+    if manifest["signature"] is not None:
+        fail("publisher signatures are not supported by this validator; use null")
+    declared = manifest["content_files"]
+    if not isinstance(declared, dict) or not declared:
+        fail("content_files must be a non-empty path-to-SHA-256 object")
+    declared_names = set()
+    for name, digest in declared.items():
+        safe_name(name)
+        if name == "manifest.json":
+            fail("manifest.json cannot declare itself as payload")
+        if not isinstance(digest, str) or not SHA256.fullmatch(digest):
+            fail(f"invalid lowercase SHA-256 for {name}")
+        declared_names.add(name)
+    if declared_names != files.keys():
+        missing_files = sorted(declared_names - files.keys())
+        unlisted = sorted(files.keys() - declared_names)
+        details = []
+        if missing_files:
+            details.append("missing: " + ", ".join(missing_files))
+        if unlisted:
+            details.append("undeclared: " + ", ".join(unlisted))
+        fail("content_files does not match package files (" + "; ".join(details) + ")")
+    for name, expected in declared.items():
+        actual = hashlib.sha256(files[name]).hexdigest()
+        if actual != expected:
+            fail(f"SHA-256 mismatch for {name}")
+    return pack_type
+
+
+def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, bytes]) -> None:
+    json_files = {name: parse_json(data, name) for name, data in files.items() if name.endswith(".json")}
+    if pack_type == "skin":
+        payload = json_files.get("skin.json")
+        if payload is None or payload.get("id") != manifest["id"]:
+            fail("skin package needs skin.json with an id matching the manifest")
+        exact_fields(payload, {"schema_version", "id", "title", "tokens", "typography", "assets"}, "skin payload")
+        if payload["schema_version"] != 1 or not isinstance(payload["title"], str) or not payload["title"]:
+            fail("skin payload metadata is invalid")
+        if payload.get("assets") != []:
+            fail("reference skin assets must be empty; imported assets are not enabled")
+        tokens = payload.get("tokens")
+        if not isinstance(tokens, dict) or not tokens:
+            fail("skin tokens must be a non-empty object")
+        if tokens.keys() - {"background", "panel", "accent", "foreground", "muted", "warning", "danger", "focus"}:
+            fail("skin contains an unsupported design token")
+        if any(not isinstance(value, str) or not COLOR.fullmatch(value) for value in tokens.values()):
+            fail("skin tokens must use literal #RRGGBB colors")
+        typography = payload["typography"]
+        if not isinstance(typography, dict):
+            fail("skin typography must be an object")
+        exact_fields(typography, {"scale", "font_family"}, "skin typography")
+        if not isinstance(typography["scale"], str) or not isinstance(typography["font_family"], str) or typography["scale"] not in {"compact", "comfortable", "large"} or typography["font_family"] != "system-ui":
+            fail("skin typography values are not in the supported token set")
+    elif pack_type == "app-tool":
+        payload = json_files.get("app.json")
+        if payload is None or payload.get("id") != manifest["id"]:
+            fail("app-tool package needs app.json with an id matching the manifest")
+        exact_fields(payload, {"schema_version", "id", "title", "description", "screens", "actions"}, "app payload")
+        if payload["schema_version"] != 1 or not isinstance(payload["screens"], list) or not payload["screens"]:
+            fail("app payload metadata is invalid")
+        actions = payload.get("actions")
+        if not isinstance(actions, list) or not actions or any(not isinstance(a, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,63}", a) for a in actions):
+            fail("app-tool actions must be non-empty local typed action IDs")
+        granted_actions = {value.removeprefix("action:") for value in manifest["permissions"] if value.startswith("action:")}
+        if not set(actions).issubset(granted_actions):
+            fail("app-tool actions must be declared in manifest permissions")
+        for screen in payload["screens"]:
+            if not isinstance(screen, dict):
+                fail("app screens must be objects")
+            exact_fields(screen, {"id", "title", "components"}, "app screen")
+            if not isinstance(screen["components"], list):
+                fail("screen components must be arrays")
+            for component in screen["components"]:
+                if not isinstance(component, dict) or not isinstance(component.get("type"), str) or component.get("type") not in {"text", "record-list", "action-button"}:
+                    fail("app component type is unsupported")
+                component_type = component["type"]
+                fields = {"id", "type", "text"} if component_type == "text" else {"id", "type", "action"} if component_type == "record-list" else {"id", "type", "label", "action"}
+                exact_fields(component, fields, "app component")
+                if "action" in component and component["action"] not in actions:
+                    fail("app component calls an undeclared typed action")
+    elif pack_type == "alternate-handler":
+        payload = json_files.get("handler.json")
+        if payload is None or payload.get("id") != manifest["id"]:
+            fail("alternate-handler package needs handler.json with a matching id")
+        exact_fields(payload, {"schema_version", "id", "name", "summary", "compatibility", "persona", "knowledge_policy", "memory", "rules", "executable"}, "handler payload")
+        if payload["schema_version"] != 1 or not isinstance(payload["rules"], list):
+            fail("handler payload metadata is invalid")
+        if payload.get("executable") is not False:
+            fail("handler payload must explicitly set executable to false")
+        policy = payload.get("knowledge_policy")
+        for field in ("compatibility", "persona", "knowledge_policy"):
+            if not isinstance(payload.get(field), dict):
+                fail(f"handler {field} must be an object")
+        exact_fields(payload["compatibility"], {"scope", "canonical_marlowe"}, "handler compatibility")
+        exact_fields(payload["persona"], {"voice", "limits"}, "handler persona")
+        exact_fields(policy, {"source", "require_observed_source_for_case_facts", "spoiler_boundary"}, "handler knowledge policy")
+        if not isinstance(policy, dict) or policy.get("source") != "observed-records-and-authored-events-only" or policy.get("require_observed_source_for_case_facts") is not True:
+            fail("handler must enforce observed-record knowledge boundaries")
+        if payload.get("compatibility", {}).get("canonical_marlowe") != "unchanged":
+            fail("handler pack must preserve canonical Marlowe")
+        for rule in payload["rules"]:
+            if not isinstance(rule, dict):
+                fail("handler rules must be objects")
+            exact_fields(rule, {"id", "event", "reply"}, "handler rule")
+            if not all(isinstance(rule[k], str) and rule[k] for k in ("id", "event", "reply")):
+                fail("handler rule fields must be non-empty text")
+    elif pack_type == "campaign":
+        payload = json_files.get("campaign.json")
+        if payload is None:
+            fail("campaign package needs campaign.json")
+        exact_fields(payload, {"schema_version", "campaign_id", "title", "description", "start_mission", "missions", "edges", "endings"}, "campaign payload")
+        if payload["schema_version"] != 1 or not isinstance(payload["edges"], list):
+            fail("campaign payload metadata is invalid")
+        missions = payload.get("missions")
+        if not isinstance(missions, list) or not missions:
+            fail("campaign must declare at least one mission")
+        by_id: dict[str, dict[str, Any]] = {}
+        for mission in missions:
+            if not isinstance(mission, dict) or not isinstance(mission.get("id"), str) or mission["id"] in by_id:
+                fail("campaign mission IDs must be unique strings")
+            exact_fields(mission, {"id", "title", "act", "location", "requires", "objective", "sources", "routes", "outcomes"}, "campaign mission")
+            if not isinstance(mission["outcomes"], list) or not mission["outcomes"]:
+                fail(f"mission {mission['id']} needs outcomes")
+            by_id[mission["id"]] = mission
+            sources = mission.get("sources")
+            if not isinstance(sources, list) or not sources:
+                fail(f"mission {mission['id']} needs sources")
+            source_ids = set()
+            for source in sources:
+                if not isinstance(source, dict) or not isinstance(source.get("id"), str) or source.get("id") in source_ids:
+                    fail(f"mission {mission['id']} has invalid or duplicate source IDs")
+                exact_fields(source, {"id", "origin", "path"}, "campaign source")
+                source_ids.add(source.get("id"))
+                source_path = source.get("path")
+                if not isinstance(source_path, str) or source_path not in files:
+                    fail(f"mission {mission['id']} references undeclared source {source_path!r}")
+            routes = mission.get("routes")
+            if not isinstance(routes, list) or not routes:
+                fail(f"mission {mission['id']} needs at least one evidence route")
+            for route in routes:
+                if not isinstance(route, list) or len(route) < 2 or any(not isinstance(source_id, str) for source_id in route) or len(set(route)) != len(route) or not set(route).issubset(source_ids):
+                    fail(f"mission {mission['id']} has a route referencing unknown sources")
+        if payload.get("campaign_id") != manifest["id"] or payload.get("start_mission") not in by_id:
+            fail("campaign ID or start_mission does not match declared missions")
+        for edge in payload.get("edges", []):
+            if not isinstance(edge, dict):
+                fail("campaign edges must be objects")
+            exact_fields(edge, {"from", "to", "when"}, "campaign edge")
+            if not isinstance(edge.get("from"), str) or not isinstance(edge.get("to"), str) or edge.get("from") not in by_id or edge.get("to") not in by_id:
+                fail("campaign edge references an unknown mission")
+            allowed = by_id[edge["from"]].get("outcomes", [])
+            if edge.get("when") not in allowed:
+                fail("campaign edge condition is not an outcome of its source mission")
+        endings = payload.get("endings")
+        if not isinstance(endings, list) or not endings or any(not isinstance(ending, str) or ending not in by_id for ending in endings):
+            fail("campaign endings must reference declared missions")
+    for name, data in files.items():
+        if b"http://" in data.lower() or b"https://" in data.lower():
+            fail(f"external URLs are not permitted in reference payloads: {name}")
+
+
+def validate(path: Path, api_version: int) -> tuple[str, str]:
+    if path.is_dir():
+        manifest_path = path / "manifest.json"
+        if not manifest_path.is_file() or manifest_path.is_symlink():
+            fail("source package directory needs a regular root manifest.json")
+        if manifest_path.stat().st_size > MAX_FILE_BYTES:
+            fail(f"manifest exceeds {MAX_FILE_BYTES} bytes")
+        manifest_bytes = manifest_path.read_bytes()
+        files = read_directory(path)
+    else:
+        manifest_bytes, files = read_archive(path)
+    manifest = parse_json(manifest_bytes, "manifest.json")
+    try:
+        pack_type = check_manifest(manifest, files, api_version)
+        check_payload(pack_type, manifest, files)
+    except (AttributeError, KeyError, TypeError) as exc:
+        fail(f"invalid package field type or shape: {exc}")
+    return manifest["id"], pack_type
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("packages", nargs="+", type=Path, help="source pack directories or .cypherpack ZIP files")
+    parser.add_argument("--api", type=int, default=1, help="local content API version (default: 1)")
+    args = parser.parse_args()
+    if args.api < 1:
+        parser.error("--api must be at least 1")
+    failed = False
+    for path in args.packages:
+        try:
+            package_id, pack_type = validate(path, args.api)
+            print(f"VALID {package_id} [{pack_type}] — {path}")
+        except (OSError, ValidationError, zipfile.BadZipFile) as exc:
+            failed = True
+            print(f"INVALID {path}: {exc}", file=sys.stderr)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

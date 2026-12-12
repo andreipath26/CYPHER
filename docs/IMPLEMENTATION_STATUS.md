@@ -13,6 +13,8 @@
 | G09 Quality | Pending | [Gate ledger](GATES.md) |
 | G10 Distribution | Unreleased amd64 playtest package built as a public CI artifact; commercial rights, notices, and clean-machine release acceptance remain open | [Rights](LICENSING.md), [Kali package](KALI_PACKAGE.md) |
 
+The current unverified engineering candidate adds an authored next-briefing callback for every selected campaign decision and a bounded read-only reference add-on validator for all four example types. It does not enable non-theme runtime imports. The candidate is not covered by the accepted `ce470ee` workflows; commit-pinned CI is pending.
+
 Current G07/G08 evidence is pinned to commit `8d6b201`: [Foundation 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and [native runtime 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218), all three platforms. The historical tranche notes below retain status at the time they were written; their older `CI pending` statements are superseded by this current evidence where applicable.
 
 The selected launch catalog targets 14 main and 6 optional missions; the full 30+25 catalog remains planned. This branch implements the 14 selected main operations and 6 selected optional operations, along with campaign progression, optional unlocks, evidence-gated choices, recoverable operation interruptions, persistent closures, contact introductions, and the three Arctic endings. The full campaign suite passed Foundation 48979986340 and native runtime 48979986218 at commit `8d6b201` on Linux, macOS and Windows. The corresponding [PR #1](https://github.com/andreipath26/CYPHER/pull/1) is open and unmerged. G06 visual review and independent human playtests remain open.

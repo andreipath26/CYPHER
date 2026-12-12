@@ -29,6 +29,8 @@ Initial implementation: see [G03 local theme packages](G03_PACKAGES.md). Other p
 ## Current implementation boundary
 G05 does not add new pack types: local theme package lifecycle remains the implemented G03 subset. Handler, mission, application and world pack import are not yet enabled. [Status](IMPLEMENTATION_STATUS.md).
 
+The current engineering candidate adds `tools/validate_cypherpack.py`, a read-only API 1 authoring validator for source folders and ZIP-based `.cypherpack` archives. It checks bounded archive contents, safe paths and file types, manifest schema/API compatibility, payload hashes, declared permissions, and the included campaign/app/skin/handler reference payload constraints. Run it with `python3 tools/validate_cypherpack.py examples/reference-addons/*`. This command does not install packs or enable campaign, app, or handler imports; it is an authoring/SDK check, not runtime support. Its first CI acceptance is still pending.
+
 ## G08 reference authoring examples
 
 `examples/reference-addons/` contains four source-form reference packages: a standalone campaign graph, a declarative fictional dossier app, a token-only skin, and a restricted alternate-handler profile. Each manifest pins the SHA-256 digest of every included content file. The examples use fictional records, local typed action names, local color tokens and authored dialogue data. They contain no executable payloads, remote assets, or publisher signatures.
