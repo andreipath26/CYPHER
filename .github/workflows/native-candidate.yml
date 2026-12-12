@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y dpkg-dev libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
       - working-directory: native
         run: python ../tools/audit_native_dependencies.py --help
       - working-directory: native
@@ -106,17 +106,64 @@ jobs:
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
           grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log
-      - if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
-        working-directory: native
-        run: bash ../tools/package_deb.sh cypher ../dist
-      - if: runner.os == 'Linux' && github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
-        with:
-          name: cypher-game-deb-amd64
-          path: dist/*.deb*
-          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: cypher-native-candidate-${{ matrix.os }}
           path: native/cypher*
+
+  package-deb:
+    needs: native-build
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/codex/finish-g07-g08-campaign' &&
+       startsWith(github.event.head_commit.message, 'Build final Kali package'))
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require successful G05 model and hybrid runs for the code commit
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const expected = context.eventName === 'push' ? context.payload.before : context.sha;
+            if (!expected || /^0+$/.test(expected)) {
+              core.setFailed('Cannot identify the code commit that preceded package generation.');
+              return;
+            }
+            for (const [label, workflow] of [
+              ['foundation checks', 'foundation.yml'],
+              ['native model smoke', 'native-dialogue.yml'],
+              ['full hybrid acceptance', 'hybrid-acceptance.yml'],
+            ]) {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: workflow,
+                branch: 'codex/finish-g07-g08-campaign',
+                per_page: 100,
+              });
+              const passed = data.workflow_runs.some(run =>
+                run.head_sha === expected && run.status === 'completed' && run.conclusion === 'success'
+              );
+              core.info(`${label} on ${expected}: ${passed ? 'passed' : 'missing or not successful'}`);
+              if (!passed) core.setFailed(`Package generation blocked: ${label} has not passed on ${expected}.`);
+            }
+      - name: Install package inspection dependencies
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev libgtk-3-dev libwebkit2gtk-4.1-dev
+      - uses: actions/download-artifact@v4
+        with:
+          name: cypher-native-candidate-ubuntu-24.04
+          path: native
+      - name: Make downloaded binary executable
+        run: chmod 0755 native/cypher
+      - name: Build and verify amd64 Debian package
+        run: bash tools/package_deb.sh native/cypher dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cypher-game-deb-amd64
+          path: dist/*.deb*
+          if-no-files-found: error

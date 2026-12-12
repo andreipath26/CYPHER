@@ -2,7 +2,7 @@
 
 ## Current status — 2026-12-12
 
-The ordinary Foundation/native matrix passed at code candidate `0bc3b40` (Foundation [49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127), native runtime [49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086)). Historical tranche notes below retain their contemporaneous CI wording. The manual real-model native smoke and full-hybrid corpus comparison are still to run; human dialogue quality, voice and production-model choices remain open.
+The native real-model smoke [49010733282](https://github.com/andreipath26/CYPHER/actions/runs/49010733282) and full hybrid acceptance [49010733347](https://github.com/andreipath26/CYPHER/actions/runs/49010733347) passed on candidate `c98722a`. The 145-unit/1,720-turn benchmark generated 1,417 neural responses; median adapter latency was 1.606 s (p95 2.317 s). This is not human quality acceptance; the blind corpus, dialogue/character quality, translation, voice and production-model choices remain open. Historical tranche notes below retain their contemporaneous CI wording.
 
 ## Experience and communication
 Marlowe is always available whenever the player is logged into CYPHER OS, including at home, between contracts, after failure and after campaign completion. Online means simulated presence, not internet access. All live dialogue is terminal-only. Secure Mail is for formal information, briefings, instructions and documents; Secure Messenger serves other characters. No separate mandatory chat app or game HUD. Preserve the approved interface.
