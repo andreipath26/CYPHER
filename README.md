@@ -4,7 +4,7 @@ Offline espionage game inside a realistic Kali/Xfce-inspired fictional operating
 
 [Master roadmap](ROADMAP) · [Approved visual contract](docs/UI_REFERENCE.md) · [Original mission specification](docs/archive/roadmap-v0.2.1.md)
 
-Pre-production. No playable implementation yet.
+Development: initial virtual workstation engine and native runtime candidate implemented. No playable campaign yet.
 
 ## Approved desktop design
 
@@ -12,4 +12,4 @@ Pre-production. No playable implementation yet.
 
 ## Technical foundations
 
-[Architecture](docs/ARCHITECTURE.md) · [Game rules](docs/GAME_RULES.md) · [Gate ledger](docs/GATES.md) · [Desktop interaction proof](prototype/desktop/README.md). Native GUI and game implementation remain pending.
+[Architecture](docs/ARCHITECTURE.md) · [Game rules](docs/GAME_RULES.md) · [Gate ledger](docs/GATES.md) · [Desktop interaction proof](prototype/desktop/README.md). See [workstation milestone](docs/WORKSTATION_MILESTONE.md) for running the headless engine and native candidate. Native acceptance and remaining virtual OS requirements remain open.

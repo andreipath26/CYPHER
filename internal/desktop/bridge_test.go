@@ -1,0 +1,3 @@
+package desktop
+import("testing";"github.com/andreipath26/CYPHER/internal/engine")
+func TestProjection(t *testing.T){s:=engine.New("test");s.Session="ACTIVE";s.Files["/root/secret"]=engine.Node{Owner:"root",Mode:0600,Text:"hidden"};e,err:=engine.Open(s,nil);if err!=nil{t.Fatal(err)};b:=New(e,nil);v:=b.Snapshot();if _,ok:=v.Files["/root/secret"];ok{t.Fatal("hidden file disclosed")};if v.Files[engine.Home+"/Documents/Welcome.txt"].Text!=""{t.Fatal("unread text exposed")};r,err:=b.Dispatch(engine.Action{ID:"read",Kind:"file.read",Path:"~/Documents/Welcome.txt"});if err!=nil||r.Output==""{t.Fatal(err)};_,err=b.Dispatch(engine.Action{ID:"lock",Expected:1,Kind:"lock"});if err!=nil||b.Snapshot().Files!=nil{t.Fatal("locked data visible")}}
