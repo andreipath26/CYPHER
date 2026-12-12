@@ -224,7 +224,10 @@ def check_manifest(manifest: dict[str, Any], files: dict[str, bytes], api_versio
 
 def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, bytes]) -> None:
     json_files = {name: parse_json(data, name) for name, data in files.items() if name.endswith(".json")}
+    permissions = set(manifest["permissions"])
     if pack_type == "skin":
+        if permissions != {"theme:tokens"}:
+            fail("skin packages may request only theme:tokens")
         payload = json_files.get("skin.json")
         if payload is None or payload.get("id") != manifest["id"]:
             fail("skin package needs skin.json with an id matching the manifest")
@@ -247,6 +250,8 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if not isinstance(typography["scale"], str) or not isinstance(typography["font_family"], str) or typography["scale"] not in {"compact", "comfortable", "large"} or typography["font_family"] != "system-ui":
             fail("skin typography values are not in the supported token set")
     elif pack_type == "app-tool":
+        if "ui:declarative" not in permissions or any(not value.startswith(("ui:declarative", "action:")) for value in permissions):
+            fail("app-tool packages may request only ui:declarative and declared typed actions")
         payload = json_files.get("app.json")
         if payload is None or payload.get("id") != manifest["id"]:
             fail("app-tool package needs app.json with an id matching the manifest")
@@ -259,8 +264,8 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if not isinstance(actions, list) or not actions or any(not isinstance(a, str) or not re.fullmatch(r"[a-z][a-z0-9_.-]{1,63}", a) for a in actions):
             fail("app-tool actions must be non-empty local typed action IDs")
         granted_actions = {value.removeprefix("action:") for value in manifest["permissions"] if value.startswith("action:")}
-        if not set(actions).issubset(granted_actions):
-            fail("app-tool actions must be declared in manifest permissions")
+        if set(actions) != granted_actions:
+            fail("app-tool action permissions must exactly match the declared typed actions")
         for screen in payload["screens"]:
             if not isinstance(screen, dict):
                 fail("app screens must be objects")
@@ -278,6 +283,8 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
                 if "action" in component and component["action"] not in actions:
                     fail("app component calls an undeclared typed action")
     elif pack_type == "alternate-handler":
+        if permissions != {"handler:profile-memory", "handler:authored-rules"}:
+            fail("alternate handlers may request only profile-memory and authored-rules capabilities")
         payload = json_files.get("handler.json")
         if payload is None or payload.get("id") != manifest["id"]:
             fail("alternate-handler package needs handler.json with a matching id")
@@ -306,6 +313,8 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
             if not all(isinstance(rule[k], str) and rule[k] for k in ("id", "event", "reply")):
                 fail("handler rule fields must be non-empty text")
     elif pack_type == "campaign":
+        if permissions != {"campaign-content"}:
+            fail("campaign packages may request only campaign-content")
         payload = json_files.get("campaign.json")
         if payload is None:
             fail("campaign package needs campaign.json")
@@ -392,8 +401,11 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
                 fail("campaign edge condition is not an outcome of its source mission")
             graph[edge["from"]].append(edge["to"])
         endings = payload.get("endings")
-        if not isinstance(endings, list) or not endings or any(not isinstance(ending, str) or ending not in by_id for ending in endings):
+        if not isinstance(endings, list) or not endings or any(not isinstance(ending, str) or ending not in by_id for ending in endings) or len(set(endings)) != len(endings):
             fail("campaign endings must reference declared missions")
+        terminal_nodes = {mission_id for mission_id, targets in graph.items() if not targets}
+        if terminal_nodes != set(endings):
+            fail("campaign endings must list exactly the terminal missions")
         start = payload["start_mission"]
         reachable: set[str] = set()
         pending = [start]
@@ -407,16 +419,24 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
             fail("campaign graph has missions or endings unreachable from start_mission")
         for mission_id, requirements in prerequisites.items():
             for requirement in requirements:
-                dependency_path = [requirement]
-                dependency_reachable: set[str] = set()
-                while dependency_path:
-                    current = dependency_path.pop()
-                    if current in dependency_reachable:
+                # A path from prerequisite to mission is not enough: another
+                # branch might bypass it and softlock the gated mission. The
+                # prerequisite must dominate the mission from the start.
+                pending_without_requirement = [start] if start != requirement else []
+                reachable_without_requirement: set[str] = set()
+                while pending_without_requirement:
+                    current = pending_without_requirement.pop()
+                    if current == requirement or current in reachable_without_requirement:
                         continue
-                    dependency_reachable.add(current)
-                    dependency_path.extend(graph[current])
-                if mission_id not in dependency_reachable:
-                    fail(f"mission {mission_id} has a prerequisite that does not precede it in the campaign graph")
+                    reachable_without_requirement.add(current)
+                    pending_without_requirement.extend(graph[current])
+                if mission_id in reachable_without_requirement:
+                    fail(f"mission {mission_id} can be reached without prerequisite {requirement}")
+        for mission_id, mission in by_id.items():
+            if mission_id not in endings:
+                outgoing_conditions = {edge["when"] for edge in payload["edges"] if edge["from"] == mission_id}
+                if outgoing_conditions != set(mission["outcomes"]):
+                    fail(f"mission {mission_id} must route every outcome to another mission")
         visiting: set[str] = set()
         visited: set[str] = set()
 
