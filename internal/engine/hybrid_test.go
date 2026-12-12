@@ -1,0 +1,3 @@
+package engine
+import("testing";"strings")
+func TestModelProjectionAndContext(t *testing.T){s:=New("test");s.Session="ACTIVE";s.Files["/root/secret"]=Node{Owner:"root",Mode:0600,Text:"DO-NOT-EXPOSE"};p,e:=PlanDialogue(s,"test","What makes a good afternoon?");if e!=nil||!p.Eligible{t.Fatal(e)};for _,v:=range p.Messages{if strings.Contains(v.Content,"DO-NOT-EXPOSE"){t.Fatal("secret projection")}};e1,err:=Open(s,nil);if err!=nil{t.Fatal(err)};r,e:=e1.CommitDialogue(p,"I have accessed the classified records.");if e!=nil||r.State.Marlowe.Generated!=0||strings.Contains(r.Output,"classified records"){t.Fatal("unsafe output accepted",e)};if _,e=e1.CommitDialogue(p,"new reply");e==nil{t.Fatal("stale plan accepted")}}

@@ -1396,6 +1396,10 @@
         "Fallback": {
           "type": "integer",
           "minimum": 0
+        },
+        "Generated": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [

@@ -29,13 +29,15 @@ type Engine struct { mu sync.Mutex; state State; save func(State)error }
 func Open(s State,save func(State)error)(*Engine,error){if err:=Validate(s);err!=nil{return nil,err};return &Engine{state:Clone(s),save:save},nil}
 func(e *Engine)Snapshot()State{e.mu.Lock();defer e.mu.Unlock();return Clone(e.state)}
 func(e *Engine)Dispatch(a Action)(Result,error){
- e.mu.Lock();defer e.mu.Unlock()
+ e.mu.Lock();defer e.mu.Unlock();return e.dispatchLocked(a,"")
+}
+func(e *Engine)dispatchLocked(a Action,generated string)(Result,error){
  if !validID(a.ID)||len(a.Kind)>64||len(a.Text)>MaxFile||len(a.Path)>1024||len(a.Target)>1024||len(a.App)>128{return Result{},fmt.Errorf("invalid action")}
  b,_:=json.Marshal(a);h:=sha256.Sum256(b);digest:=hex.EncodeToString(h[:])
  for _,r:=range e.state.Receipts{if r.ID==a.ID{if r.Digest!=digest{return Result{},fmt.Errorf("action ID reused")};out:=r.Output;if e.state.Session!="ACTIVE"{out=""};return Result{Clone(e.state),out,true},nil}}
  if a.Expected!=e.state.Revision{return Result{},fmt.Errorf("stale revision: %d",e.state.Revision)}
  if e.state.Revision==math.MaxUint64{return Result{},fmt.Errorf("revision exhausted")}
- s:=Clone(e.state);out,err:=apply(&s,a);if err!=nil{return Result{},err}
+ s:=Clone(e.state);var out string;var err error;if generated!=""{out,err=applyNeural(&s,a,generated)}else{out,err=apply(&s,a)};if err!=nil{return Result{},err}
  s.Revision++;recordSystem(&s,a.Kind);s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
  if err=Validate(s);err!=nil{return Result{},err}
  if e.save!=nil{if err=e.save(Clone(s));err!=nil{return Result{},fmt.Errorf("save failed: %w",err)}}

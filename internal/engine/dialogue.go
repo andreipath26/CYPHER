@@ -88,6 +88,7 @@ type MarloweState struct{
  EventSequence uint64
  Respect,Trust,Familiarity,Tension int
  Matched,Fallback uint64
+ Generated uint64 `json:",omitempty"`
 }
 func newMarlowe(s State)*MarloweState{
  n:=uint64(0);if s.Apps!=nil{n=uint64(len(s.Apps.Chat))}
@@ -98,7 +99,7 @@ func socialKey(k string)bool{switch k{case "music","book","food","hobby","game":
 func clamp(v int)int{if v<0{return 0};if v>100{return 100};return v}
 func validateMarlowe(s State)error{
  m:=s.Marlowe;if m==nil{return nil}
- if m.Version!=1||m.Memories==nil||len(m.Memories)>5||len(m.Topic)>64||len(m.That)>128||len(m.Recent)>8||len(m.Events)>32||m.LastSocialMS<0||m.LastSocialMS>s.TimeMS||m.Matched>m.Turn||m.Fallback>m.Turn-m.Matched{return fmt.Errorf("invalid dialogue state")}
+ if m.Version!=1||m.Memories==nil||len(m.Memories)>5||len(m.Topic)>64||len(m.That)>128||len(m.Recent)>8||len(m.Events)>32||m.LastSocialMS<0||m.LastSocialMS>s.TimeMS||m.Matched>m.Turn||m.Fallback>m.Turn-m.Matched||m.Generated>m.Turn-m.Matched-m.Fallback{return fmt.Errorf("invalid dialogue state")}
  for _,v:=range []int{m.Respect,m.Trust,m.Familiarity,m.Tension}{if v<0||v>100{return fmt.Errorf("invalid relationship")}}
  for k,v:=range m.Memories{if !socialKey(k)||len(v.Value)>120||strings.TrimSpace(v.Value)==""||!utf8.ValidString(v.Value)||v.Turn>m.Turn||v.TimeMS<0||v.TimeMS>s.TimeMS{return fmt.Errorf("invalid social memory")}}
  var prev uint64;for _,v:=range m.Events{if v.Sequence<=prev||v.Sequence>m.EventSequence||v.TimeMS<0||v.TimeMS>s.TimeMS||len(v.Reply)>2048||v.Reply==""||!validID(v.Kind){return fmt.Errorf("invalid dialogue event")};prev=v.Sequence}

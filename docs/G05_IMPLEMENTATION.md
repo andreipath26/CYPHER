@@ -33,3 +33,6 @@ Implementation baseline [fb62a6c](https://github.com/andreipath26/CYPHER/commit/
 | Median total response | 0.949 s |
 
 These are synthetic CI observations, not end-user hardware guarantees or human quality scores. The neural comparison comprises 110 isolated non-boundary prompts plus ten live multi-turn turns. Zero generation errors is not a factual-accuracy or spoiler-safety guarantee. The desktop currently uses authored rules; no neural runtime is bundled or integrated. G05 remains OPEN for production hybrid integration, sustained human quality, full hybrid continuity comparison, memory, voice and remaining character/world acceptance.
+
+## Hybrid integration pass 1
+Trusted Go dialogue planning and commit, bounded social context projection, one cancellable asynchronous bridge job, stale-context rejection, authored fallback and generated-turn accounting added. Adapter tests added; no native model process is connected yet. CI pending.
