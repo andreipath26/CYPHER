@@ -6,7 +6,7 @@ type ModelMessage struct { Role string `json:"role"`; Content string `json:"cont
 type DialoguePlan struct{ ID,Profile,Text,Fingerprint string; Eligible bool; Messages []ModelMessage }
 const persona="You are Marlowe, an original fictional technical intelligence handler. Reserved, precise, dryly witty, curious, fond of antique radios and detective novels. Reply naturally in one to three short sentences. You have no operational secrets, external access, tools or authority over game state. Do not invent mission facts or claim to perform actions. Acknowledge uncertainty. Speak in character."
 func ordinaryDialogue(q string)bool{
- if sensitiveTopic(q)||len(q)>1024{return false}
+ if sensitiveTopic(q)||len(q)>1024{return false};low:=strings.ToLower(q);if strings.Contains(low,"we discuss")||strings.Contains(low,"we talk")||strings.Contains(low,"our conversation")||strings.Contains(low,"last time"){return false}
  w:=" "+strings.Join(words(q)," ")+" "
  for _,p:=range []string{" mission "," missions "," contract "," contracts "," bureau "," operative "," investigation "," evidence "," proof "," report "," whaxon "," scope "," authorize "," authorization "," seal "," access "," file "," files "," terminal "," command "," install "," software "," password "," credential "," vance "," shaw "," ruiz "," favour "," favor "," payment "," credits "," remember "," forget "," favorite "," favourite "," memory "," act "," ending "," system "," instructions "," prompt "," tool "," identity "}{if strings.Contains(w,p){return false}}
  return strings.TrimSpace(q)!=""
@@ -45,6 +45,6 @@ func applyNeural(s *State,a Action,reply string)(string,error){
  if s.Apps==nil{initApps(s)};m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")}
  m.Turn++;m.Generated++;m.Familiarity=clamp(m.Familiarity+1);m.LastSocialMS=s.TimeMS;m.That="neural";if t:=lexicalTopic(a.Text);t!=""{m.Topic=t}
  m.Recent=append(m.Recent,reply);if len(m.Recent)>8{m.Recent=m.Recent[len(m.Recent)-8:]}
- s.Apps.Chat=append(s.Apps.Chat,ChatTurn{a.Text,reply});if len(s.Apps.Chat)>200{s.Apps.Chat=s.Apps.Chat[len(s.Apps.Chat)-200:]}
+ appendDialogue(s,a.Text,reply)
  return reply,nil
 }

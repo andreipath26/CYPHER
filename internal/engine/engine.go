@@ -64,7 +64,7 @@ func apply(s *State,a Action)(string,error){
  case "file.head","file.tail","file.tree","file.du","system.summary":return utility(s,a)
  case "photo.open":return photo(s,a)
  case "world.contacts","world.calendar","world.news","world.ledger","world.favors","contact.chat","contact.interview","contact.clear","favor.offer","favor.accept","favor.decline","favor.settle","mail.attachment.list","mail.attachment.read","mail.attachment.save":return worldAction(s,a)
- case "marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
+ case "marlowe.history","marlowe.history.read","marlowe.episodes","marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
  case "terminal.exec":return terminal(s,a)
  case "whaxon.media.list","whaxon.media.open","whaxon.media.mark","whaxon.host","whaxon.export","whaxon.archive.read","whaxon.archive.artifact","whaxon.archive.proof","whaxon.catalog","whaxon.archive","whaxon.network","whaxon.index","whaxon.timeline","whaxon.rubric","whaxon.proof.create","whaxon.proof.verify","whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)

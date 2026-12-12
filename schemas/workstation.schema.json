@@ -1400,6 +1400,94 @@
         "Generated": {
           "type": "integer",
           "minimum": 0
+        },
+        "Segments": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "properties": {
+              "First": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Last": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ArchivedMS": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Turns": {
+                "type": "array",
+                "minItems": 32,
+                "maxItems": 32,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "Player": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "Reply": {
+                      "type": "string",
+                      "maxLength": 2048
+                    }
+                  },
+                  "required": [
+                    "Player",
+                    "Reply"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "First",
+              "Last",
+              "ArchivedMS",
+              "Turns"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "Episodes": {
+          "type": "object",
+          "maxProperties": 10,
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Topic": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "First": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Last": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "Topic",
+              "First",
+              "Last",
+              "Count",
+              "TimeMS"
+            ],
+            "additionalProperties": false
+          }
         }
       },
       "required": [

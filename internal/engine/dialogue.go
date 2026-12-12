@@ -89,6 +89,8 @@ type MarloweState struct{
  Respect,Trust,Familiarity,Tension int
  Matched,Fallback uint64
  Generated uint64 `json:",omitempty"`
+ Segments []TranscriptSegment `json:",omitempty"`
+ Episodes map[string]Episode `json:",omitempty"`
 }
 func newMarlowe(s State)*MarloweState{
  n:=uint64(0);if s.Apps!=nil{n=uint64(len(s.Apps.Chat))}
@@ -104,7 +106,7 @@ func validateMarlowe(s State)error{
  for k,v:=range m.Memories{if !socialKey(k)||len(v.Value)>120||strings.TrimSpace(v.Value)==""||!utf8.ValidString(v.Value)||v.Turn>m.Turn||v.TimeMS<0||v.TimeMS>s.TimeMS{return fmt.Errorf("invalid social memory")}}
  var prev uint64;for _,v:=range m.Events{if v.Sequence<=prev||v.Sequence>m.EventSequence||v.TimeMS<0||v.TimeMS>s.TimeMS||len(v.Reply)>2048||v.Reply==""||!validID(v.Kind){return fmt.Errorf("invalid dialogue event")};prev=v.Sequence}
  for _,v:=range m.Recent{if len(v)>2048{return fmt.Errorf("invalid recent response")}}
- return nil
+ return validateHistory(s)
 }
 func chooseLine(m *MarloweState,id string,lines []string)string{
  // Seeded variation, avoid the most recent eight exact utterances when possible.
@@ -147,6 +149,7 @@ func marloweTurn(s *State,q string)(string,error){
  m:=ensureMarlowe(s);if m.Turn==math.MaxUint64{return "",fmt.Errorf("dialogue counter exhausted")};m.Turn++;m.Familiarity=clamp(m.Familiarity+1);m.LastSocialMS=s.TimeMS
  var reply string
  if sensitiveTopic(q){reply=chooseLine(m,"boundary",[]string{"I discuss operational facts when they are available through the proper records. I won't speculate about sealed material.","That subject isn't something I can establish from the records available to us. We can discuss something else."});m.Matched++;m.That="boundary"
+ }else if v,ok:=episodeRecall(m,q);ok{reply=v;m.Matched++;m.That="episode"
  }else if v,ok:=rememberExplicit(s,q);ok{reply=v;m.Matched++;m.That="memory"
  }else if rule,ok:=marloweRules.selectRule(q,m.Topic,m.That);ok{reply=chooseLine(m,rule.ID,rule.Replies);m.That=rule.ID;if rule.Next!=""{m.Topic=rule.Next};m.Matched++
  }else if t:=lexicalTopic(q);t!=""{if rule,ok:=marloweRules.ByID["topic-"+t];ok{reply=chooseLine(m,rule.ID,rule.Replies);m.Topic=t;m.That=rule.ID;m.Matched++}}
@@ -166,6 +169,7 @@ func dialogueTick(s *State){m:=ensureMarlowe(s);if m.Proactive&&s.TimeMS-m.LastS
 func dialogueAction(s *State,a Action)(string,error){
  m:=ensureMarlowe(s)
  switch a.Kind{
+ case "marlowe.history","marlowe.history.read","marlowe.episodes":return historyAction(s,a)
  case "marlowe.memory":return caseJSON(m.Memories),nil
  case "marlowe.forget":if !a.Enabled||!socialKey(a.Target){return "",fmt.Errorf("select a preference and confirm")};delete(m.Memories,a.Target);redactVolumeReceipts(s);return "Preference removed.",nil
  case "marlowe.proactive":m.Proactive=a.Enabled;m.LastSocialMS=s.TimeMS;return "Proactive dialogue preference saved.",nil
