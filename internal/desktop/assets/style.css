@@ -4,3 +4,5 @@
 .finding{border:1px solid #536474;padding:8px;margin:6px 0}.case-status{color:#a8dbb5;letter-spacing:.04em}.finding p{margin:6px 0}
 
 .bar:focus-visible{outline:2px solid #9ed5e4;outline-offset:-2px}
+
+.launcher-items{display:grid;gap:4px}.menu{max-height:70vh;max-width:min(400px,90vw);overflow:auto}.menu p{overflow-wrap:anywhere}

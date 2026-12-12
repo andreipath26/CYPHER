@@ -15,7 +15,7 @@ func projection(s engine.State)engine.State{
  return s
 }
 func(b *Bridge)Snapshot()engine.State{b.mu.Lock();defer b.mu.Unlock();if b.ready!=nil{b.once.Do(b.ready)};return projection(b.e.Snapshot())}
-func(b *Bridge)Dispatch(a engine.Action)(engine.Result,error){b.mu.Lock();defer b.mu.Unlock();r,err:=b.e.Dispatch(a);if err!=nil{return engine.Result{},err};if r.State.Profile=="native-smoke"&&a.ID=="native-smoke-final"&&r.State.Session=="ACTIVE"&&r.State.Windows["files"].ID=="files"&&r.State.Files[engine.Home+"/Documents/native-smoke.txt"].Text=="native smoke"{for _,receipt:=range r.State.Receipts{if receipt.ID=="native-smoke-read"&&receipt.Output=="native smoke"{fmt.Println("CYPHER_NATIVE_SMOKE_OK");break}}};r.State=projection(r.State);return r,nil}
+func(b *Bridge)Dispatch(a engine.Action)(engine.Result,error){b.mu.Lock();defer b.mu.Unlock();r,err:=b.e.Dispatch(a);if err!=nil{return engine.Result{},err};if r.State.Profile=="native-smoke"&&a.ID=="native-smoke-final"&&r.State.Session=="ACTIVE"&&r.State.Windows["files"].ID=="files"&&r.State.Files[engine.Home+"/Documents/native-smoke.txt"].Text=="native smoke"{for _,receipt:=range r.State.Receipts{if receipt.ID=="native-smoke-read"&&receipt.Output=="native smoke"{fmt.Println("CYPHER_NATIVE_SMOKE_OK");break}}};if r.State.Profile=="native-smoke"&&a.ID=="native-smoke-ui"&&r.State.Session=="ACTIVE"&&r.State.Workspace==0&&r.State.Windows["files"].Restore==nil{fmt.Println("CYPHER_NATIVE_UI_SMOKE_OK")};r.State=projection(r.State);return r,nil}
 
 func NewWithProfiles(e *engine.Engine,ready func(),p ProfileProvider)*Bridge{b:=New(e,ready);b.profiles=p;return b}
 func(b *Bridge)Profiles()([]string,error){b.mu.Lock();defer b.mu.Unlock();if b.profiles==nil{return []string{},nil};return b.profiles.List()}

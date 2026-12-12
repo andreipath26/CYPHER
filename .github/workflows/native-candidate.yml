@@ -45,6 +45,7 @@ jobs:
           test "$rc" -eq 124
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
+          grep -q CYPHER_NATIVE_UI_SMOKE_OK native-smoke.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:

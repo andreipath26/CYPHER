@@ -52,6 +52,7 @@ func apply(s *State,a Action)(string,error){
  }
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
+ case "notices.clear":s.Notices=nil
  case "system.resources":b,_:=json.Marshal(Resources(*s));return string(b),nil
  case "extension.list","extension.pin","extension.unpin":return extensionAction(s,a)
  case "volume.lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;if volumePath(s.CWD){s.CWD=Home}
