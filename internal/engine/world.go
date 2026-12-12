@@ -47,6 +47,7 @@ func appendContact(s *State,id,sender,q,source string){
 }
 func replyContact(s State,id,q string)string{
  t:=" "+strings.Join(words(q)," ")+" ";if sensitiveTopic(q){switch id{case "vance":return "I can't establish that from the material available to me. I won't turn speculation into a profile.";case "shaw":return "If you've got a record, show me the record. I'm not discussing someone else's sealed files.";case "ruiz":return "That is not part of our arrangement. Ask about the records you are entitled to see."}}
+ if reply:=contactSourceFollowUp(s,id,q);reply!=""{return reply}
  switch id{
  case "vance":
   if strings.Contains(t," ignored your advice ")||strings.Contains(t," ignore your advice "){return "You are entitled to make your own judgment. I hope I am wrong; keep the distinction between observation and inference."}

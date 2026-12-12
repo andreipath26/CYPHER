@@ -12,13 +12,13 @@ CYPHER has a working native desktop and a playable selected story campaign. G01â
 |---|---|
 | OS and investigation tools | Boot/login, profiles, virtual files, workspaces, WHAXON, evidence provenance, analysis, manual evidence board, proof, archive, media annotations, reports and recovery |
 | Applications | Terminal, File Manager, editor, persistent source-linked notebook, document/photo viewers, Secure Mail, offline browser and local theme manager |
-| World and contacts | Marlowe terminal chat, Vance/Shaw/Ruiz correspondence, fictional mail/news, calendar, credit ledger and optional favors |
+| World and contacts | Marlowe terminal chat, source-aware Vance/Shaw/Ruiz follow-ups, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
 | Localization | Persisted locale preference, English-fallback catalogs and multilingual font/layout readiness; translations are not installed yet |
 | Add-on examples | Campaign, declarative app/tool, skin and alternate-handler reference content; only theme packages can currently be installed |
 | Still open | G05 character/world quality, G06 visual and external playtests, G09 quality acceptance, and G10 rights/distribution |
 
-The launch selection is 14 main and 6 optional operations. The full catalog of 30 main and 25 optional operations remains planned; the unselected operations are not playable yet. The four reference add-on packs are authoring examples, not importable archives. A bounded read-only validator for their manifests and content is in the current unverified engineering candidate; only theme packages can be installed. See the [campaign](docs/CAMPAIGN.md), [add-on boundary](docs/ADDONS.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
+The launch selection is 14 main and 6 optional operations. The full catalog of 30 main and 25 optional operations remains planned; the unselected operations are not playable yet. The four reference add-on packs are authoring examples, not importable archives. A bounded read-only validator for their manifests and content is in the current engineering candidate; only theme packages can be installed. See the [campaign](docs/CAMPAIGN.md), [add-on boundary](docs/ADDONS.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).
 
 All targets, records, contacts and payments are fictional simulations. The game performs no live network scanning, actual surveillance, host shell execution or real financial transactions.
 
