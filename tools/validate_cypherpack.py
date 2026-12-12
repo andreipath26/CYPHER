@@ -51,7 +51,8 @@ def safe_name(name: str, *, is_dir: bool = False) -> str:
     path = PurePosixPath(name)
     if any(part in ("", ".", "..") for part in path.parts) or path.as_posix() != name:
         fail(f"unsafe content path: {name!r}")
-    if any(part.endswith((".", " ")) or part.split(".", 1)[0].upper() in {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))} for part in path.parts):
+    reserved_windows_names = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
+    if any(part.endswith((".", " ")) or any(ord(char) < 32 or char in '<>:"|?*' for char in part) or part.split(".", 1)[0].upper() in reserved_windows_names for part in path.parts):
         fail(f"non-portable content path: {name!r}")
     if not is_dir and Path(name).suffix.lower() not in ALLOWED_SUFFIXES:
         fail(f"only JSON and plain-text payloads are supported: {name}")
