@@ -59,6 +59,7 @@ func missionAction(s *State,a Action)(string,error){
  m:=s.Mission;if m==nil{return "",fmt.Errorf("no contract issued")}
  switch a.Kind{
  case "mission.status":return caseJSON(m),nil
+ case "mission.progress":return monacoProgressText(*s),nil
  case "mission.debrief":if a:=archivedMonaco(*s);a!=nil{return a.Report,nil};return missionDebrief(*s),nil
  case "mission.archive":if !a.Enabled{return "",fmt.Errorf("confirm operation archival")};if archivedMonaco(*s)!=nil{return "",fmt.Errorf("operation already archived")};if e:=closeMonacoArchive(s);e!=nil{return "",e};return "VIOLETTA closure archived. Previously observed evidence and decisions retained.",nil
  case "mission.connect":return missionConnect(s,a.Target)
@@ -67,7 +68,7 @@ func missionAction(s *State,a Action)(string,error){
   read:=false;for _,v:=range s.Apps.Mail{if v.ID=="m01-brief"&&v.Read{read=true}};if !read{return "",fmt.Errorf("read the formal briefing before accepting")}
   m.Status="ACTIVE";m.Attempt=a.ID
   if _,e:=investigate(s,Action{ID:a.ID,Kind:"whaxon.start",Target:monacoID});e!=nil{return "",e}
-  return "VIOLETTA accepted. Authorized records are available in WHAXON.",nil
+  monacoOrientation(s);return "VIOLETTA accepted. Authorized records are available in WHAXON.",nil
  case "mission.preview":
   if _,e:=missionChoice(*s,a.Target);e!=nil{return "",e};m.Choice=a.Target;m.Pending=missionToken(*s,a.Target)
   return monacoDecisionPreview(*s,a.Target)+"\nConfirmation token: "+m.Pending,nil

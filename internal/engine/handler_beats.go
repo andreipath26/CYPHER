@@ -35,7 +35,7 @@ func beatRequest(q string)string{
 }
 func handlerHint(s State,tier int)string{
  c:=s.Investigation
- if c!=nil&&c.ID==monacoID&&s.Mission!=nil&&s.Mission.Status!="ACTIVE"{return "The viewing is not active. Review the contract status and debrief."};if c!=nil&&c.ID==monacoID&&missionRoute(s)!=""&&c.Reads["document-a"]&&c.Reads["document-b"]{return "You have an independent provenance route. Compare the two observed records and choose the recipient carefully."};if c==nil||c.Submitted!=""{return "There is no unfinished assessment. Open one from WHAXON when you're ready."}
+ if c!=nil&&c.ID==monacoID&&s.Mission!=nil{return monacoHint(s,tier)};if c==nil||c.Submitted!=""{return "There is no unfinished assessment. Open one from WHAXON when you're ready."}
  if coverage(s){return "The required evidence is complete. Review the report and confirm only when you're satisfied."}
  // Pick the currently incomplete task. Higher tiers add mechanical
  // guidance rather than disclosing unread content or final deductions.
@@ -51,7 +51,7 @@ func handlerHint(s State,tier int)string{
 func handlerRequest(s *State,q string)(string,bool){
  kind:=beatRequest(q);if kind==""{return "",false}
  m:=ensureMarlowe(s)
- if kind=="hint"{if s.Investigation==nil||s.Investigation.Submitted!=""||coverage(*s){return handlerHint(*s,1),true};if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)};if m.Beat.Tier<4{m.Beat.Tier++};return handlerHint(*s,m.Beat.Tier),true}
+ if kind=="hint"{if s.Investigation==nil||s.Investigation.Submitted!=""||(s.Investigation.ID!=monacoID&&coverage(*s)){return handlerHint(*s,1),true};if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)};if m.Beat.Tier<4{m.Beat.Tier++};return handlerHint(*s,m.Beat.Tier),true}
  if !silenceEligible(*s)||s.Investigation.Submitted!=""{return "I cannot discuss a contradiction that has not been established in the current assessment.",true}
  if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)}
  b:=m.Beat;if b.SilenceObserved{return "We have already established the contradiction. Its cause is still unproven.",true}
@@ -64,7 +64,7 @@ func handlerTick(s *State){
  b:=m.Beat
  if c.Submitted!=""{b.SilenceDue=0;return}
  if b.SilenceDue>0&&s.TimeMS>=b.SilenceDue{b.SilenceDue=0;b.SilenceObserved=true}
- if !m.Proactive||coverage(*s){return}
+ if !m.Proactive||(c.ID!=monacoID&&coverage(*s)){return}
  due:=int((s.TimeMS-b.ProgressMS)/90000);if due>4{due=4};if due<=b.Tier{return}
  // At most one message per tick even after a large time advance.
  // The hint clock is independent of incidental casual conversation.
