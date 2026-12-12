@@ -38,7 +38,7 @@ go vet ./...
 go test -race ./...
 ```
 
-Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The Linux workflow assembles an amd64 unreleased playtest `.deb` and uploads it as a public CI artifact after native smoke succeeds. See [Kali package instructions](docs/KALI_PACKAGE.md). It is not a commercial release or a grant to redistribute CYPHER; final licensing and distribution clearance remain G10 work.
+Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The native workflow builds and smoke-checks the desktop across Linux, Windows and macOS. A manual workflow run assembles the amd64 unreleased playtest `.deb` only after engineering is complete; ordinary pushes do not create or upload new Debian packages. See [Kali package instructions](docs/KALI_PACKAGE.md). It is not a commercial release or a grant to redistribute CYPHER; final licensing and distribution clearance remain G10 work.
 
 ## Marlowe and character intelligence
 

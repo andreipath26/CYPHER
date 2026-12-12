@@ -2,7 +2,7 @@
 
 ## Package scope
 
-The Linux native candidate workflow builds an amd64 `cypher-game` Debian package after the application compiles and its native smoke checks pass. The package installs the app, desktop launcher, original CYPHER icon, installation notes, project rights notice, and retained Wails license notice. It does not install a model, runtime server, telemetry, service, or system-wide data. Save profiles remain in the installing user's configuration directory and are kept when the package is removed.
+The native candidate workflow builds and smoke-checks the application on Linux, Windows and macOS. Its Linux job assembles an amd64 `cypher-game` Debian package only when the workflow is manually dispatched, after engineering work is complete. Ordinary pushes do not create or upload new Debian packages. The package installs the app, desktop launcher, original CYPHER icon, installation notes, project rights notice, and retained Wails license notice. It does not install a model, runtime server, telemetry, service, or system-wide data. Save profiles remain in the installing user's configuration directory and are kept when the package is removed.
 
 The package is an unreleased playtest build, not a commercial release or a grant to redistribute CYPHER. The repository and CI artifact are public. It currently targets Debian-family amd64 systems with GTK 3 and WebKitGTK 4.1. The installer uses the host package manager to resolve those system libraries.
 
@@ -14,9 +14,9 @@ Native runtime run [48993783221](https://github.com/andreipath26/CYPHER/actions/
 867584488b171d5a5fe895dff7cf88d859b429415cd50300107b147730f27231
 ```
 
-## Build from a native CI checkout
+## Build from a manually dispatched native CI checkout
 
-After the Linux native candidate has been built and smoke-checked:
+After all code work is complete, manually dispatch the native candidate workflow on the final branch. The Linux job builds, smoke-checks and packages the same commit:
 
 ```sh
 bash tools/package_deb.sh native/cypher dist
