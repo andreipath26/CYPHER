@@ -11,3 +11,5 @@ Initial evidence: Foundation run 48916531315 passed on all three platforms (comm
 
 ## Thriller-first core applications
 Native candidate run 48916982522 and Foundation 48916982519 passed at 0f3ce10 (three-platform build; Linux bridge smoke). Native visual and human acceptance remain open. Added permission-checked document analysis (metadata, bounded hex, SHA-256, ordered combined hash, line comparison and name/content search), shared Go virtual command parser, terminal command history and a GUI Document Analysis application using the identical engine actions. Tests exercise parity, denial, exact-byte hashing and comparison bounds. No evidence verification, report workflow or playable mission yet; G02–G04 remain open. This tranche requires new CI verification.
+
+Verification: commit 3716931 passed Foundation (48917917438) and Native runtime candidate (48917917513). G01/G02 remain open for full acceptance. Next engineering tranche is core evidence/findings/chain/report and graphical/terminal parity. Character additions are planning only.

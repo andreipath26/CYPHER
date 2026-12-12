@@ -21,3 +21,6 @@ G02 persistent clock/event infrastructure and state versioning; G03 search, cale
 
 ## Independent people, institutions and media
 Implement character schedules, scoped knowledge, evolving careers and relationships, fictional hidden communities, software vendors, detailed operational economy, interactive fictional news, recoverable workstation incidents and interconnected procedural cases as specified in DEEP_SIMULATION.md. Persist events and authored truth across revisits and saves. No real-world services or data.
+
+## Independent assets
+Vance, Shaw and Ruiz have independent objectives, availability, relationships, provenance, knowledge, and event-driven replies. Authored field observations and scope-approved fictional access only. See INTELLIGENCE_ASSETS.md.

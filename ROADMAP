@@ -1,19 +1,21 @@
-# CYPHER — Master Roadmap v0.7.0
+# CYPHER — Master Roadmap v0.7.1
 Thriller first. Preserve approved Monaco desktop, original anchors, Marlowe and offline simulation. [Release strategy](docs/RELEASE_STRATEGY.md) governs launch; [full v0.6.0 roadmap](docs/archive/roadmap-v0.6.0.md) preserves all previous requirements as expansion scope.
 Launch: 12–15 main and 5–8 optional; working selection 14+6 in [launch catalog](data/planning/launch-catalog.json). Full 30+25 catalog remains planned. GUI/CLI equally first-class, no mandatory Unix knowledge. Focus on deduction, narrative, emotional stakes and polish.
 ## Batches
-G01/G02 open: initial engine, VFS, persistence, early desktop and native candidate committed; native candidate proof passed at 0f3ce10. Shared terminal parser and document-analysis GUI implemented as an initial G03/G04 tranche; verification pending. Native validation and exact reference fidelity pending.
+G01/G02 open: initial engine, VFS, persistence, early desktop and native candidate committed; native candidate proof passed at 0f3ce10. Shared terminal parser and document-analysis GUI implemented as an initial G03/G04 tranche; Foundation and native candidate CI passed at 3716931. Native validation and exact reference fidelity pending.
 0. G01 native toolkit, CI, reference integrity, rights.
 1. G02 core OS, deterministic state, VFS, saves/recovery, session, windows/workspaces, settings, profiles, extension contracts, accessible native desktop.
 2. G03 core file manager/editor/search/document/photo, terminal history/completion/help, basic add-on lifecycle, mail/browser shells, shared typed bridge and discoverable Marlowe chat.
 3. G04 WHAXON evidence/report/proof, visual diff/hex/metadata, host graph, manual evidence board, story-required media and GUI/CLI parity.
-4. G05 story world, mail/contacts/interviews, authored events, light economy, Marlowe full open-ended offline dialogue/memory, original emotional arc and selective authored terminal voice.
+4. G05 story world, mail/contacts/interviews, authored events, light economy, three independent intelligence assets (Vance, Shaw, Ruiz), scoped interviews and relationship/favor state, Marlowe full open-ended offline dialogue/memory, original emotional arc and selective authored terminal voice.
 5. G06 Monaco four outcomes, first ten-minute deduction, exact seeded desktop, sound, visual evidence, skippable training and external tests. Pass first-three-hours checkpoint before mass production.
-6. G07 selected M02/M04/M05/M07/M08/M09/M10/M13/M15/M16 and applicable optional cases; Tangier/Vienna anchors, eight original prefixes, consolidate connecting clues, dual-interface paths.
-7. G08 M18/M25/M30 and remaining selected optional cases; three Arctic endings, all 24 anchor combinations, ending-aware desktop/archive/Marlowe, reference add-ons.
+6. G07 selected M02/M04/M05/M07/M08/M09/M10/M13/M15/M16 and applicable optional cases; Tangier/Vienna anchors, eight original prefixes, consolidate connecting clues, dual-interface paths and independent asset introductions.
+7. G08 M18/M25/M30 and remaining selected optional cases; three Arctic endings, all 24 anchor combinations, ending-aware desktop/archive/Marlowe, Vance Act V/VI disclosure, reference add-ons.
 8. G09 polish, accessibility, audio/voice, capture readability, external playtests, GUI/CLI parity, native performance, save/recovery, isolation and sustained Marlowe tests; no blocking defects.
 9. G10 offline clean-machine distribution, rights, model and asset notices, checksums, basic SDK, truthful positioning and demo/trailer.
 ## Expansions
 E01 remaining 16 main/19 optional; E02 deep world/economy/career; E03 procedural director; E04 advanced apps/creator tools/museum/perspectives; E05 historical editions. All original requirements retained in v0.6.0 archive and detailed specifications.
+## Intelligence assets
+[Character specification](docs/INTELLIGENCE_ASSETS.md): THE PROFILER, THE CONSULTANT, THE FIXER. Preserve launch 14+6; supplemental New Zealand and Barcelona cases after release. Character roles, voices, motives, knowledge boundaries, provenance and acceptance defined in specification.
 ## Rules
 [Game rules](docs/GAME_RULES.md), [architecture](docs/ARCHITECTURE.md), [visual contract](docs/UI_REFERENCE.md), [gate ledger](docs/GATES.md). Preserve original anchor truth, clue independence, scope, confirmation, evidence bytes, retry and no-softlock constraints. No generated game-state authority, host execution or external network. No gate closed on planning alone.

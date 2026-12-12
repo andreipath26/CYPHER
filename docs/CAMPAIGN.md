@@ -111,3 +111,6 @@ All 55 authored operations retain their IDs and anchor outcomes. Integrate indep
 
 ## Deep simulation integration
 Preserve all 55 authored operations. Populate substantive interviews, independently evolving NPCs, synthetic reconnaissance, news broadcasts, client quality feedback and optional technical incidents across acts. After Arctic, unlock ending-aware museum and at least one isolated playable historical perspective; retain canonical choices. Interconnected director extends renewable contracts without modifying authored ground truth. Additional historical editions are future expansions. See DEEP_SIMULATION.md.
+
+## Independent intelligence assets (v0.7.1)
+See INTELLIGENCE_ASSETS.md. Vance contributes behavioral insight and Act V/VI revelation; Shaw field observations and dismissed-case history; Ruiz transactional access and failed Barcelona operation. Introduce without altering the working launch 14+6 selection. X-NZ01/X-ES01 supplemental post-launch operations; preserve all catalog IDs and anchor outcomes. All mandatory deductions remain independently solvable.

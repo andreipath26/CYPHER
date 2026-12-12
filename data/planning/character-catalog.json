@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "status": "planned",
+  "characters": [
+    {
+      "id": "elias-vance",
+      "codename": "THE PROFILER",
+      "name": "Dr. Elias Vance",
+      "location": "Washington D.C.",
+      "role": "Independent consultant / asset",
+      "channel": "secure-messenger",
+      "secret_disclosure_acts": [
+        5,
+        6
+      ],
+      "evidence_role": "behavioral hypotheses requiring corroboration"
+    },
+    {
+      "id": "maggie-shaw",
+      "codename": "THE CONSULTANT",
+      "name": "Margot \"Maggie\" Shaw",
+      "location": "Auckland, New Zealand",
+      "role": "Reluctant informant / occasional ally",
+      "channel": "secure-messenger",
+      "expansion": "X-NZ01",
+      "evidence_role": "authored field observations and witness records"
+    },
+    {
+      "id": "mateo-ruiz",
+      "codename": "THE FIXER",
+      "name": "Inspector Mateo Ruiz",
+      "location": "Barcelona, Spain",
+      "role": "Transactional local contact",
+      "channel": "secure-messenger",
+      "expansion": "X-ES01",
+      "evidence_role": "scope-approved fictional records and competing testimony"
+    }
+  ],
+  "expansions": [
+    {
+      "id": "X-NZ01",
+      "title": "The Case That Never Closed",
+      "character": "maggie-shaw",
+      "release": "post-launch",
+      "status": "planned"
+    },
+    {
+      "id": "X-ES01",
+      "title": "The Barcelona Debt",
+      "character": "mateo-ruiz",
+      "release": "post-launch",
+      "status": "planned"
+    }
+  ]
+}

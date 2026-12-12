@@ -35,3 +35,6 @@ E05: historical 1995/2005/2040 editions and further universes.
 All earlier detailed criteria apply when the relevant expansion ships.
 ## Acceptance and positioning
 Every retained case/material branch, 24 anchor paths, all endings in both interfaces, equivalent outcomes, optional independence, native performance budgets, save/recovery, accessibility, package isolation, full Marlowe sustained tests, no unresolved blocking/critical defects. Rights for voice/audio/model/assets and offline clean-machine builds. Spoiler-conscious demo/trailer/screenshots, truthful product description. Pitch: an espionage thriller experienced entirely through an intelligence workstation — investigate a conspiracy, uncover buried secrets and decide who deserves your trust, with a brilliant mysterious handler who remembers your conversations. Tagline: Every file tells a story. Not everyone tells the truth. No guaranteed commercial outcome.
+
+## Independent asset integration
+Retain working 14+6 release scope. Introduce Vance, Shaw and Ruiz through OS correspondence, selected interviews and sourced contributions; Vance's Act V/VI disclosure follows authored gates. NZ/Spain full operations are post-launch. See INTELLIGENCE_ASSETS.md. Do not add mandatory physical scenes or let asset opinions replace evidence.

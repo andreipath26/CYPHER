@@ -1,2 +1,4 @@
-# v0.7.0 gate ledger
+# v0.7.1 gate ledger
 All G01–G10 and E01–E05 open. Launch scope and measurable acceptance are governed by [release strategy](RELEASE_STRATEGY.md) and [roadmap](../ROADMAP). Previous full-platform checks are preserved in [v0.6.0 ledger](archive/gates-v0.6.0.md); apply to corresponding shipped features and expansions. Existing G01/G02 engineering remains partial. G06 first ten minutes and first three hours external acceptance before scaling. G07–G08 all selected paths and 24 original combinations. G09 full GUI/CLI parity, performance, accessibility, audio, saves and no critical/blocking defects. G10 rights and offline distribution. Commit-pinned evidence mandatory.
+
+G04/G05/G07/G08/G09: [independent intelligence assets](INTELLIGENCE_ASSETS.md), scoped source evidence, distinct persona and memory, authored disclosures, interview and relationship tests, optional refusal/debt paths and no spoilers. NZ/Spain cases post-launch. Foundation 48917917438 and native candidate 48917917513 passed for 3716931; no full gate closed.

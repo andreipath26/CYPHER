@@ -31,3 +31,6 @@ Follow [the character bible](MARLOWE_CHARACTER.md). Contextual wit, independent 
 
 ## Deep simulation rules
 [DEEP_SIMULATION.md](DEEP_SIMULATION.md) governs NPC knowledge and interviews, simulated media, report rubric, economy, fault recovery and procedural cases. Canonical truth is established before case delivery; generated dialogue cannot change truth or game state. Confidentiality and evidence independence are enforced by the reducer. Historical perspectives and museum content unlock only after the canonical ending, with separate save context. No normal gameplay menus outside the OS; accessible emergency exit/recovery retained.
+
+## Independent asset evidence
+Asset testimony, psychological profiles and field reports are source material, not automatic verification. All factual deductions require independent corroboration. Offers and obligations are explicit fictional actions, cannot override authorization, and may be declined without destroying mandatory paths. See INTELLIGENCE_ASSETS.md.

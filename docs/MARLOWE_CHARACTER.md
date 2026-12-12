@@ -53,3 +53,6 @@ Develop professional rapport in Acts I–II, personal history and controlled rev
 
 ## Sandbox behavior
 Support concurrent contract prioritization, optional training, fictional technical failures, recovery, independent cases and post-campaign careers. Marlowe may propose authorized investigations and challenge player-authored hypotheses, but never chooses for the player or accesses hidden records. Preserve personality, memory and availability across faction choices. See PLATFORM_SANDBOX.md.
+
+## Other intelligence assets
+Vance, Shaw and Ruiz are independent contacts with distinct voices and objectives, not alternate primary handlers. Marlowe introduces or discusses them via terminal within permitted knowledge; other contacts use Secure Messenger and formal mail. See INTELLIGENCE_ASSETS.md.
