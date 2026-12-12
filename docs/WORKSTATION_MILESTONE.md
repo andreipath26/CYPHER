@@ -86,6 +86,6 @@ Implementation baseline [fb62a6c](https://github.com/andreipath26/CYPHER/commit/
 | Median first-token latency | 0.0716 s |
 | Median total response | 0.949 s |
 
-These are synthetic CI observations, not end-user hardware guarantees or human quality scores. The neural comparison comprises 110 isolated non-boundary prompts plus ten live multi-turn turns. Zero generation errors is not a factual-accuracy or spoiler-safety guarantee. The desktop currently uses authored rules; no neural runtime is bundled or integrated. G05 remains OPEN for production hybrid integration, sustained human quality, full hybrid continuity comparison, memory, voice and remaining character/world acceptance.
+These are synthetic CI observations, not end-user hardware guarantees or human quality scores. The neural comparison comprises 110 isolated non-boundary prompts plus ten live multi-turn turns. Zero generation errors is not a factual-accuracy or spoiler-safety guarantee. Authored rules remain the desktop default; the experimental local adapter is opt-in and is not bundled as a production neural runtime. G05 remains OPEN for production model selection/integration, sustained human quality, full hybrid continuity comparison, voice and remaining character/world acceptance.
 
 Current operation instructions: [USER_GUIDE.md](USER_GUIDE.md).

@@ -1,6 +1,6 @@
 # CYPHER expanded campaign
 
-Approved v1.0 planning baseline: 30 main missions in seven acts, 25 optional authored operations, renewable offline post-campaign contracts. All entries are planned, not playable. Target main campaign 45–80 minutes per operation on average (22.5–40 hours); optional 20–50 minutes each (8–21 hours); roughly 30–60 hours total, excluding replay, exploration, Marlowe and recurring work. Verify pacing through human tests, not artificial waits or grind. All settings and targets are fictional.
+Approved v1.0 planning catalog: 30 main missions in seven acts, 25 optional authored operations, and renewable offline post-campaign contracts. The full catalog remains planned; the selected 14-main/6-optional launch sequence is implemented and playable through three Arctic endings. The remaining operations are not playable yet. Earlier duration estimates are long-term planning targets, not verified playtimes; pacing still requires human tests. All settings and targets are fictional.
 
 ## Act 1 — The Auction
 
@@ -117,7 +117,7 @@ See INTELLIGENCE_ASSETS.md. Vance contributes behavioral insight and Act V/VI re
 
 
 ## Current implementation boundary
-G05 includes training-world events and independent contacts. The G06–G08 engineering candidate now instantiates the selected 14+6 launch cases, including evidence gated character disclosures and authored campaign endings; its candidate CI is still pending. The selected launch catalog and planned full expansion catalog remain unchanged. [Status](IMPLEMENTATION_STATUS.md).
+G05 includes training-world events and independent contacts. The selected G06–G08 implementation instantiates the 14+6 launch cases, including evidence-gated character disclosures and authored campaign endings. Foundation run [48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and native runtime run [48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218) passed on Linux, Windows and macOS at commit `8d6b201`. The campaign PR remains open; G06 visual review and external playtests remain outstanding. The planned 30+25 catalog remains unchanged. [Status](IMPLEMENTATION_STATUS.md).
 
 ## Investigative experience requirements
 [Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
