@@ -45,7 +45,7 @@ Marlowe's authored dialogue has 57 categories, bounded contextual matching, pers
 
 ## Latest verification
 
-The current PR-head commit `8d6b201` passed:
+The latest code commit `8d6b201` passed:
 
 - [Foundation run 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340): Go tests, vet, desktop checks and Linux race tests; Linux, Windows and macOS.
 - [Native runtime run 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218): native builds, dependency audits and smoke checks; Linux, Windows and macOS.
