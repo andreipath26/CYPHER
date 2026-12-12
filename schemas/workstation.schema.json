@@ -4,7 +4,7 @@
   "additionalProperties": false,
   "properties": {
     "Version": {
-      "const": 1
+      "const": 2
     },
     "Profile": {
       "type": "string",
@@ -613,6 +613,100 @@
           ]
         }
       ]
+    },
+    "System": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Edition": {
+          "const": "stock"
+        },
+        "VolumeLocked": {
+          "type": "boolean"
+        },
+        "Extensions": {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Version": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "Digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "Namespace": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Kind": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "maxItems": 16
+              }
+            },
+            "required": [
+              "ID",
+              "Version",
+              "Digest",
+              "Namespace",
+              "Kind",
+              "Capabilities"
+            ]
+          }
+        },
+        "Log": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 128,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Kind": {
+                "type": "string",
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "Revision",
+              "TimeMS",
+              "Kind"
+            ]
+          }
+        }
+      },
+      "required": [
+        "Edition",
+        "VolumeLocked",
+        "Extensions",
+        "Log"
+      ]
     }
   },
   "required": [
@@ -633,6 +727,7 @@
     "Settings",
     "Clipboard",
     "CWD",
-    "Receipts"
+    "Receipts",
+    "System"
   ]
 }

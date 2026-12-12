@@ -36,7 +36,7 @@ func(e *Engine)Dispatch(a Action)(Result,error){
  if a.Expected!=e.state.Revision{return Result{},fmt.Errorf("stale revision: %d",e.state.Revision)}
  if e.state.Revision==math.MaxUint64{return Result{},fmt.Errorf("revision exhausted")}
  s:=Clone(e.state);out,err:=apply(&s,a);if err!=nil{return Result{},err}
- s.Revision++;s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
+ s.Revision++;recordSystem(&s,a.Kind);s.Receipts=append(s.Receipts,Receipt{a.ID,digest,s.Revision,out});for len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20{s.Receipts=s.Receipts[1:]}
  if err=Validate(s);err!=nil{return Result{},err}
  if e.save!=nil{if err=e.save(Clone(s));err!=nil{return Result{},fmt.Errorf("save failed: %w",err)}}
  e.state=s;return Result{Clone(s),out,false},nil
@@ -48,15 +48,19 @@ func apply(s *State,a Action)(string,error){
  case "boot":if s.Session!="OFF"{return "",fmt.Errorf("already booted")};s.Session="LOGIN";setService(s,"init",true);return "",nil
  case "login":if s.Session!="LOGIN"{return "",fmt.Errorf("not at login")};s.Session="ACTIVE";setService(s,"desktop",true);notice(s,"Workstation session established");return "",nil
  case "unlock":if s.Session!="LOCKED"{return "",fmt.Errorf("not locked")};s.Session="ACTIVE";return "",nil
- case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
+ case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
  }
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
+ case "system.resources":b,_:=json.Marshal(Resources(*s));return string(b),nil
+ case "extension.list","extension.pin","extension.unpin":return extensionAction(s,a)
+ case "volume.lock":s.System.VolumeLocked=true;if volumePath(s.CWD){s.CWD=Home}
+ case "volume.unlock":if !a.Enabled{return "",fmt.Errorf("explicit virtual unlock required")};s.System.VolumeLocked=false
  case "terminal.exec":return terminal(s,a)
  case "whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)
  case "file.stat","file.hash","file.hex","file.diff","file.concat.hash","file.grep","file.search":return inspect(*s,a)
- case "lock":if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
- case "logout":if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
+ case "lock":s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
+ case "logout":s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
  case "tick":
   if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS
   sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
@@ -86,9 +90,9 @@ func apply(s *State,a Action)(string,error){
    if err:=writableParent(*s,p);err!=nil{return "",err};old,exists:=s.Files[p];if exists&&(a.Kind!="file.write"||old.Directory||!access(old,2)){return "",fmt.Errorf("file exists or not writable")}
    n:=Node{Directory:a.Kind=="file.mkdir",Owner:"operative",Mode:0600,Modified:s.TimeMS};if n.Directory{n.Mode=0700}else{n.Text=a.Text};if exists{n.Owner=old.Owner;n.Mode=old.Mode};s.Files[p]=n
   case "file.chmod":
-   if !mutable(p)||traverse(*s,p)!=nil||a.Number<0||a.Number>0777{return "",fmt.Errorf("permission denied")};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("permission denied")};n.Mode=uint32(a.Number);n.Modified=s.TimeMS;s.Files[p]=n
+   if p==Vault||!mutable(p)||traverse(*s,p)!=nil||a.Number<0||a.Number>0777{return "",fmt.Errorf("permission denied")};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("permission denied")};n.Mode=uint32(a.Number);n.Modified=s.TimeMS;s.Files[p]=n
   case "file.copy":
-   if p=="/"{return "",fmt.Errorf("cannot copy root")};if _,err:=Read(*s,p);err!=nil{return "",err};dest,err:=Resolve(s.CWD,a.Target);if err!=nil{return "",err};if dest==p||strings.HasPrefix(dest,p+"/"){return "",fmt.Errorf("invalid destination")};if err=writableParent(*s,dest);err!=nil{return "",err};nodes:=map[string]Node{};for k:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){v,err:=Read(*s,k);if err!=nil||(v.Directory&&!access(v,1)){return "",fmt.Errorf("source inaccessible")};q:=dest+strings.TrimPrefix(k,p);if _,exists:=s.Files[q];exists{return "",fmt.Errorf("destination exists")};v.Owner="operative";if v.Directory{v.Mode=0700}else{v.Mode=0600};v.Modified=s.TimeMS;nodes[q]=v}};for k,v:=range nodes{s.Files[k]=v}
+   if p=="/"||p==Home||p==Vault{return "",fmt.Errorf("protected source")};if _,err:=Read(*s,p);err!=nil{return "",err};dest,err:=Resolve(s.CWD,a.Target);if err!=nil{return "",err};if dest==p||strings.HasPrefix(dest,p+"/"){return "",fmt.Errorf("invalid destination")};if err=writableParent(*s,dest);err!=nil{return "",err};nodes:=map[string]Node{};for k:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){v,err:=Read(*s,k);if err!=nil||(v.Directory&&!access(v,1)){return "",fmt.Errorf("source inaccessible")};q:=dest+strings.TrimPrefix(k,p);if _,exists:=s.Files[q];exists{return "",fmt.Errorf("destination exists")};v.Owner="operative";if v.Directory{v.Mode=0700}else{v.Mode=0600};v.Modified=s.TimeMS;nodes[q]=v}};for k,v:=range nodes{s.Files[k]=v}
   case "file.trash","file.move":
    if err:=writableParent(*s,p);err!=nil{return "",err};n,ok:=s.Files[p];if !ok||n.Owner!="operative"{return "",fmt.Errorf("not movable")};if s.CWD==p||strings.HasPrefix(s.CWD,p+"/"){return "",fmt.Errorf("working directory in use")}
    nodes:=map[string]Node{};for k,v:=range s.Files{if k==p||strings.HasPrefix(k,p+"/"){if v.Owner!="operative"{return "",fmt.Errorf("protected descendant")};nodes[k]=v}}

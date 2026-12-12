@@ -4,14 +4,27 @@ import("embed";"fmt";"io/fs";"sync";"github.com/andreipath26/CYPHER/internal/eng
 //go:embed assets/*
 var assets embed.FS
 func Assets() fs.FS { f,err:=fs.Sub(assets,"assets");if err!=nil{panic(err)};return f }
-type Bridge struct{ e *engine.Engine; ready func(); once sync.Once }
+type ProfileProvider interface { List()([]string,error); Open(string)(*engine.Engine,bool,error) }
+type Bridge struct{ mu sync.Mutex; e *engine.Engine; ready func(); once sync.Once; profiles ProfileProvider }
 func New(e *engine.Engine,ready func())*Bridge{return &Bridge{e:e,ready:ready}}
 func projection(s engine.State)engine.State{
  s.Receipts=nil;s.Clipboard="";s.Scheduled=nil
  for p,n:=range s.Files{if _,err:=engine.Read(s,p);err!=nil{delete(s.Files,p)}else{n.Text="";s.Files[p]=n}}
  for id,t:=range s.Trash{t.Nodes=nil;s.Trash[id]=t}
- if s.Session!="ACTIVE"{s.Investigation=nil;s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
+ if s.Session!="ACTIVE"{s.System.Log=nil;s.System.Extensions=nil;s.Investigation=nil;s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
  return s
 }
-func(b *Bridge)Snapshot()engine.State{if b.ready!=nil{b.once.Do(b.ready)};return projection(b.e.Snapshot())}
-func(b *Bridge)Dispatch(a engine.Action)(engine.Result,error){r,err:=b.e.Dispatch(a);if err!=nil{return engine.Result{},err};if r.State.Profile=="native-smoke"&&a.ID=="native-smoke-final"&&r.State.Session=="ACTIVE"&&r.State.Windows["files"].ID=="files"&&r.State.Files[engine.Home+"/Documents/native-smoke.txt"].Text=="native smoke"{for _,receipt:=range r.State.Receipts{if receipt.ID=="native-smoke-read"&&receipt.Output=="native smoke"{fmt.Println("CYPHER_NATIVE_SMOKE_OK");break}}};r.State=projection(r.State);return r,nil}
+func(b *Bridge)Snapshot()engine.State{b.mu.Lock();defer b.mu.Unlock();if b.ready!=nil{b.once.Do(b.ready)};return projection(b.e.Snapshot())}
+func(b *Bridge)Dispatch(a engine.Action)(engine.Result,error){b.mu.Lock();defer b.mu.Unlock();r,err:=b.e.Dispatch(a);if err!=nil{return engine.Result{},err};if r.State.Profile=="native-smoke"&&a.ID=="native-smoke-final"&&r.State.Session=="ACTIVE"&&r.State.Windows["files"].ID=="files"&&r.State.Files[engine.Home+"/Documents/native-smoke.txt"].Text=="native smoke"{for _,receipt:=range r.State.Receipts{if receipt.ID=="native-smoke-read"&&receipt.Output=="native smoke"{fmt.Println("CYPHER_NATIVE_SMOKE_OK");break}}};r.State=projection(r.State);return r,nil}
+
+func NewWithProfiles(e *engine.Engine,ready func(),p ProfileProvider)*Bridge{b:=New(e,ready);b.profiles=p;return b}
+func(b *Bridge)Profiles()([]string,error){b.mu.Lock();defer b.mu.Unlock();if b.profiles==nil{return []string{},nil};return b.profiles.List()}
+func(b *Bridge)SwitchProfile(id string)(engine.State,error){
+ b.mu.Lock();defer b.mu.Unlock()
+ if b.profiles==nil{return engine.State{},fmt.Errorf("profiles unavailable")}
+ old:=b.e.Snapshot();if old.Session!="OFF"&&old.Session!="LOGIN"{return engine.State{},fmt.Errorf("log out before switching profiles")}
+ e,_,err:=b.profiles.Open(id);if err!=nil{return engine.State{},err};s:=e.Snapshot()
+ // Re-enter login rather than exposing the previous profile's unlocked desktop.
+ if s.Session=="ACTIVE"||s.Session=="LOCKED"{r,err:=e.Dispatch(engine.Action{ID:fmt.Sprintf("profile-switch-%d",s.Revision),Expected:s.Revision,Kind:"restart"});if err!=nil{return engine.State{},err};s=r.State}
+ b.e=e;return projection(s),nil
+}

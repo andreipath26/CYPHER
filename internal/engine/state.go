@@ -10,7 +10,7 @@ import (
  "unicode/utf8"
 )
 
-const Version = 1
+const Version = 2
 const MaxFile = 256 << 10
 const MaxNodes = 4096
 const MaxBytes = 8 << 20
@@ -59,6 +59,7 @@ type State struct {
  CWD string
  Receipts []Receipt
  Investigation *Investigation
+ System SystemState
 }
 
 var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true,"whaxon":true}
@@ -74,6 +75,7 @@ func New(profile string) State {
  s.Files["/etc/os-release"]=Node{Owner:"root",Mode:0644,Text:"NAME=CYPHER OS\nVERSION=development\n"}
  s.Processes["init"]=Process{"init","Virtual init",false,16}
  s.Processes["desktop"]=Process{"desktop","Desktop session",false,32}
+ initSystem(&s)
  return s
 }
 func Clone(s State) State { b,_:=json.Marshal(s); var c State; _=json.Unmarshal(b,&c); return c }
@@ -87,18 +89,19 @@ func Resolve(cwd,p string)(string,error){
 }
 func access(n Node,bit uint32)bool { if n.Owner=="operative"{return n.Mode&(bit<<6)!=0};return n.Mode&bit!=0 }
 func traverse(s State,p string)error{
+ if err:=volumeAccess(s,p);err!=nil{return err}
  for q:=path.Dir(p);;q=path.Dir(q){n,ok:=s.Files[q];if !ok||!n.Directory||!access(n,1){return fmt.Errorf("directory inaccessible: %s",q)};if q=="/"{break}}
  return nil
 }
 func Read(s State,p string)(Node,error){
- if err:=traverse(s,p);err!=nil{return Node{},err}; n,ok:=s.Files[p];if !ok||!access(n,4){return Node{},fmt.Errorf("file inaccessible: %s",p)};return n,nil
+ if err:=volumeAccess(s,p);err!=nil{return Node{},err};if err:=traverse(s,p);err!=nil{return Node{},err}; n,ok:=s.Files[p];if !ok||!access(n,4){return Node{},fmt.Errorf("file inaccessible: %s",p)};return n,nil
 }
 func List(s State,p string)([]string,error){
  n,err:=Read(s,p);if err!=nil||!n.Directory||!access(n,1){return nil,fmt.Errorf("directory inaccessible: %s",p)}
  out:=[]string{};for k:=range s.Files{if k!=p&&path.Dir(k)==p{out=append(out,path.Base(k))}};sort.Strings(out);return out,nil
 }
 func mutable(p string)bool{return strings.HasPrefix(p,Home+"/")||strings.HasPrefix(p,"/tmp/")}
-func writableParent(s State,p string)error{if !mutable(p){return fmt.Errorf("protected path")};if err:=traverse(s,p);err!=nil{return err};n:=s.Files[path.Dir(p)];if !access(n,2){return fmt.Errorf("permission denied")};return nil}
+func writableParent(s State,p string)error{if !mutable(p)||p==Vault{return fmt.Errorf("protected path")};if err:=traverse(s,p);err!=nil{return err};n:=s.Files[path.Dir(p)];if !access(n,2){return fmt.Errorf("permission denied")};return nil}
 func receiptBytes(rs []Receipt)int{n:=0;for _,r:=range rs{n+=len(r.Output)};return n}
 func totalBytes(s State)int{n:=0;for _,v:=range s.Files{n+=len(v.Text)};for _,e:=range s.Trash{for _,v:=range e.Nodes{n+=len(v.Text)}};return n}
 func Validate(s State)error{
@@ -117,6 +120,6 @@ func Validate(s State)error{
  seen:=map[string]bool{};for _,r:=range s.Receipts{if !validID(r.ID)||seen[r.ID]||r.Revision>s.Revision||len(r.Digest)!=64||len(r.Output)>MaxFile{return fmt.Errorf("invalid receipt")};seen[r.ID]=true}
  seen=map[string]bool{};for _,e:=range s.Scheduled{if !validID(e.ID)||seen[e.ID]||e.Due<s.TimeMS||len(e.Text)>1024{return fmt.Errorf("invalid event")};seen[e.ID]=true}
  for id,p:=range s.Packages{if !validID(id)||p.ID!=id||len(p.Version)>64||len(p.Digest)!=64{return fmt.Errorf("invalid package")}}
- return validateInvestigation(s)
+ if err:=validateSystem(s);err!=nil{return err};return validateInvestigation(s)
 }
 func validRect(r Rect)bool{return r.X>=0&&r.Y>=0&&r.X<=8192&&r.Y<=8192&&r.Width>=240&&r.Height>=140&&r.Width<=8192&&r.Height<=8192}

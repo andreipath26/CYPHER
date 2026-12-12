@@ -2,3 +2,5 @@
 .analysis-output{white-space:pre-wrap;overflow-wrap:anywhere;font-family:monospace;background:#0c141c;padding:10px;border:1px solid #435260;min-height:100px}
 
 .finding{border:1px solid #536474;padding:8px;margin:6px 0}.case-status{color:#a8dbb5;letter-spacing:.04em}.finding p{margin:6px 0}
+
+.bar:focus-visible{outline:2px solid #9ed5e4;outline-offset:-2px}
