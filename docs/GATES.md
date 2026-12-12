@@ -1,5 +1,5 @@
 # v0.7.1 gate ledger
-G01–G04 CLOSED (launch-scope engineering). G05–G10 and E01–E05 remain open. Launch scope and measurable acceptance are governed by [release strategy](RELEASE_STRATEGY.md) and [roadmap](../ROADMAP). Previous full-platform checks are preserved in [v0.6.0 ledger](archive/gates-v0.6.0.md); apply to corresponding shipped features and expansions. G01–G03 acceptance is pinned below; final distribution rights remain G10. G06 first ten minutes and first three hours external acceptance before scaling. G07–G08 all selected paths and 24 original combinations. G09 full GUI/CLI parity, performance, accessibility, audio, saves and no critical/blocking defects. G10 rights and offline distribution. Commit-pinned evidence mandatory.
+G01–G04 CLOSED (launch-scope engineering). G05–G10 and E01–E05 remain open. Launch scope and measurable acceptance are governed by [release strategy](RELEASE_STRATEGY.md) and [roadmap](../ROADMAP). Previous full-platform checks are preserved in [v0.6.0 ledger](archive/gates-v0.6.0.md); apply to corresponding shipped features and expansions. G01–G04 acceptance is pinned below; final distribution rights remain G10. G06 first ten minutes and first three hours external acceptance before scaling. G07–G08 all selected paths and 24 original combinations. G09 full GUI/CLI parity, performance, accessibility, audio, saves and no critical/blocking defects. G10 rights and offline distribution. Commit-pinned evidence mandatory.
 
 G04/G05/G07/G08/G09: [independent intelligence assets](INTELLIGENCE_ASSETS.md), scoped source evidence, distinct persona and memory, authored disclosures, interview and relationship tests, optional refusal/debt paths and no spoilers. NZ/Spain cases post-launch. Foundation 48917917438 and native candidate 48917917513 passed for 3716931; no full gate closed.
 
@@ -24,3 +24,28 @@ Implementation commit `5dc090b464195a0033dfa679868af0012dfa464e`: [Foundation 48
 G04 generic cases and native intelligence tools implemented, including proof, network, board, media, report rubric and archive. Final commit-pinned native smoke and Foundation evidence pending.
 
 G04 CLOSED (launch-scope engineering). Foundation 48944691852 and Native runtime 48944691805 passed on b785ef4ce051bfb6dea37710f6a4c27fa9c329ee. Scope: generic cases, chain, proof, archive, media, report rubric and native UI/CLI smoke. Actual story content and advanced E04 tools remain downstream.
+
+## G05 partial engineering evidence
+## Verified evidence — 2026-12-12
+
+Implementation baseline [fb62a6c](https://github.com/andreipath26/CYPHER/commit/fb62a6c9230d2965945bb8bd001cfab0adb5731f).
+
+- [Foundation 48961740812](https://github.com/andreipath26/CYPHER/actions/runs/48961740812): PASS, Linux/Windows/macOS.
+- [Native runtime 48961740818](https://github.com/andreipath26/CYPHER/actions/runs/48961740818): PASS, Linux/Windows/macOS.
+- [Offline dialogue evaluation 48961740786](https://github.com/andreipath26/CYPHER/actions/runs/48961740786): PASS on Ubuntu CI.
+
+| Measurement | Observed |
+|---|---:|
+| Rules-only turns | 1,720 |
+| Rules fallback turns | 266 (15.47%) |
+| Distinct rules replies | 72 |
+| Rules dispatch p95 | 1.554 ms |
+| Neural candidate generated turns | 120 |
+| Recorded generation errors | 0 |
+| GGUF bytes | 491,400,032 |
+| Server startup | 0.505 s |
+| Peak server RSS | 652,596 KiB (~637 MiB) |
+| Median first-token latency | 0.0716 s |
+| Median total response | 0.949 s |
+
+These are synthetic CI observations, not end-user hardware guarantees or human quality scores. The neural comparison comprises 110 isolated non-boundary prompts plus ten live multi-turn turns. Zero generation errors is not a factual-accuracy or spoiler-safety guarantee. The desktop currently uses authored rules; no neural runtime is bundled or integrated. G05 remains OPEN for production hybrid integration, sustained human quality, full hybrid continuity comparison, memory, voice and remaining character/world acceptance.

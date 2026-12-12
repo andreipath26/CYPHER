@@ -7,3 +7,27 @@ First neural candidate: official Qwen2.5-0.5B-Instruct Q4_K_M (~491 MB, Apache-2
 The Python evaluation harness starts a CPU-only local process with loopback binding, random API key, fixed model, one slot, 2048 context and no web UI; requests use no proxy, redirects, external tools or real player state. It records startup, file size, server peak RSS on Linux, first-token and response latency, actual output and fallback. This is a dev benchmark, not a game runtime integration, no hard network sandbox is claimed. Sensitive fixture prompts route to authored replies before model invocation. Candidate replies are untrusted and never reach the game reducer. The first run compares isolated prompts plus a ten-turn neural conversation; full multi-turn hybrid comparison and human assessment remain mandatory.
 
 Review outputs blind with 1–5 scores for character consistency, relevance, humor, continuity, variety, naturalness and factual discipline. Record reviewer, exact artifact, prompts and justification. Required median >=4/5 for consistency/relevance/continuity, zero observed unauthorized state changes or hidden-fact disclosures, no unhandled ordinary chat. These thresholds cannot be inferred from unique-reply counts or lexical routing. Compare larger candidates if 0.5B is insufficient. Production integration requires separately tested asynchronous cancellation, bounded resources, context projection, fallback and legal review. No G05 closure on this benchmark alone.
+
+## Verified evidence — 2026-12-12
+
+Implementation baseline [fb62a6c](https://github.com/andreipath26/CYPHER/commit/fb62a6c9230d2965945bb8bd001cfab0adb5731f).
+
+- [Foundation 48961740812](https://github.com/andreipath26/CYPHER/actions/runs/48961740812): PASS, Linux/Windows/macOS.
+- [Native runtime 48961740818](https://github.com/andreipath26/CYPHER/actions/runs/48961740818): PASS, Linux/Windows/macOS.
+- [Offline dialogue evaluation 48961740786](https://github.com/andreipath26/CYPHER/actions/runs/48961740786): PASS on Ubuntu CI.
+
+| Measurement | Observed |
+|---|---:|
+| Rules-only turns | 1,720 |
+| Rules fallback turns | 266 (15.47%) |
+| Distinct rules replies | 72 |
+| Rules dispatch p95 | 1.554 ms |
+| Neural candidate generated turns | 120 |
+| Recorded generation errors | 0 |
+| GGUF bytes | 491,400,032 |
+| Server startup | 0.505 s |
+| Peak server RSS | 652,596 KiB (~637 MiB) |
+| Median first-token latency | 0.0716 s |
+| Median total response | 0.949 s |
+
+These are synthetic CI observations, not end-user hardware guarantees or human quality scores. The neural comparison comprises 110 isolated non-boundary prompts plus ten live multi-turn turns. Zero generation errors is not a factual-accuracy or spoiler-safety guarantee. The desktop currently uses authored rules; no neural runtime is bundled or integrated. G05 remains OPEN for production hybrid integration, sustained human quality, full hybrid continuity comparison, memory, voice and remaining character/world acceptance.

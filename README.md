@@ -1,19 +1,53 @@
 # CYPHER
 
-Offline espionage game inside a realistic Kali/Xfce-inspired fictional operating system. Explore a fictional internet, investigate documents, use simulated WHAXON and uncover The Bureau's betrayal.
+**An offline espionage thriller experienced through an intelligence workstation.** Investigate conflicting records, follow human sources, uncover the Bureau's secrets and decide what to do with the truth. A Kali/Xfce-inspired fictional desktop is the interface, not a prerequisite for Linux expertise.
 
-[Master roadmap](ROADMAP) · [Approved visual contract](docs/UI_REFERENCE.md) · [Original mission specification](docs/archive/roadmap-v0.2.1.md)
+[Master roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Usage guide](docs/USER_GUIDE.md)
 
-Development: virtual workstation and native applications implemented; G01–G03 launch engineering accepted. Wails selected for desktop runtime. No playable campaign yet.
+## Development status
+
+G01–G04 launch engineering gates are closed. G05 (world and character intelligence) is in progress. Native desktop builds and automated interaction tests pass on Linux, Windows and macOS. The current build is a functional development workstation with two fictional training investigations; the playable campaign is not yet implemented.
+
+| Available in the development build | Scope |
+|---|---|
+| CYPHER OS | Boot/login, profiles, virtual files, four workspaces, windows, settings and recovery |
+| Investigation | WHAXON, source provenance, evidence chain, document analysis, manual evidence board, proof, media annotations and reports |
+| Applications | Terminal, File Manager, editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
+| Marlowe | Always-available terminal chat, original authored rules, contextual replies, preferences and optional proactive messages |
+| Secure Messenger | Vance, Shaw and Ruiz, separate conversations and consented source consultations |
+| Living world | Scheduled fictional mail/news, contact availability, calendar, credit ledger and optional favors |
+
+All gameplay files, targets, contacts and payments are simulated. No live network scanning, actual surveillance, host shell or real-world financial transactions.
 
 ## Approved desktop design
 
 ![CYPHER OS — approved Monaco workstation](docs/design/cypher_os_monaco_intelligence_workstation.png)
 
-## Technical foundations
+This image is the approved design reference, **not a screenshot of the current native build**. Exact seeded Monaco reproduction remains G06.
 
-[Architecture](docs/ARCHITECTURE.md) · [Game rules](docs/GAME_RULES.md) · [Gate ledger](docs/GATES.md) · [Desktop interaction proof](prototype/desktop/README.md). See [workstation milestone](docs/WORKSTATION_MILESTONE.md) for running the headless engine and native candidate. See [G01 acceptance](docs/G01_ACCEPTANCE.md) and [rights policy](docs/LICENSING.md) for foundation evidence and remaining G10 distribution clearance.
+## Build and test
 
-Native dependencies are pinned in `native/go.mod` and `native/go.sum`; CI records dependency and binary evidence. Use the root Go module for headless tests and the native module for the platform build.
+The root engine uses Go; the native Wails module has its own committed Go version and dependency checksums. Follow [workstation instructions](docs/WORKSTATION_MILESTONE.md) and [usage guide](docs/USER_GUIDE.md). Run root tests with:
 
-[Project rights notice](RIGHTS.md) · [Distribution clearance checklist](docs/LICENSING.md).
+```sh
+go test ./...
+go vet ./...
+```
+
+Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). Development builds require platform webview prerequisites; release installers remain G10.
+
+## Character intelligence
+
+Marlowe's authored engine supports 57 categories, bounded contextual matching, persistent preferences and open-ended turn availability, not unlimited perfect recall or human-quality conversation. The first offline Qwen2.5-0.5B Q4_K_M candidate benchmark passed on Linux CI; it is not integrated into the playable desktop yet. See [dialogue evaluation](docs/MARLOWE_EVALUATION.md) and [G05 status](docs/G05_IMPLEMENTATION.md).
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md), [game rules](docs/GAME_RULES.md), [visual contract](docs/UI_REFERENCE.md).
+- [Gate ledger](docs/GATES.md), [G01](docs/G01_ACCEPTANCE.md), [G02](docs/G02_ACCEPTANCE.md), [G03](docs/G03_ACCEPTANCE.md), [G04](docs/G04_ACCEPTANCE.md), [G05 implementation](docs/G05_IMPLEMENTATION.md).
+- [Marlowe](docs/MARLOWE.md), [character bible](docs/MARLOWE_CHARACTER.md), [intelligence assets](docs/INTELLIGENCE_ASSETS.md), [living world](docs/LIVING_WORLD.md).
+- [Investigation authoring](docs/G04_AUTHORING.md), [theme package format](docs/G03_PACKAGES.md), [add-ons](docs/ADDONS.md), [campaign](docs/CAMPAIGN.md), [original mission specification](docs/archive/roadmap-v0.2.1.md).
+- [Project rights notice](RIGHTS.md), [distribution clearance](docs/LICENSING.md).
+
+## Verification
+
+[Foundation CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740812) · [Native CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740818) · [Offline dialogue evaluation](https://github.com/andreipath26/CYPHER/actions/runs/48961740786). Results pinned to fb62a6c; see [implementation status](docs/IMPLEMENTATION_STATUS.md) for limitations and outstanding work.

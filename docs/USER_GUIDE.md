@@ -1,0 +1,29 @@
+# CYPHER OS — Development build usage guide
+
+Current scope: functional native workstation, training investigations and initial fictional world. Not the finished game. The approved art reference remains unchanged.
+
+## Start and profiles
+
+Use the native executable built according to the native workflow. Boot, log in, open Applications and select a tool. Virtual profile names are lowercase identifiers. Log out before switching profiles. Each profile saves its own files, settings, conversations and investigation; shut down from System. Damaged saves are preserved and may be recovered from the previous valid backup. No external service or real Bureau account is needed.
+
+## Investigate without knowing Unix
+
+Open WHAXON and select Provenance training or Composite proof training. Load scoped network, select an authorized host and read its records. Findings appear from observed sources. Independently corroborate, validate and seal verified findings only. Use Document Analysis for metadata, hashes and comparisons. Board links express reasoning; they do not prove truth. Composite proof requires both authored fragments in the right order. Preview report, inspect rubric and explicitly confirm submission. Archive preserves observed source bytes and seals. Export writes to the virtual Evidence folder. The supplied synthetic image and calibration audio are training fixtures.
+
+## Terminal
+
+Type help for virtual commands. Examples: ls, cat, grep, diff, sha256sum, whaxon scope, whaxon findings, whaxon evidence, marlowe hello. Quote paths and multiword arguments. There is no host shell or external command execution. Enter marlowe alone in the desktop shell to open her chat tab.
+
+## Marlowe and contacts
+
+Marlowe is always available while logged in. Use the Terminal's Marlowe tab for free text. For example, ask about radios, novels or music, then say "tell me more". Say "My favorite music is jazz" to save an explicit preference, "What is my favorite music?" to recall it, or "Actually my favorite music is piano" to correct it. Memory and settings displays preferences and controls proactive chat, export and deletion. Current authored dialogue retains 200 recent exchanges and five preference categories; no disk-segment transcript or production local model yet. Clearing chat does not delete exported copies.
+
+Secure Messenger is for independent contacts, not Marlowe. Vance provides behavioral interpretation, Shaw investigative perspective, Ruiz transactional context. Select a contact and send a message; away contacts may answer when virtual time advances. For consultations, select an observed source and explicitly consent. Opinions are not automatically verified facts. Ruiz's optional favor does not change authorized scope. Use Operations Calendar → Favors to accept, decline or settle; Finances shows fictional credits.
+
+## World and mail
+
+Formal mail and reference attachments arrive through simulated active time. Read or save an attachment through Secure Mail; saved files appear in virtual Downloads. Browse only registered .example sites. Bulletin updates and pending events are visible in Operations Calendar. No elapsed real-world absence penalty or external delivery.
+
+## Add-ons and limitations
+
+Software Manager accepts bounded declarative .cypherpack theme packages; inspect, confirm and activate. It is not a host software installer. Restore stock theme at any time. Other add-on types remain downstream. Current audio is synthetic training media; production voice, campaign content, visual fidelity, human usability and release installation are pending. See [G05 status](G05_IMPLEMENTATION.md) and [roadmap](../ROADMAP).
