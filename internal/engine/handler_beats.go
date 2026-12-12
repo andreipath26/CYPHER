@@ -51,7 +51,7 @@ func handlerHint(s State,tier int)string{
 func handlerRequest(s *State,q string)(string,bool){
  kind:=beatRequest(q);if kind==""{return "",false}
  m:=ensureMarlowe(s)
- if kind=="hint"{return handlerHint(*s,1),true}
+ if kind=="hint"{if s.Investigation==nil||s.Investigation.Submitted!=""||coverage(*s){return handlerHint(*s,1),true};if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)};if m.Beat.Tier<4{m.Beat.Tier++};return handlerHint(*s,m.Beat.Tier),true}
  if !silenceEligible(*s)||s.Investigation.Submitted!=""{return "I cannot discuss a contradiction that has not been established in the current assessment.",true}
  if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)}
  b:=m.Beat;if b.SilenceObserved{return "We have already established the contradiction. Its cause is still unproven.",true}

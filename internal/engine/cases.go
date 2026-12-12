@@ -71,7 +71,7 @@ func proofAction(s *State,a Action)(string,error){
  switch a.Kind{case "whaxon.proof.create":
   p,e:=Resolve(s.CWD,a.Path);if e!=nil{return "",e};q,e:=Resolve(s.CWD,a.Target);if e!=nil{return "",e};if p!=first.Path||q!=second.Path{return "",fmt.Errorf("proof requires the authored source pair in order")}
   return caseDigest([]byte(first.Text+second.Text)),nil
- case "whaxon.proof.verify":if a.Text!=d.Proof.Digest{return "",fmt.Errorf("composite digest mismatch")};if c.Proof==a.Text{return "Proof already accepted.",nil};c.Proof=a.Text;c.Pending="";addAudit(c,"proof","composite");return "Composite proof accepted.",nil}
+ case "whaxon.proof.verify":if a.Text!=d.Proof.Digest{return "",fmt.Errorf("composite digest mismatch")};if c.Proof==a.Text{return "Proof already accepted.",nil};c.Proof=a.Text;c.Pending="";addAudit(c,"proof","composite");handlerProgress(s);return "Composite proof accepted.",nil}
  return "",fmt.Errorf("unknown proof action")
 }
 type ArchivedCase struct{ ID,Attempt,Report,Digest string; Artifacts []ArchivedArtifact `json:",omitempty"`; Seals []Seal `json:",omitempty"`; Manifest string `json:",omitempty"` }

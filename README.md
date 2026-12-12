@@ -51,3 +51,5 @@ Marlowe's authored engine supports 57 categories, bounded contextual matching, p
 ## Verification
 
 [Foundation CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740812) · [Native CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740818) · [Offline dialogue evaluation](https://github.com/andreipath26/CYPHER/actions/runs/48961740786). Results pinned to fb62a6c; see [implementation status](docs/IMPLEMENTATION_STATUS.md) for limitations and outstanding work.
+
+G05 now includes bounded archived conversation, topic recall, independent character reactions, virtual diagnostics, progressive investigation hints and authored silence timing. The real-model native Linux smoke has passed; full quality acceptance remains open. See [G05 status](docs/G05_IMPLEMENTATION.md).
