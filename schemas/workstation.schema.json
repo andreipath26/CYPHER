@@ -459,7 +459,7 @@
               "additionalProperties": {
                 "const": true
               },
-              "maxProperties": 3
+              "maxProperties": 32
             },
             "Findings": {
               "type": "object",
@@ -483,7 +483,8 @@
                     "enum": [
                       "UNVALIDATED",
                       "VERIFIED",
-                      "INCONCLUSIVE"
+                      "INCONCLUSIVE",
+                      "REFUTED"
                     ]
                   }
                 },
@@ -494,7 +495,7 @@
                   "Verdict"
                 ]
               },
-              "maxProperties": 3
+              "maxProperties": 32
             },
             "Seals": {
               "type": [
@@ -557,7 +558,7 @@
                   "Digest"
                 ]
               },
-              "maxItems": 2
+              "maxItems": 32
             },
             "Audit": {
               "type": [
@@ -602,7 +603,7 @@
                   "context"
                 ]
               },
-              "maxProperties": 3
+              "maxProperties": 32
             },
             "Pending": {
               "type": "string",
@@ -611,6 +612,10 @@
             "Submitted": {
               "type": "string",
               "maxLength": 64
+            },
+            "Proof": {
+              "type": "string",
+              "pattern": "^$|^[0-9a-f]{64}$"
             }
           },
           "required": [
@@ -1103,6 +1108,36 @@
         "Active"
       ],
       "additionalProperties": false
+    },
+    "CaseArchive": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ID",
+          "Attempt",
+          "Report",
+          "Digest"
+        ],
+        "properties": {
+          "ID": {
+            "type": "string"
+          },
+          "Attempt": {
+            "type": "string"
+          },
+          "Report": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "Digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
     }
   },
   "required": [

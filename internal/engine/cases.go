@@ -1,0 +1,94 @@
+package engine
+
+import("fmt";"strings";"path";"encoding/json";"sort";"unicode/utf8")
+
+// Trusted, versioned authoring contract. No player-supplied definitions enter the reducer.
+type CaseSource struct {
+ ID, Host, Path, Text, Finding, Observation, Origin, Verdict string
+ Requires []string
+ Required bool
+}
+type CaseHost struct { ID, Name string; Allowed bool; Links []string }
+type CaseProof struct { First, Second, Digest string }
+type CaseDefinition struct {
+ ID, Title, Root, Conclusion string
+ Version int
+ Hosts []CaseHost
+ Sources []CaseSource
+ Proof *CaseProof
+}
+type CaseSummary struct { ID,Title string }
+type CaseCatalog struct { Cases []CaseSummary }
+const proofID="training-composite"
+const proofRoot="/opt/bureau/composite"
+func definitions()[]CaseDefinition{
+ legacy:=CaseDefinition{ID:labID,Title:"Provenance training assessment",Root:labRoot,Version:1,Conclusion:"Dispatch and receipt disagree; cause not established. Unsourced claims are not verified.",Hosts:[]CaseHost{{"dispatch.example","Dispatch archive",true,[]string{"receiving.example"}},{"receiving.example","Receiving archive",true,[]string{"dispatch.example"}},{"restricted.example","Unassigned archive",false,nil}}}
+ for i,s:=range labSources{host,origin,v,required:="dispatch.example","dispatch-register","VERIFIED",true;if i==1{host="receiving.example";origin="receiving-register"};if i==2{origin="unsigned-note";v="INCONCLUSIVE";required=false};legacy.Sources=append(legacy.Sources,CaseSource{s.ID,host,s.Path,s.Text,s.Finding,s.Observation,origin,v,[]string{"dispatch","receipt"},required})}
+ proof:=CaseDefinition{ID:proofID,Title:"Composite provenance training",Root:proofRoot,Version:1,Conclusion:"The independent archive fragments reproduce the authored proof. The claim that the second fragment is absent is refuted.",Hosts:[]CaseHost{{"records.example","Records archive",true,[]string{"ledger.example"}},{"ledger.example","Independent ledger",true,[]string{"records.example"}},{"sealed.example","Unassigned vault",false,nil}},Sources:[]CaseSource{
+ {"fragment-a","records.example",proofRoot+"/fragment-a.txt","a","P01","Archive fragment A is present.","records-archive","VERIFIED",[]string{"fragment-b"},true},
+ {"fragment-b","ledger.example",proofRoot+"/fragment-b.txt","bc","P02","Independent fragment B is present.","ledger-archive","VERIFIED",[]string{"fragment-a"},true},
+ {"claim","records.example",proofRoot+"/claim.txt","Unsigned claim: fragment B is missing.","P03","Unsigned claim says fragment B is missing.","unsigned-claim","REFUTED",[]string{"fragment-b"},false},
+ {"consultation","records.example",proofRoot+"/consultation.txt","Training consultation transcript. Analyst: The matching proof supports byte integrity, not the identity or motive of the author.","P04","Analyst warns that integrity is not authorship.","training-consultant","INCONCLUSIVE",[]string{"fragment-a","fragment-b"},false},
+ },Proof:&CaseProof{"fragment-a","fragment-b",caseDigest([]byte("abc"))}}
+ return []CaseDefinition{legacy,proof}
+}
+func caseDef(id string)(CaseDefinition,bool){for _,d:=range definitions(){if d.ID==id{return d,true}};return CaseDefinition{},false}
+func caseSource(c *Investigation,id string,byFinding bool)(CaseSource,bool){d,ok:=caseDef(c.ID);if !ok{return CaseSource{},false};for _,s:=range d.Sources{if (!byFinding&&s.ID==id)||(byFinding&&s.Finding==id){return s,true}};return CaseSource{},false}
+func caseSources(c *Investigation)[]CaseSource{d,_:=caseDef(c.ID);return d.Sources}
+func validateDefinition(d CaseDefinition)error{
+ if !validID(d.ID)||d.Version!=1||strings.TrimSpace(d.Title)==""||len(d.Title)>128||len(d.Conclusion)>2048||!strings.HasPrefix(d.Root,"/opt/bureau/")||path.Clean(d.Root)!=d.Root||len(d.Sources)<2||len(d.Sources)>32||len(d.Hosts)==0||len(d.Hosts)>16{return fmt.Errorf("invalid case header")}
+ hosts:=map[string]CaseHost{};for _,h:=range d.Hosts{if !validID(h.ID)||!strings.HasSuffix(h.ID,".example")||h.Name==""||hosts[h.ID].ID!=""{return fmt.Errorf("invalid host")};hosts[h.ID]=h}
+ for _,h:=range d.Hosts{seen:=map[string]bool{};for _,v:=range h.Links{if v==h.ID||hosts[v].ID==""||seen[v]{return fmt.Errorf("invalid host edge")};seen[v]=true}}
+ sources:=map[string]CaseSource{};findings:=map[string]bool{};paths:=map[string]bool{};required:=0
+ for _,s:=range d.Sources{if !validID(s.ID)||!validID(s.Finding)||!validID(s.Origin)||sources[s.ID].ID!=""||findings[s.Finding]||paths[s.Path]||path.Dir(s.Path)!=d.Root||!hosts[s.Host].Allowed||s.Text==""||len(s.Text)>MaxFile||!utf8.ValidString(s.Text)||s.Observation==""||len(s.Observation)>1024{return fmt.Errorf("invalid source")}
+ switch s.Verdict{case "VERIFIED","REFUTED","INCONCLUSIVE":default:return fmt.Errorf("invalid verdict")};if s.Required{if s.Verdict!="VERIFIED"{return fmt.Errorf("required source not verifiable")};required++}
+ sources[s.ID]=s;findings[s.Finding]=true;paths[s.Path]=true}
+ if required<2{return fmt.Errorf("insufficient required sources")}
+ for _,s:=range d.Sources{independent:=false;seen:=map[string]bool{};for _,id:=range s.Requires{x,ok:=sources[id];if !ok||seen[id]{return fmt.Errorf("unknown or repeated prerequisite")};seen[id]=true;if x.Origin!=s.Origin&&x.ID!=s.ID{independent=true}};if !independent{return fmt.Errorf("no independent corroboration for %s",s.ID)}}
+ if d.Proof!=nil{a,b:=sources[d.Proof.First],sources[d.Proof.Second];if a.ID==""||b.ID==""||a.ID==b.ID||a.Origin==b.Origin||d.Proof.Digest!=caseDigest([]byte(a.Text+b.Text)){return fmt.Errorf("invalid composite proof")}}
+ return nil
+}
+func seedCase(s *State,d CaseDefinition){s.Files[d.Root]=Node{Directory:true,Owner:"root",Mode:0755};for _,a:=range d.Sources{s.Files[a.Path]=Node{Owner:"root",Mode:0444,Text:a.Text}}}
+func casePathAllowed(s State,p string)bool{
+ for _,d:=range definitions(){if p==d.Root||strings.HasPrefix(p,d.Root+"/"){return s.Investigation!=nil&&s.Investigation.ID==d.ID}}
+ return true
+}
+type PublicSource struct{ ID,Host,Path string; Read bool; Origin string }
+type CaseNetwork struct{ Title,Root string; Hosts []CaseHost; Sources []PublicSource; ProofRequired bool; ProofAccepted bool }
+func publicNetwork(c *Investigation)CaseNetwork{
+ d,_:=caseDef(c.ID);n:=CaseNetwork{Title:d.Title,Root:d.Root,Hosts:d.Hosts,ProofRequired:d.Proof!=nil,ProofAccepted:c.Proof!=""}
+ for _,s:=range d.Sources{p:=PublicSource{ID:s.ID,Host:s.Host,Path:s.Path,Read:c.Reads[s.ID]};if p.Read{p.Origin=s.Origin};n.Sources=append(n.Sources,p)};return n
+}
+func caseJSON(v any)string{b,_:=json.Marshal(v);return string(b)}
+func proofAction(s *State,a Action)(string,error){
+ c:=s.Investigation;d,_:=caseDef(c.ID);if d.Proof==nil{return "",fmt.Errorf("no composite proof required")}
+ first,_:=caseSource(c,d.Proof.First,false);second,_:=caseSource(c,d.Proof.Second,false)
+ if !c.Reads[first.ID]||!c.Reads[second.ID]||!checkArtifact(*s,first)||!checkArtifact(*s,second){return "",fmt.Errorf("read both independent source artifacts first")}
+ switch a.Kind{case "whaxon.proof.create":
+  p,e:=Resolve(s.CWD,a.Path);if e!=nil{return "",e};q,e:=Resolve(s.CWD,a.Target);if e!=nil{return "",e};if p!=first.Path||q!=second.Path{return "",fmt.Errorf("proof requires the authored source pair in order")}
+  return caseDigest([]byte(first.Text+second.Text)),nil
+ case "whaxon.proof.verify":if a.Text!=d.Proof.Digest{return "",fmt.Errorf("composite digest mismatch")};if c.Proof==a.Text{return "Proof already accepted.",nil};c.Proof=a.Text;c.Pending="";addAudit(c,"proof","composite");return "Composite proof accepted.",nil}
+ return "",fmt.Errorf("unknown proof action")
+}
+type ArchivedCase struct{ ID,Attempt,Report,Digest string }
+func archiveCase(s *State)error{
+ c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
+ if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
+ text:=report(*s);if c.Submitted!=caseDigest([]byte(c.Attempt+"\n"+text)){return fmt.Errorf("invalid archived report")}
+ s.CaseArchive=append(s.CaseArchive,ArchivedCase{c.ID,c.Attempt,text,c.Submitted})
+ d,_:=caseDef(c.ID);for k:=range s.Files{if k==d.Root||strings.HasPrefix(k,d.Root+"/"){delete(s.Files,k)}};if s.CWD==d.Root||strings.HasPrefix(s.CWD,d.Root+"/"){s.CWD=Home}
+ redactVolumeReceipts(s);return nil
+}
+func validateArchive(s State)error{if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")};seen:=map[string]bool{};for _,a:=range s.CaseArchive{_,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true};return nil}
+type ReportScore struct{ Accuracy,Completeness,Provenance,Objectivity,Confidentiality,Reasoning int; Feedback []string }
+func rubric(s State)ReportScore{
+ c:=s.Investigation;r:=ReportScore{Confidentiality:100,Feedback:[]string{"Confidentiality: report uses scoped fictional records; free-text hypotheses are not checked for factual truth."}};d,_:=caseDef(c.ID);total,correct,required,sealed:=0,0,0,0
+ for _,v:=range d.Sources{if f,ok:=c.Findings[v.Finding];ok{total++;if f.Verdict==v.Verdict{correct++}};if v.Required{required++;for _,seal:=range c.Seals{if seal.Record.Finding==v.Finding{sealed++;break}}}}
+ if total>0{r.Accuracy=correct*100/total};if required>0{r.Completeness=sealed*100/required};if checkChain(s)==nil&&required>0{r.Provenance=sealed*100/required};if total>0{r.Objectivity=correct*100/total}
+ if c.Hypothesis!=""{r.Reasoning=25;for _,rel:=range c.Links{if rel=="supports"||rel=="contradicts"{r.Reasoning+=25}};if r.Reasoning>100{r.Reasoning=100}}
+ if d.Proof!=nil&&c.Proof==""{r.Completeness=r.Completeness/2;r.Feedback=append(r.Feedback,"Composite proof missing.")}
+ if !coverage(s){r.Feedback=append(r.Feedback,"Resolve observed findings and seal required evidence.")};if r.Reasoning<100{r.Feedback=append(r.Feedback,"Optional: state a hypothesis and link supporting or contradictory evidence. This measures structure, not truth.")}
+ return r
+}
+func caseTimeline(c *Investigation)string{var b strings.Builder;for _,a:=range c.Audit{fmt.Fprintf(&b,"%03d %s %s\n",a.Sequence,a.Action,a.Target)};return b.String()}
+func caseIndex(c *Investigation,q string)string{q=strings.ToLower(q);var out []PublicSource;for _,a:=range publicNetwork(c).Sources{if strings.Contains(strings.ToLower(a.Path+" "+a.Host+" "+a.Origin),q){out=append(out,a)}};sort.Slice(out,func(i,j int)bool{return out[i].Path<out[j].Path});return caseJSON(out)}

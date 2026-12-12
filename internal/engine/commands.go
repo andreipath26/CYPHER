@@ -60,9 +60,12 @@ func terminal(s *State,a Action)(string,error){
 
 func whaxonCommand(s *State,a Action,args []string)(string,error){
  v:=Action{ID:a.ID,Expected:a.Expected}
- if len(args)==0{return "whaxon start | scope | findings | evidence | audit | validate ID | seal ID | hypothesis TEXT | link ID supports/contradicts/context/remove | report preview | report submit TOKEN",nil}
+ if len(args)==0{return "whaxon start [CASE] | catalog | archive | network | index TERM | timeline | rubric | proof create FILE FILE | proof verify DIGEST | scope | findings | evidence | audit | validate ID | seal ID | hypothesis TEXT | link ID supports/contradicts/context/remove | report preview | report submit TOKEN",nil}
  switch args[0]{
- case "start","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
+ case "start":if len(args)>2{break};v.Kind="whaxon.start";if len(args)==2{v.Target=args[1]};return apply(s,v)
+ case "catalog","archive","network","timeline","rubric","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
+ case "index":if len(args)!=2{break};v.Kind="whaxon.index";v.Text=args[1];return apply(s,v)
+ case "proof":if len(args)==4&&args[1]=="create"{v.Kind="whaxon.proof.create";v.Path=args[2];v.Target=args[3];return apply(s,v)};if len(args)==3&&args[1]=="verify"{v.Kind="whaxon.proof.verify";v.Text=args[2];return apply(s,v)}
  case "validate","seal":if len(args)!=2{break};v.Kind="whaxon."+args[0];v.Target=args[1];return apply(s,v)
  case "hypothesis":if len(args)!=2{break};v.Kind="whaxon.hypothesis";v.Text=args[1];return apply(s,v)
  case "link":if len(args)!=3{break};v.Kind="whaxon.link";v.Target=args[1];v.Text=args[2];return apply(s,v)
