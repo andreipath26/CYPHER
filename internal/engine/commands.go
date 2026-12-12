@@ -1,6 +1,6 @@
 package engine
 import("fmt";"strconv";"strings";"unicode")
-const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
+const CommandHelp="Virtual commands:\nls [path], cd [path], pwd, whoami, cat <file>, mkdir <path>, touch <file>, cp <source> <destination>, mv <source> <destination>, rm <path> (trash), chmod <octal> <path>, stat <file>, find <directory> <term>, grep <literal> <file>, diff <file> <file>, hex <file>, sha256sum <file>, sha256sum --concat <file> <file>, whaxon start/scope/findings/evidence/audit/validate/seal/hypothesis/link/report, help. Quote paths containing spaces. No host shell, pipes, substitutions or execution."
 func splitCommand(s string)([]string,error){
  if len(s)>4096{return nil,fmt.Errorf("command too long")}
  var args []string;var b strings.Builder;var quote rune;escaped,started:=false,false
@@ -21,6 +21,7 @@ func terminal(s *State,a Action)(string,error){
  cmd:=args[0];args=args[1:];v:=Action{ID:a.ID,Expected:a.Expected}
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
+ case "whaxon":return whaxonCommand(s,a,args)
  case "help","pwd","whoami":
   if !exact(0){break};if cmd=="help"{return CommandHelp,nil};if cmd=="pwd"{return s.CWD,nil};return "operative",nil
  case "ls","cd":
@@ -40,4 +41,19 @@ func terminal(s *State,a Action)(string,error){
  default:return "",fmt.Errorf("unknown virtual command; type help")
  }
  return "",fmt.Errorf("invalid arguments; type help")
+}
+
+func whaxonCommand(s *State,a Action,args []string)(string,error){
+ v:=Action{ID:a.ID,Expected:a.Expected}
+ if len(args)==0{return "whaxon start | scope | findings | evidence | audit | validate ID | seal ID | hypothesis TEXT | link ID supports/contradicts/context/remove | report preview | report submit TOKEN",nil}
+ switch args[0]{
+ case "start","scope","findings","evidence","audit":if len(args)!=1{break};v.Kind="whaxon."+args[0];return apply(s,v)
+ case "validate","seal":if len(args)!=2{break};v.Kind="whaxon."+args[0];v.Target=args[1];return apply(s,v)
+ case "hypothesis":if len(args)!=2{break};v.Kind="whaxon.hypothesis";v.Text=args[1];return apply(s,v)
+ case "link":if len(args)!=3{break};v.Kind="whaxon.link";v.Target=args[1];v.Text=args[2];return apply(s,v)
+ case "report":
+  if len(args)==2&&args[1]=="preview"{v.Kind="whaxon.report.preview";out,e:=apply(s,v);if e==nil&&s.Investigation.Pending!=""{out+="Confirmation token: "+s.Investigation.Pending+"\n"};return out,e}
+  if len(args)==3&&args[1]=="submit"{v.Kind="whaxon.report.submit";v.Enabled=true;v.Text=args[2];return apply(s,v)}
+ }
+ return "",fmt.Errorf("invalid WHAXON command; type whaxon")
 }

@@ -1,0 +1,129 @@
+package engine
+
+import (
+ "crypto/sha256"
+ "encoding/hex"
+ "encoding/json"
+ "fmt"
+ "strings"
+)
+
+// Initial authored fictional training case; not a campaign mission.
+const labRoot = "/opt/bureau/training"
+const labID = "training-provenance"
+type sourceSpec struct { ID, Path, Text, Finding, Observation string }
+var labSources = []sourceSpec{
+ {"dispatch",labRoot+"/dispatch.txt","Dispatch register\nReference: EX-17\nDeclared destination: Archive A\n","F01","Dispatch EX-17 declares Archive A."},
+ {"receipt",labRoot+"/receipt.txt","Independent receiving register\nReference: EX-17\nReceived at: Archive B\n","F02","Receiving register records EX-17 at Archive B."},
+ {"rumor",labRoot+"/note.txt","Unsigned note\nSomeone says EX-17 was destroyed. No source or date.\n","F03","Unsigned note alleges destruction; provenance absent."},
+}
+type Finding struct { ID, Artifact, Observation, Verdict string }
+type SealRecord struct {
+ Artifact, ArtifactSHA256, Finding, Verdict, Attempt string
+ Sequence int
+ Previous string
+}
+type Seal struct { Record SealRecord; Digest string }
+type CaseAudit struct { Sequence int; Action, Target string }
+type Investigation struct {
+ ID, Attempt string
+ Reads map[string]bool
+ Findings map[string]Finding
+ Seals []Seal
+ Audit []CaseAudit
+ Hypothesis string
+ Links map[string]string
+ Pending, Submitted string
+}
+func caseDigest(b []byte)string{h:=sha256.Sum256(b);return hex.EncodeToString(h[:])}
+func recordDigest(r SealRecord)string{b,_:=json.Marshal(r);return caseDigest(b)}
+func sourceByID(id string)(sourceSpec,bool){for _,d:=range labSources{if d.ID==id{return d,true}};return sourceSpec{},false}
+func sourceByFinding(id string)(sourceSpec,bool){for _,d:=range labSources{if d.Finding==id{return d,true}};return sourceSpec{},false}
+func addAudit(c *Investigation,kind,target string){c.Audit=append(c.Audit,CaseAudit{len(c.Audit)+1,kind,target})}
+func seedLab(s *State){
+ s.Files[labRoot]=Node{Directory:true,Owner:"root",Mode:0755}
+ for _,d:=range labSources{s.Files[d.Path]=Node{Owner:"root",Mode:0444,Text:d.Text}}
+}
+func observe(s *State,p string,n Node){
+ c:=s.Investigation;if c==nil||c.Submitted!=""{return}
+ for _,d:=range labSources{if d.Path!=p||n.Text!=d.Text||c.Reads[d.ID]{continue};c.Reads[d.ID]=true;c.Findings[d.Finding]=Finding{d.Finding,d.ID,d.Observation,"UNVALIDATED"};c.Pending="";addAudit(c,"read",d.ID)}
+}
+func verdict(c *Investigation,id string)string{
+ if c==nil||!c.Reads["dispatch"]||!c.Reads["receipt"]{return ""}
+ switch id{case "F01","F02":return "VERIFIED";case "F03":if c.Reads["rumor"]{return "INCONCLUSIVE"}}
+ return ""
+}
+func checkArtifact(s State,d sourceSpec)bool{n,e:=Read(s,d.Path);return e==nil&&!n.Directory&&n.Text==d.Text&&n.Owner=="root"&&n.Mode==0444}
+func checkChain(s State)error{
+ c:=s.Investigation;if c==nil{return fmt.Errorf("no active investigation")}
+ prev:=strings.Repeat("0",64);seen:=map[string]bool{}
+ for i,seal:=range c.Seals{r:=seal.Record;d,ok:=sourceByFinding(r.Finding);f,exists:=c.Findings[r.Finding]
+  if !ok||!exists||seen[r.Finding]||f.Verdict!="VERIFIED"||verdict(c,r.Finding)!="VERIFIED"||r.Artifact!=d.ID||r.ArtifactSHA256!=caseDigest([]byte(d.Text))||!checkArtifact(s,d)||r.Verdict!="VERIFIED"||r.Attempt!=c.Attempt||r.Sequence!=i+1||r.Previous!=prev||seal.Digest!=recordDigest(r){return fmt.Errorf("evidence chain invalid at sequence %d",i+1)}
+  seen[r.Finding]=true;prev=seal.Digest
+ };return nil
+}
+func coverage(s State)bool{
+ c:=s.Investigation;if c==nil||checkChain(s)!=nil{return false}
+ for _,id:=range []string{"F01","F02"}{found:=false;for _,r:=range c.Seals{if r.Record.Finding==id{found=true}};if !found{return false}}
+ return !c.Reads["rumor"]||c.Findings["F03"].Verdict=="INCONCLUSIVE"
+}
+func report(s State)string{
+ c:=s.Investigation;var b strings.Builder
+ b.WriteString("WHAXON / TRAINING PROVENANCE\nScope: "+labRoot+"\n")
+ for _,d:=range labSources{if f,ok:=c.Findings[d.Finding];ok{fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation)}else{fmt.Fprintf(&b,"%s: not observed\n",d.Finding)}}
+ for _,r:=range c.Seals{fmt.Fprintf(&b,"Seal %d: %s %s\n",r.Record.Sequence,r.Record.Finding,r.Digest)}
+ if c.Hypothesis!=""{b.WriteString("Player hypothesis (unverified): "+c.Hypothesis+"\n")}
+ for _,d:=range labSources{if relation,ok:=c.Links[d.Finding];ok{fmt.Fprintf(&b,"Player link: %s %s\n",d.Finding,relation)}}
+ if coverage(s){b.WriteString("Coverage: COMPLETE. Dispatch and receipt disagree; cause not established. Unsourced claims are not verified.\n")}else{b.WriteString("Coverage: INCOMPLETE. Verify and seal both independent registers; resolve any observed uncertain finding.\n")}
+ return b.String()
+}
+func reportToken(s State)string{return caseDigest([]byte(s.Investigation.Attempt+"\n"+report(s)))}
+func validateInvestigation(s State)error{
+ c:=s.Investigation;if c==nil{return nil}
+ if c.ID!=labID||!validID(c.Attempt)||c.Reads==nil||c.Findings==nil||c.Links==nil||len(c.Reads)>3||len(c.Findings)>3||len(c.Seals)>2||len(c.Audit)>256||len(c.Hypothesis)>2048||len(c.Links)>3{return fmt.Errorf("invalid investigation")}
+ for _,d:=range labSources{if !checkArtifact(s,d){return fmt.Errorf("authored artifact changed")}}
+ for id,v:=range c.Reads{d,ok:=sourceByID(id);if !ok||!v||c.Findings[d.Finding].ID!=d.Finding{return fmt.Errorf("invalid source read")}}
+ for id,f:=range c.Findings{d,ok:=sourceByFinding(id);if !ok||!c.Reads[d.ID]||f.ID!=id||f.Artifact!=d.ID||f.Observation!=d.Observation||(f.Verdict!="UNVALIDATED"&&f.Verdict!=verdict(c,id)){return fmt.Errorf("invalid finding")}}
+ for id,r:=range c.Links{if _,ok:=c.Findings[id];!ok||(r!="supports"&&r!="contradicts"&&r!="context"){return fmt.Errorf("invalid hypothesis link")}}
+ for i,a:=range c.Audit{if a.Sequence!=i+1||len(a.Action)>64||len(a.Target)>128{return fmt.Errorf("invalid audit")}}
+ if e:=checkChain(s);e!=nil{return e}
+ if c.Pending!=""&&(!coverage(s)||c.Pending!=reportToken(s)||c.Submitted!=""){return fmt.Errorf("invalid pending report")}
+ if c.Submitted!=""&&(!coverage(s)||c.Submitted!=reportToken(s)){return fmt.Errorf("invalid submitted report")}
+ return nil
+}
+func investigate(s *State,a Action)(string,error){
+ if a.Kind=="whaxon.start"{
+  if s.Investigation!=nil{return "",fmt.Errorf("training investigation already exists")}
+  seedLab(s);s.Investigation=&Investigation{ID:labID,Attempt:a.ID,Reads:map[string]bool{},Findings:map[string]Finding{},Links:map[string]string{},Seals:[]Seal{},Audit:[]CaseAudit{}}
+  addAudit(s.Investigation,"start",labID);return "Training case opened. Read the records in "+labRoot+".",nil
+ }
+ c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
+ switch a.Kind{
+ case "whaxon.scope":return "TRAINING ONLY\nAuthorized fictional records: "+labRoot+"\nNo network access or real targets.",nil
+ case "whaxon.findings":var b strings.Builder;for _,d:=range labSources{if f,ok:=c.Findings[d.Finding];ok{fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation)}};return b.String(),nil
+ case "whaxon.evidence":if e:=checkChain(*s);e!=nil{return "",e};b,_:=json.MarshalIndent(c.Seals,"","  ");return string(b),nil
+ case "whaxon.audit":b,_:=json.MarshalIndent(c.Audit,"","  ");return string(b),nil
+ case "whaxon.report.preview":
+  if c.Submitted==""{c.Pending="";if coverage(*s){c.Pending=reportToken(*s)}}
+  return report(*s),nil
+ }
+ if c.Submitted!=""{return "",fmt.Errorf("report already submitted; case is read-only")}
+ // Reserve capacity for observations and mandatory completion. Optional edits are bounded.
+ if len(c.Audit)>=220&&(a.Kind=="whaxon.hypothesis"||a.Kind=="whaxon.link"){return "",fmt.Errorf("optional edit limit reached")}
+ switch a.Kind{
+ case "whaxon.validate":
+  f,ok:=c.Findings[a.Target];if !ok{return "",fmt.Errorf("finding not observed")};v:=verdict(c,a.Target);if v==""{return "",fmt.Errorf("independent supporting records not yet read")};if f.Verdict==v{return v,nil};f.Verdict=v;c.Findings[a.Target]=f;c.Pending="";addAudit(c,"validate",a.Target);return v,nil
+ case "whaxon.seal":
+  f,ok:=c.Findings[a.Target];if !ok||f.Verdict!="VERIFIED"{return "",fmt.Errorf("only verified findings may be sealed")}
+  if e:=checkChain(*s);e!=nil{return "",e};for _,seal:=range c.Seals{if seal.Record.Finding==f.ID{return seal.Digest,nil}}
+  d,_:=sourceByFinding(f.ID);if !checkArtifact(*s,d){return "",fmt.Errorf("source integrity failure")};prev:=strings.Repeat("0",64);if len(c.Seals)>0{prev=c.Seals[len(c.Seals)-1].Digest}
+  r:=SealRecord{d.ID,caseDigest([]byte(d.Text)),f.ID,f.Verdict,c.Attempt,len(c.Seals)+1,prev};h:=recordDigest(r);c.Seals=append(c.Seals,Seal{r,h});c.Pending="";addAudit(c,"seal",f.ID);return h,nil
+ case "whaxon.hypothesis":
+  if len(a.Text)>2048{return "",fmt.Errorf("hypothesis too long")};c.Hypothesis=a.Text;c.Pending="";addAudit(c,"hypothesis","");return "",nil
+ case "whaxon.link":
+  if _,ok:=c.Findings[a.Target];!ok{return "",fmt.Errorf("finding not observed")};switch a.Text{case "supports","contradicts","context":c.Links[a.Target]=a.Text;case "remove":delete(c.Links,a.Target);default:return "",fmt.Errorf("invalid relation")};c.Pending="";addAudit(c,"link",a.Target);return "",nil
+ case "whaxon.report.submit":
+  if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",labID);notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
+ default:return "",fmt.Errorf("unknown WHAXON action")
+ }
+}

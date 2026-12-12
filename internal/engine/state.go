@@ -58,9 +58,10 @@ type State struct {
  Clipboard string
  CWD string
  Receipts []Receipt
+ Investigation *Investigation
 }
 
-var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true}
+var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings":true,"monitor":true,"about":true,"analysis":true,"whaxon":true}
 func Apps() []string { a:=make([]string,0,len(apps)); for id:=range apps { a=append(a,id) }; sort.Strings(a); return a }
 
 func New(profile string) State {
@@ -116,6 +117,6 @@ func Validate(s State)error{
  seen:=map[string]bool{};for _,r:=range s.Receipts{if !validID(r.ID)||seen[r.ID]||r.Revision>s.Revision||len(r.Digest)!=64||len(r.Output)>MaxFile{return fmt.Errorf("invalid receipt")};seen[r.ID]=true}
  seen=map[string]bool{};for _,e:=range s.Scheduled{if !validID(e.ID)||seen[e.ID]||e.Due<s.TimeMS||len(e.Text)>1024{return fmt.Errorf("invalid event")};seen[e.ID]=true}
  for id,p:=range s.Packages{if !validID(id)||p.ID!=id||len(p.Version)>64||len(p.Digest)!=64{return fmt.Errorf("invalid package")}}
- return nil
+ return validateInvestigation(s)
 }
 func validRect(r Rect)bool{return r.X>=0&&r.Y>=0&&r.X<=8192&&r.Y<=8192&&r.Width>=240&&r.Height>=140&&r.Width<=8192&&r.Height<=8192}

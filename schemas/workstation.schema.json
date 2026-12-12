@@ -138,7 +138,7 @@
           "Minimized"
         ]
       },
-      "maxProperties": 6
+      "maxProperties": 8
     },
     "Files": {
       "type": "object",
@@ -422,6 +422,197 @@
         ]
       },
       "maxItems": 256
+    },
+    "Investigation": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ID": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "Attempt": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "Reads": {
+              "type": "object",
+              "additionalProperties": {
+                "const": true
+              },
+              "maxProperties": 3
+            },
+            "Findings": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ID": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "Artifact": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "Observation": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "Verdict": {
+                    "enum": [
+                      "UNVALIDATED",
+                      "VERIFIED",
+                      "INCONCLUSIVE"
+                    ]
+                  }
+                },
+                "required": [
+                  "ID",
+                  "Artifact",
+                  "Observation",
+                  "Verdict"
+                ]
+              },
+              "maxProperties": 3
+            },
+            "Seals": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "Record": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "Artifact": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "ArtifactSHA256": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "Finding": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "Verdict": {
+                        "const": "VERIFIED"
+                      },
+                      "Attempt": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "Sequence": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "Previous": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    "required": [
+                      "Artifact",
+                      "ArtifactSHA256",
+                      "Finding",
+                      "Verdict",
+                      "Attempt",
+                      "Sequence",
+                      "Previous"
+                    ]
+                  },
+                  "Digest": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "Record",
+                  "Digest"
+                ]
+              },
+              "maxItems": 2
+            },
+            "Audit": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "Sequence": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "Action": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "Target": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "Sequence",
+                  "Action",
+                  "Target"
+                ]
+              },
+              "maxItems": 256
+            },
+            "Hypothesis": {
+              "type": "string",
+              "maxLength": 2048
+            },
+            "Links": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "context"
+                ]
+              },
+              "maxProperties": 3
+            },
+            "Pending": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "Submitted": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "required": [
+            "ID",
+            "Attempt",
+            "Reads",
+            "Findings",
+            "Seals",
+            "Audit",
+            "Hypothesis",
+            "Links",
+            "Pending",
+            "Submitted"
+          ]
+        }
+      ]
     }
   },
   "required": [

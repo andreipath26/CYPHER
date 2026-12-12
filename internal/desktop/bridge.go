@@ -10,7 +10,7 @@ func projection(s engine.State)engine.State{
  s.Receipts=nil;s.Clipboard="";s.Scheduled=nil
  for p,n:=range s.Files{if _,err:=engine.Read(s,p);err!=nil{delete(s.Files,p)}else{n.Text="";s.Files[p]=n}}
  for id,t:=range s.Trash{t.Nodes=nil;s.Trash[id]=t}
- if s.Session!="ACTIVE"{s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
+ if s.Session!="ACTIVE"{s.Investigation=nil;s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
  return s
 }
 func(b *Bridge)Snapshot()engine.State{if b.ready!=nil{b.once.Do(b.ready)};return projection(b.e.Snapshot())}

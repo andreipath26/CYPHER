@@ -48,14 +48,15 @@ func apply(s *State,a Action)(string,error){
  case "boot":if s.Session!="OFF"{return "",fmt.Errorf("already booted")};s.Session="LOGIN";setService(s,"init",true);return "",nil
  case "login":if s.Session!="LOGIN"{return "",fmt.Errorf("not at login")};s.Session="ACTIVE";setService(s,"desktop",true);notice(s,"Workstation session established");return "",nil
  case "unlock":if s.Session!="LOCKED"{return "",fmt.Errorf("not locked")};s.Session="ACTIVE";return "",nil
- case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
+ case "shutdown","restart":if s.Session=="OFF"{return "",fmt.Errorf("already off")};if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="OFF";setService(s,"desktop",false);setService(s,"init",false);if a.Kind=="restart"{s.Session="LOGIN";setService(s,"init",true)};return "",nil
  }
  if s.Session!="ACTIVE"{return "",fmt.Errorf("active session required")}
  switch a.Kind{
  case "terminal.exec":return terminal(s,a)
+ case "whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)
  case "file.stat","file.hash","file.hex","file.diff","file.concat.hash","file.grep","file.search":return inspect(*s,a)
- case "lock":s.Session="LOCKED"
- case "logout":s.Session="LOGIN";setService(s,"desktop",false)
+ case "lock":if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
+ case "logout":if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
  case "tick":
   if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS
   sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
@@ -79,7 +80,7 @@ func apply(s *State,a Action)(string,error){
   p,err:=Resolve(s.CWD,a.Path);if err!=nil{return "",err}
   switch a.Kind {
   case "file.list":entries,err:=List(*s,p);return strings.Join(entries,"\n"),err
-  case "file.read":n,err:=Read(*s,p);if err!=nil{return "",err};if n.Directory{return "",fmt.Errorf("is a directory")};return n.Text,nil
+  case "file.read":n,err:=Read(*s,p);if err!=nil{return "",err};if n.Directory{return "",fmt.Errorf("is a directory")};observe(s,p,n);return n.Text,nil
   case "file.cwd":n,err:=Read(*s,p);if err!=nil||!n.Directory||!access(n,1){return "",fmt.Errorf("directory inaccessible")};s.CWD=p;return p,nil
   case "file.mkdir","file.create","file.write":
    if err:=writableParent(*s,p);err!=nil{return "",err};old,exists:=s.Files[p];if exists&&(a.Kind!="file.write"||old.Directory||!access(old,2)){return "",fmt.Errorf("file exists or not writable")}
