@@ -25,9 +25,14 @@ jobs:
       - if: runner.os == 'Linux'
         working-directory: native
         run: go build -tags production,desktop,webkit2_41 -o cypher .
-      - if: runner.os != 'Linux'
+      - if: runner.os == 'Windows'
         working-directory: native
         run: go build -tags production,desktop -o cypher.exe .
+      - if: runner.os == 'macOS'
+        working-directory: native
+        env:
+          CGO_LDFLAGS: '-framework UniformTypeIdentifiers'
+        run: go build -tags production,desktop -o cypher .
       - if: runner.os == 'Linux'
         working-directory: native
         shell: bash
@@ -35,10 +40,11 @@ jobs:
           set -o pipefail
           export XDG_CONFIG_HOME="$(mktemp -d)"
           rc=0
-          timeout 25s xvfb-run -a ./cypher >native-smoke.log 2>&1 || rc=$?
+          timeout 25s xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 || rc=$?
           cat native-smoke.log
           test "$rc" -eq 124
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
+          grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
       - uses: actions/upload-artifact@v4
         if: success()
         with:
