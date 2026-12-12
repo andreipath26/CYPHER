@@ -1,0 +1,3 @@
+package main
+import("bufio";"encoding/json";"fmt";"os";"github.com/andreipath26/CYPHER/internal/engine")
+func main(){e,err:=engine.Open(engine.New("headless"),nil);if err!=nil{panic(err)};scanner:=bufio.NewScanner(os.Stdin);scanner.Buffer(make([]byte,4096),1<<20);enc:=json.NewEncoder(os.Stdout);for scanner.Scan(){var a engine.Action;if err=json.Unmarshal(scanner.Bytes(),&a);err!=nil{_ = enc.Encode(map[string]string{"error":err.Error()});continue};r,err:=e.Dispatch(a);if err!=nil{_ = enc.Encode(map[string]string{"error":err.Error()})}else{_ = enc.Encode(r)}};if err=scanner.Err();err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}}
