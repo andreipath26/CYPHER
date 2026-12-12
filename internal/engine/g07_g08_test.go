@@ -376,7 +376,12 @@ func TestG07G08IndependentContactsAndOptionalVanceDisclosure(t *testing.T) {
 	}
 	state:=h.e.Snapshot()
 	if state.World==nil||len(state.World.Contacts["vance"].Messages)==0 {t.Fatal("G07 did not introduce the independent Profiler")}
-	for _,op:=range g07Operations {if op.ID=="m13-black-register" {continue}; if op.ID=="m16-vienna-fixer" {h.finishCurrentOutcome(op,"vienna-met")} else {h.finishCurrent(op)}}
+	pastRegister := false
+	for _,op:=range g07Operations {
+		if op.ID == "m13-black-register" { pastRegister = true; continue }
+		if !pastRegister { continue }
+		if op.ID=="m16-vienna-fixer" {h.finishCurrentOutcome(op,"vienna-met")} else {h.finishCurrent(op)}
+	}
 	var m18 campaignOperationSpec
 	for _,op:=range g08Operations {if op.ID=="m18-glass-house" {m18=op;break}}
 	h.startCurrent()

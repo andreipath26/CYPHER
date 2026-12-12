@@ -77,6 +77,7 @@ type referenceApp struct {
 
 type referenceSkin struct {
 	SchemaVersion int `json:"schema_version"`
+	ID string `json:"id"`
 	Title string `json:"title"`
 	Tokens map[string]string `json:"tokens"`
 	Typography struct { Scale string `json:"scale"`; FontFamily string `json:"font_family"` } `json:"typography"`
