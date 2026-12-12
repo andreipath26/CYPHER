@@ -5,7 +5,7 @@ let state,queue=Promise.resolve(),counter=0,runID=Date.now().toString(36)+"-"+Ma
 let notebookDraft="",notebookSource="",notebookDraftProfile="",notebookDraftAttempt="";
 const bridge=()=>window.go?.desktop?.Bridge;
 const localeCatalog=window.CYPHER_LOCALES||{en:{label:"English",lang:"en",strings:{}}};
-function localeCode(){const code=state?.Settings?.Language||"en";return localeCatalog[code]?code:"en"}
+function localeCode(){const code=state?.Settings?.Language||"en";return localeCatalog[code]&&localeCatalog[code].available!==false?code:"en"}
 function t(key,fallback=key){const catalog=localeCatalog[localeCode()];const stableKey=window.CYPHER_UI_KEY_BY_SOURCE?.[key]||key;return catalog?.strings?.[stableKey]??localeCatalog.en?.strings?.[stableKey]??fallback}
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined){const source=String(txt);n.textContent=t(source,source);if(n.textContent!==source)n.lang=localeCatalog[localeCode()]?.lang||localeCode()}if(cls)n.className=cls;return n}
 function btn(txt,fn,label){const b=el("button",txt);b.onclick=fn;if(label)b.setAttribute("aria-label",t(label,label));return b}

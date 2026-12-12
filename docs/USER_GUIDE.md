@@ -6,7 +6,7 @@ Current scope: functional native workstation, playable selected campaign (14 mai
 
 Use the native executable built according to the native workflow. Boot, log in, open Applications and select a tool. Virtual profile names are lowercase identifiers. Log out before switching profiles. Each profile saves its own files, settings, conversations and investigation; shut down from System. Damaged saves are preserved and may be recovered from the previous valid backup. No external service or real Bureau account is needed.
 
-Settings → Language persists the preferred locale. Partial control-label translations are available for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German. Untranslated controls and all campaign, evidence, document and dialogue content remain in English; locale completion awaits native-language review.
+Settings → Language persists the preferred locale. English is complete; partial draft control labels are available for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German. French, Japanese and Korean remain disabled until their catalogs exist. Untranslated controls and all campaign, evidence, document and dialogue content remain in English; locale completion awaits native-language review.
 
 ## Investigate without knowing Unix
 
