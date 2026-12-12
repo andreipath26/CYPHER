@@ -15,7 +15,7 @@ CYPHER has a working native desktop and a playable selected story campaign. G01â
 | World and contacts | Marlowe terminal chat, source-aware Vance/Shaw/Ruiz follow-ups, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
 | Localization | Persisted locale preference, English-fallback catalogs and multilingual font/layout readiness; translations are not installed yet |
-| Add-on examples | Campaign, declarative app/tool, skin and alternate-handler reference content; only theme packages can currently be installed |
+| Add-on examples | Campaign, declarative app/tool, skin and alternate-handler references; API 1 validation and archive packaging are available, while runtime installation remains theme-only |
 | Still open | G05 character/world quality, G06 visual and external playtests, G09 quality acceptance, and G10 rights/distribution |
 
 The launch selection is 14 main and 6 optional operations. The full catalog of 30 main and 25 optional operations remains planned; the unselected operations are not playable yet. The four reference add-on packs are authoring examples, not importable archives. A bounded read-only validator for their manifests and content is in the current engineering candidate; only theme packages can be installed. See the [campaign](docs/CAMPAIGN.md), [add-on boundary](docs/ADDONS.md) and [implementation status](docs/IMPLEMENTATION_STATUS.md).

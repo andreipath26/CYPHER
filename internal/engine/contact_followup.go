@@ -11,11 +11,11 @@ func contactSourceFollowUp(s State, id, question string) string {
 		"what i shared", "record i shared", "source i shared", "what we discussed",
 	} {
 		if strings.Contains(q, " "+phrase+" ") {
-			tasksAboutEarlier = true
+			asksAboutEarlier = true
 			break
 		}
 	}
-	if !tasksAboutEarlier || s.World == nil {
+	if !asksAboutEarlier || s.World == nil {
 		return ""
 	}
 
