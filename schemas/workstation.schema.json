@@ -1296,6 +1296,63 @@
           "Manifest": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "Closure": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "Outcome",
+              "Status",
+              "Reason",
+              "Heat",
+              "Violations",
+              "Recoveries",
+              "ElapsedMS"
+            ],
+            "properties": {
+              "Outcome": {
+                "enum": [
+                  "",
+                  "handed-real",
+                  "sent-decoy",
+                  "leaked",
+                  "gambled"
+                ]
+              },
+              "Status": {
+                "enum": [
+                  "COMPLETED",
+                  "FAILED"
+                ]
+              },
+              "Reason": {
+                "enum": [
+                  "",
+                  "scope",
+                  "deadline"
+                ]
+              },
+              "Heat": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3
+              },
+              "Violations": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "Recoveries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "ElapsedMS": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2700000
+              }
+            }
           }
         }
       }

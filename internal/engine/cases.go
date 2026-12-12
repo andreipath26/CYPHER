@@ -74,7 +74,7 @@ func proofAction(s *State,a Action)(string,error){
  case "whaxon.proof.verify":if a.Text!=d.Proof.Digest{return "",fmt.Errorf("composite digest mismatch")};if c.Proof==a.Text{return "Proof already accepted.",nil};c.Proof=a.Text;c.Pending="";addAudit(c,"proof","composite");handlerProgress(s);return "Composite proof accepted.",nil}
  return "",fmt.Errorf("unknown proof action")
 }
-type ArchivedCase struct{ ID,Attempt,Report,Digest string; Artifacts []ArchivedArtifact `json:",omitempty"`; Seals []Seal `json:",omitempty"`; Manifest string `json:",omitempty"` }
+type ArchivedCase struct{ ID,Attempt,Report,Digest string; Closure *MissionClosure `json:",omitempty"`; Artifacts []ArchivedArtifact `json:",omitempty"`; Seals []Seal `json:",omitempty"`; Manifest string `json:",omitempty"` }
 type ArchivedArtifact struct{ ID,Origin,Path,Text,SHA256 string }
 func archiveCase(s *State)error{
  c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
@@ -91,16 +91,16 @@ func validateArchive(s State)error{
  for _,a:=range s.CaseArchive{
   d,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true
   // Older development saves retained only the report. Never fabricate missing artifacts.
-  if a.Manifest==""&&len(a.Artifacts)==0&&len(a.Seals)==0{continue}
+  if a.Manifest==""&&len(a.Artifacts)==0&&len(a.Seals)==0&&a.Closure==nil{if a.ID==monacoID{return fmt.Errorf("Monaco archive requires closure")};continue}
   if a.Manifest!=archiveManifest(a)||len(a.Artifacts)>len(d.Sources)||len(a.Seals)>len(d.Sources){return fmt.Errorf("invalid archive manifest")}
   known:=map[string]ArchivedArtifact{};for _,v:=range a.Artifacts{var expected CaseSource;for _,x:=range d.Sources{if x.ID==v.ID{expected=x;break}};if expected.ID==""||known[v.ID].ID!=""||v.Origin!=expected.Origin||v.Path!=expected.Path||v.Text!=expected.Text||v.SHA256!=caseDigest([]byte(v.Text)){return fmt.Errorf("invalid archived artifact")};known[v.ID]=v}
   prev:=strings.Repeat("0",64);sealed:=map[string]bool{};for i,v:=range a.Seals{r:=v.Record;var spec CaseSource;for _,x:=range d.Sources{if x.Finding==r.Finding{spec=x;break}};if spec.ID==""||spec.Verdict!="VERIFIED"||sealed[r.Finding]||known[spec.ID].ID==""||r.Artifact!=spec.ID||r.ArtifactSHA256!=known[spec.ID].SHA256||r.Verdict!="VERIFIED"||r.Attempt!=a.Attempt||r.Sequence!=i+1||r.Previous!=prev||recordDigest(r)!=v.Digest{return fmt.Errorf("invalid archived evidence chain")};for _,id:=range spec.Requires{if known[id].ID==""{return fmt.Errorf("missing archived corroboration")}};sealed[r.Finding]=true;prev=v.Digest}
-  for _,x:=range d.Sources{if x.Required&&!sealed[x.Finding]{return fmt.Errorf("archived coverage incomplete")}}
+  if a.Closure!=nil{if e:=validateMissionClosure(a,known,sealed);e!=nil{return e}}else{if a.ID==monacoID{return fmt.Errorf("Monaco archive requires closure")};for _,x:=range d.Sources{if x.Required&&!sealed[x.Finding]{return fmt.Errorf("archived coverage incomplete")}}}
  }
  return nil
 }
-type ArchiveSummary struct{ID,Attempt,Digest string;Artifacts []PublicSource}
-func archiveSummaries(s State)[]ArchiveSummary{out:=[]ArchiveSummary{};for _,a:=range s.CaseArchive{v:=ArchiveSummary{ID:a.ID,Attempt:a.Attempt,Digest:a.Digest};for _,r:=range a.Artifacts{v.Artifacts=append(v.Artifacts,PublicSource{ID:r.ID,Path:r.Path,Read:true,Origin:r.Origin})};out=append(out,v)};return out}
+type ArchiveSummary struct{ID,Attempt,Digest string;Artifacts []PublicSource;Closure *MissionClosure}
+func archiveSummaries(s State)[]ArchiveSummary{out:=[]ArchiveSummary{};for _,a:=range s.CaseArchive{v:=ArchiveSummary{ID:a.ID,Attempt:a.Attempt,Digest:a.Digest,Closure:a.Closure};for _,r:=range a.Artifacts{v.Artifacts=append(v.Artifacts,PublicSource{ID:r.ID,Path:r.Path,Read:true,Origin:r.Origin})};out=append(out,v)};return out}
 func archivedSource(s State,attempt,id string)(ArchivedArtifact,error){for _,a:=range s.CaseArchive{if a.Attempt==attempt{for _,v:=range a.Artifacts{if v.ID==id{return v,nil}}}};return ArchivedArtifact{},fmt.Errorf("unknown archived source")}
 func archivedProof(s State,a Action)(string,error){
  // Source selectors use ATTEMPT/ARTIFACT; this is not a host or virtual path.
