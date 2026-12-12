@@ -53,3 +53,7 @@ G04 UI/media tranche: scope and clickable authorized host graph/list, indexed re
 G04 final integration tranche: strict authoring decoder/schema, independent source constraints, source citation in new case reports, proof artifact selectors, case UI cache isolation and native smoke covering network scope, findings/sealing, board, proof, image/audio annotations, report preview and terminal submission. Final CI pending.
 
 G04 archive hardening: retain read artifacts and seal records, validate canonical archived bytes, independent cross-archive proof, scoped archive read UI/CLI and no full observation from truncated head/tail. CI pending.
+
+G04 CLOSED (launch-scope engineering). Foundation 48944691852 and Native runtime 48944691805 passed on b785ef4ce051bfb6dea37710f6a4c27fa9c329ee. Scope: generic cases, chain, proof, archive, media, report rubric and native UI/CLI smoke. Actual story content and advanced E04 tools remain downstream.
+
+G05 tranche A: original restricted XML rule compiler, bounded wildcard/context matching, redirects, lexical topic fallback, seeded variation, five opt-in non-sensitive preference categories, conversation continuity, proactive events, clear/export and 1000-turn automated soak. Rules-only prototype; no local model, human dialogue evaluation, full AIML compatibility or G05 acceptance claimed. CI pending.

@@ -61,6 +61,7 @@ func apply(s *State,a Action)(string,error){
  case "addon.example","addon.inspect","addon.install","addon.list","addon.activate","addon.disable","addon.remove","addon.rollback","addon.stock":return addonAction(s,a)
  case "file.head","file.tail","file.tree","file.du","system.summary":return utility(s,a)
  case "photo.open":return photo(s,a)
+ case "marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
  case "terminal.exec":return terminal(s,a)
  case "whaxon.media.list","whaxon.media.open","whaxon.media.mark","whaxon.host","whaxon.export","whaxon.archive.read","whaxon.archive.artifact","whaxon.archive.proof","whaxon.catalog","whaxon.archive","whaxon.network","whaxon.index","whaxon.timeline","whaxon.rubric","whaxon.proof.create","whaxon.proof.verify","whaxon.start","whaxon.scope","whaxon.findings","whaxon.evidence","whaxon.audit","whaxon.validate","whaxon.seal","whaxon.hypothesis","whaxon.link","whaxon.report.preview","whaxon.report.submit":return investigate(s,a)
@@ -70,7 +71,7 @@ func apply(s *State,a Action)(string,error){
  case "tick":
   if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS
   sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
-  for len(s.Scheduled)>0&&s.Scheduled[0].Due<=s.TimeMS{notice(s,s.Scheduled[0].Text);s.Scheduled=s.Scheduled[1:]}
+  for len(s.Scheduled)>0&&s.Scheduled[0].Due<=s.TimeMS{notice(s,s.Scheduled[0].Text);s.Scheduled=s.Scheduled[1:]};dialogueTick(s)
  case "schedule.notice":
   if a.DeltaMS<=0||a.DeltaMS>86400000||s.TimeMS>math.MaxInt64-a.DeltaMS||len(a.Text)>1024||len(s.Scheduled)>=128{return "",fmt.Errorf("invalid scheduled notice")};for _,event:=range s.Scheduled{if event.ID==a.ID{return "",fmt.Errorf("event exists")}};s.Scheduled=append(s.Scheduled,Scheduled{a.ID,s.TimeMS+a.DeltaMS,a.Text})
  case "workspace":if a.Number<0||a.Number>3{return "",fmt.Errorf("invalid workspace")};s.Workspace=a.Number

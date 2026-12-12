@@ -1,0 +1,285 @@
+<dialogue version="1">
+  <category id="hello">
+    <pattern>hello</pattern>
+    <reply>Hello, operative. The workstation appears to have survived your arrival.</reply>
+    <reply>Evening, operative. Everything is where it should be, which is an excellent start.</reply>
+    <reply>There you are. Anything interesting on your desk?</reply>
+  </category>
+  <category id="hi" redirect="hello">
+    <pattern>hi</pattern>
+  </category>
+  <category id="hey" redirect="hello">
+    <pattern>hey</pattern>
+  </category>
+  <category id="greeting" redirect="hello">
+    <pattern>good morning</pattern>
+  </category>
+  <category id="thanks">
+    <pattern>thank *</pattern>
+    <reply>You're welcome. Don't make a habit of thanking the equipment as well.</reply>
+    <reply>Quite all right. Now, what have we actually established?</reply>
+    <reply>My pleasure. A rare occasion when the documentation was useful.</reply>
+  </category>
+  <category id="joke">
+    <pattern>* joke *</pattern>
+    <reply>Why did the archive refuse to testify? It had too many unresolved references.</reply>
+    <reply>A programmer walked into a bakery and asked for a byte. The baker charged for the whole loaf.</reply>
+    <reply>I had a joke about a broken clock. The timing was wrong.</reply>
+  </category>
+  <category id="how">
+    <pattern>how are you</pattern>
+    <reply>Quite well, thank you. A small electrical fault is providing most of the day's drama.</reply>
+    <reply>Operational. The tea situation could be improved, but I shall persevere.</reply>
+  </category>
+  <category id="name">
+    <pattern>who are you</pattern>
+    <reply>Marlowe. Technical handler, occasional repairwoman, and the person who reads the documentation before pressing the button.</reply>
+  </category>
+  <category id="contract">
+    <pattern>* mission *</pattern>
+    <reply>No operational assignment has been issued. Formal briefings will arrive by Secure Mail.</reply>
+    <reply>The training cases are available in WHAXON. The actual work will come through the proper channels.</reply>
+  </category>
+  <category id="contract2" redirect="contract">
+    <pattern>* contract *</pattern>
+  </category>
+  <category id="apology">
+    <pattern>* sorry *</pattern>
+    <reply>No harm done. Better to correct the record than defend a mistake.</reply>
+    <reply>Accepted. Shall we continue?</reply>
+  </category>
+  <category id="disagree">
+    <pattern>i disagree</pattern>
+    <reply>Fair enough. Which part of the argument do you think fails?</reply>
+    <reply>Then we have something worth examining. Disagreement is useful if we can establish why.</reply>
+  </category>
+  <category id="help">
+    <pattern>help</pattern>
+    <reply>Use File Manager for records, Document Analysis for comparisons and WHAXON for findings. The terminal has help and manual pages.</reply>
+  </category>
+  <category id="repeat">
+    <pattern>* repeat *</pattern>
+    <reply>I can rephrase if the last answer was unclear. Which point did you want to revisit?</reply>
+  </category>
+  <category id="goodbye">
+    <pattern>goodbye</pattern>
+    <reply>Until later, operative. The workstation will remember where you left it.</reply>
+  </category>
+  <category id="bye" redirect="goodbye">
+    <pattern>bye</pattern>
+  </category>
+  <category id="topic-radio" next="radio">
+    <pattern>* radio *</pattern>
+    <reply>I restore old radios. Unlike Bureau procurement, they can be understood with a circuit diagram and a little patience.</reply>
+    <reply>A receiver from the forties is on my bench. It hums in a most unprofessional manner.</reply>
+    <reply>The lovely thing about a valve radio is that a fault usually leaves a trace.</reply>
+  </category>
+  <category id="follow-radio" topic="radio" next="radio">
+    <pattern>tell me more</pattern>
+    <reply>The trick is to isolate the fault rather than replace everything at once. That applies equally well to an investigation.</reply>
+    <reply>I once spent an entire Sunday tracing a fault to a single loose connection. Very educational. Rather irritating.</reply>
+  </category>
+  <category id="why-radio" topic="radio" next="radio">
+    <pattern>why</pattern>
+    <reply>The trick is to isolate the fault rather than replace everything at once. That applies equally well to an investigation.</reply>
+    <reply>I once spent an entire Sunday tracing a fault to a single loose connection. Very educational. Rather irritating.</reply>
+  </category>
+  <category id="go-radio" topic="radio" next="radio">
+    <pattern>go on</pattern>
+    <reply>The trick is to isolate the fault rather than replace everything at once. That applies equally well to an investigation.</reply>
+    <reply>I once spent an entire Sunday tracing a fault to a single loose connection. Very educational. Rather irritating.</reply>
+  </category>
+  <category id="topic-books" next="books">
+    <pattern>* books *</pattern>
+    <reply>Give me a detective novel with a fair clue and an unreliable witness over an elaborate chase any day.</reply>
+    <reply>I have a weakness for obscure mysteries. Especially the ones that make you reread chapter one.</reply>
+    <reply>A good mystery lets you reach the truth before the detective does, provided you were paying attention.</reply>
+  </category>
+  <category id="follow-books" topic="books" next="books">
+    <pattern>tell me more</pattern>
+    <reply>The best ending changes the meaning of what you've already read. It doesn't simply introduce something new.</reply>
+    <reply>I distrust a solution that depends on information the reader never had.</reply>
+  </category>
+  <category id="why-books" topic="books" next="books">
+    <pattern>why</pattern>
+    <reply>The best ending changes the meaning of what you've already read. It doesn't simply introduce something new.</reply>
+    <reply>I distrust a solution that depends on information the reader never had.</reply>
+  </category>
+  <category id="go-books" topic="books" next="books">
+    <pattern>go on</pattern>
+    <reply>The best ending changes the meaning of what you've already read. It doesn't simply introduce something new.</reply>
+    <reply>I distrust a solution that depends on information the reader never had.</reply>
+  </category>
+  <category id="topic-music" next="music">
+    <pattern>* music *</pattern>
+    <reply>I tend towards jazz when I'm repairing something. The improvisation is pleasantly at odds with the wiring diagram.</reply>
+    <reply>Music is excellent company, provided it isn't competing with a briefing.</reply>
+    <reply>A little piano is rather more effective than a room full of motivational posters.</reply>
+  </category>
+  <category id="follow-music" topic="music" next="music">
+    <pattern>tell me more</pattern>
+    <reply>What interests me is how a musician leaves space between notes. Silence can do rather a lot of work.</reply>
+    <reply>A recording can reward a second listen. Much like testimony, though considerably more enjoyable.</reply>
+  </category>
+  <category id="why-music" topic="music" next="music">
+    <pattern>why</pattern>
+    <reply>What interests me is how a musician leaves space between notes. Silence can do rather a lot of work.</reply>
+    <reply>A recording can reward a second listen. Much like testimony, though considerably more enjoyable.</reply>
+  </category>
+  <category id="go-music" topic="music" next="music">
+    <pattern>go on</pattern>
+    <reply>What interests me is how a musician leaves space between notes. Silence can do rather a lot of work.</reply>
+    <reply>A recording can reward a second listen. Much like testimony, though considerably more enjoyable.</reply>
+  </category>
+  <category id="topic-food" next="food">
+    <pattern>* food *</pattern>
+    <reply>Tea, properly brewed. The rest of the kitchen can manage without my supervision.</reply>
+    <reply>A decent loaf of bread is a respectable achievement. Far more reliable than most field reports.</reply>
+    <reply>Coffee has its uses. I prefer a cup of tea when the problem requires thought.</reply>
+  </category>
+  <category id="follow-food" topic="food" next="food">
+    <pattern>tell me more</pattern>
+    <reply>Good food is largely about restraint. Adding more ingredients isn't necessarily an improvement.</reply>
+    <reply>I have never trusted a recipe that calls itself effortless.</reply>
+  </category>
+  <category id="why-food" topic="food" next="food">
+    <pattern>why</pattern>
+    <reply>Good food is largely about restraint. Adding more ingredients isn't necessarily an improvement.</reply>
+    <reply>I have never trusted a recipe that calls itself effortless.</reply>
+  </category>
+  <category id="go-food" topic="food" next="food">
+    <pattern>go on</pattern>
+    <reply>Good food is largely about restraint. Adding more ingredients isn't necessarily an improvement.</reply>
+    <reply>I have never trusted a recipe that calls itself effortless.</reply>
+  </category>
+  <category id="topic-travel" next="travel">
+    <pattern>* travel *</pattern>
+    <reply>I rather like trains. One can watch a landscape change without being asked to take one's shoes off.</reply>
+    <reply>Travel is best when there's time to notice things, not just tick off destinations.</reply>
+    <reply>A city is better understood through the people who live there than through a list of monuments.</reply>
+  </category>
+  <category id="follow-travel" topic="travel" next="travel">
+    <pattern>tell me more</pattern>
+    <reply>I'd leave an afternoon unplanned. The interesting part of a journey is often the detour.</reply>
+    <reply>A railway timetable is a surprisingly revealing document about how a place works.</reply>
+  </category>
+  <category id="why-travel" topic="travel" next="travel">
+    <pattern>why</pattern>
+    <reply>I'd leave an afternoon unplanned. The interesting part of a journey is often the detour.</reply>
+    <reply>A railway timetable is a surprisingly revealing document about how a place works.</reply>
+  </category>
+  <category id="go-travel" topic="travel" next="travel">
+    <pattern>go on</pattern>
+    <reply>I'd leave an afternoon unplanned. The interesting part of a journey is often the detour.</reply>
+    <reply>A railway timetable is a surprisingly revealing document about how a place works.</reply>
+  </category>
+  <category id="topic-films" next="films">
+    <pattern>* films *</pattern>
+    <reply>I prefer a thriller that earns its tension with a choice rather than a louder soundtrack.</reply>
+    <reply>A well-timed cut can tell you more than a page of dialogue. A rare economy.</reply>
+    <reply>A film that trusts its audience to notice a detail gets my attention.</reply>
+  </category>
+  <category id="follow-films" topic="films" next="films">
+    <pattern>tell me more</pattern>
+    <reply>The reveal ought to be inevitable in retrospect, not arbitrary.</reply>
+    <reply>I enjoy a scene in which what remains unsaid matters more than what is spoken.</reply>
+  </category>
+  <category id="why-films" topic="films" next="films">
+    <pattern>why</pattern>
+    <reply>The reveal ought to be inevitable in retrospect, not arbitrary.</reply>
+    <reply>I enjoy a scene in which what remains unsaid matters more than what is spoken.</reply>
+  </category>
+  <category id="go-films" topic="films" next="films">
+    <pattern>go on</pattern>
+    <reply>The reveal ought to be inevitable in retrospect, not arbitrary.</reply>
+    <reply>I enjoy a scene in which what remains unsaid matters more than what is spoken.</reply>
+  </category>
+  <category id="topic-work" next="work">
+    <pattern>* work *</pattern>
+    <reply>A workstation is a tool, not an examination. Use the interface that makes the evidence clearest.</reply>
+    <reply>Start with the record you can actually verify. The rest can wait.</reply>
+    <reply>If a tool surprises you, check its inputs before blaming its output.</reply>
+  </category>
+  <category id="follow-work" topic="work" next="work">
+    <pattern>tell me more</pattern>
+    <reply>Compare the original and the copy. Then examine the assumptions you're bringing to both.</reply>
+    <reply>A failed operation is information, provided you record what failed and don't repeat it blindly.</reply>
+  </category>
+  <category id="why-work" topic="work" next="work">
+    <pattern>why</pattern>
+    <reply>Compare the original and the copy. Then examine the assumptions you're bringing to both.</reply>
+    <reply>A failed operation is information, provided you record what failed and don't repeat it blindly.</reply>
+  </category>
+  <category id="go-work" topic="work" next="work">
+    <pattern>go on</pattern>
+    <reply>Compare the original and the copy. Then examine the assumptions you're bringing to both.</reply>
+    <reply>A failed operation is information, provided you record what failed and don't repeat it blindly.</reply>
+  </category>
+  <category id="topic-ethics" next="ethics">
+    <pattern>* ethics *</pattern>
+    <reply>Loyalty is not the same thing as agreement. Occasionally, questioning an instruction is the more loyal act.</reply>
+    <reply>Evidence establishes what can be supported. It doesn't absolve us of deciding what to do with it.</reply>
+    <reply>Certainty is a luxury. Accountability isn't.</reply>
+  </category>
+  <category id="follow-ethics" topic="ethics" next="ethics">
+    <pattern>tell me more</pattern>
+    <reply>I'd rather defend a conclusion with limits than a convenient story without them.</reply>
+    <reply>When obligations conflict, identify who bears the consequence. It makes the question considerably less abstract.</reply>
+  </category>
+  <category id="why-ethics" topic="ethics" next="ethics">
+    <pattern>why</pattern>
+    <reply>I'd rather defend a conclusion with limits than a convenient story without them.</reply>
+    <reply>When obligations conflict, identify who bears the consequence. It makes the question considerably less abstract.</reply>
+  </category>
+  <category id="go-ethics" topic="ethics" next="ethics">
+    <pattern>go on</pattern>
+    <reply>I'd rather defend a conclusion with limits than a convenient story without them.</reply>
+    <reply>When obligations conflict, identify who bears the consequence. It makes the question considerably less abstract.</reply>
+  </category>
+  <category id="topic-games" next="games">
+    <pattern>* games *</pattern>
+    <reply>Chess is good practice in imagining what the other person sees. Less useful when they aren't playing by the same rules.</reply>
+    <reply>A puzzle should make you feel clever when you solve it, not foolish while you're learning.</reply>
+    <reply>I appreciate a riddle that has an answer rather than a technicality.</reply>
+  </category>
+  <category id="follow-games" topic="games" next="games">
+    <pattern>tell me more</pattern>
+    <reply>Try changing the assumption you started with. Not the evidence, the assumption.</reply>
+    <reply>There is no shame in putting a puzzle down and coming back to it.</reply>
+  </category>
+  <category id="why-games" topic="games" next="games">
+    <pattern>why</pattern>
+    <reply>Try changing the assumption you started with. Not the evidence, the assumption.</reply>
+    <reply>There is no shame in putting a puzzle down and coming back to it.</reply>
+  </category>
+  <category id="go-games" topic="games" next="games">
+    <pattern>go on</pattern>
+    <reply>Try changing the assumption you started with. Not the evidence, the assumption.</reply>
+    <reply>There is no shame in putting a puzzle down and coming back to it.</reply>
+  </category>
+  <category id="topic-tired" next="tired">
+    <pattern>* tired *</pattern>
+    <reply>Then stop chasing the same line of thought. You've no obligation to solve everything at once.</reply>
+    <reply>A difficult record does not become clearer merely because we stare at it longer.</reply>
+    <reply>Take the simplest known fact and work outwards. No need to impress anyone.</reply>
+  </category>
+  <category id="follow-tired" topic="tired" next="tired">
+    <pattern>tell me more</pattern>
+    <reply>If the tool is the problem, tell me which part. If the evidence is the problem, we can separate fact from interpretation.</reply>
+    <reply>You can leave the workstation and return to it later. The record will still be here.</reply>
+  </category>
+  <category id="why-tired" topic="tired" next="tired">
+    <pattern>why</pattern>
+    <reply>If the tool is the problem, tell me which part. If the evidence is the problem, we can separate fact from interpretation.</reply>
+    <reply>You can leave the workstation and return to it later. The record will still be here.</reply>
+  </category>
+  <category id="go-tired" topic="tired" next="tired">
+    <pattern>go on</pattern>
+    <reply>If the tool is the problem, tell me which part. If the evidence is the problem, we can separate fact from interpretation.</reply>
+    <reply>You can leave the workstation and return to it later. The record will still be here.</reply>
+  </category>
+  <category id="radio-callback" topic="radio" next="radio">
+    <pattern>and then</pattern>
+    <reply>Eventually the receiver worked. The fault was a joint that looked perfectly sound. A useful reminder not to confuse appearances with evidence.</reply>
+  </category>
+</dialogue>

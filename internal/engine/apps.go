@@ -73,22 +73,12 @@ func appsAction(s *State,a Action)(string,error){
  case "browser.page":
  case "marlowe.chat":
   q:=strings.TrimSpace(a.Text);if q==""||len(q)>2048{return "",fmt.Errorf("enter a message of 1–2048 bytes")}
-  reply:=marloweReply(q,len(x.Chat));x.Chat=append(x.Chat,ChatTurn{q,reply});if len(x.Chat)>200{x.Chat=x.Chat[len(x.Chat)-200:]};return reply,nil
+  reply,e:=marloweTurn(s,q);if e!=nil{return "",e};x.Chat=append(x.Chat,ChatTurn{q,reply});if len(x.Chat)>200{x.Chat=x.Chat[len(x.Chat)-200:]};return reply,nil
  case "marlowe.clear":
-  if !a.Enabled{return "",fmt.Errorf("confirmation required")};x.Chat=[]ChatTurn{};return "",nil
+  if !a.Enabled{return "",fmt.Errorf("confirmation required")};x.Chat=[]ChatTurn{};s.Marlowe=newMarlowe(*s);return "",nil
  default:return "",fmt.Errorf("unknown application action")
  }
  page,_:=siteByAddress(x.BrowserHistory[x.BrowserIndex]);b,_:=json.Marshal(page);return string(b),nil
-}
-// G03 interface fixture only; the full character/dialogue engine is G05.
-func marloweReply(q string,n int)string{
- q=strings.ToLower(q)
- switch{case strings.Contains(q,"help"):return "Start with the file manager, or type help in the terminal. The machinery is there to assist you, not impress you."
- case strings.Contains(q,"radio"):return "I restore old radios. Unlike most equipment supplied by the Bureau, they have the decency to be repairable."
- case strings.Contains(q,"hello")||strings.Contains(q,"hi ")||q=="hi":return "Hello, operative. The workstation appears to have survived your arrival."
- case strings.Contains(q,"mission")||strings.Contains(q,"contract"):return "No operation has been issued yet. The formal briefing will arrive by mail."
- }
- replies:=[]string{"I'm listening. What would you like to discuss?","An interesting thought. Elaborate, if you would.","I haven't enough information to give you a useful answer to that."};return replies[n%len(replies)]
 }
 const PhotoPath="/opt/bureau/workstation-sample.png"
 func seedPhoto(s *State){

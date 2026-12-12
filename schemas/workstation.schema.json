@@ -1265,6 +1265,157 @@
           }
         }
       }
+    },
+    "Marlowe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Version": {
+          "const": 1
+        },
+        "Turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Topic": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "That": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "Memories": {
+          "type": "object",
+          "maxProperties": 5,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Value": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "Turn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "Value",
+              "Turn",
+              "TimeMS"
+            ]
+          }
+        },
+        "Recent": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "maxItems": 8
+        },
+        "Proactive": {
+          "type": "boolean"
+        },
+        "LastSocialMS": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Events": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Sequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Reply": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "Kind": {
+                "type": "string",
+                "maxLength": 128
+              }
+            },
+            "required": [
+              "Sequence",
+              "TimeMS",
+              "Reply",
+              "Kind"
+            ]
+          },
+          "maxItems": 32
+        },
+        "EventSequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Respect": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Trust": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Familiarity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Tension": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "Matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "Fallback": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "Version",
+        "Turn",
+        "Topic",
+        "That",
+        "Memories",
+        "Recent",
+        "Proactive",
+        "LastSocialMS",
+        "Events",
+        "EventSequence",
+        "Respect",
+        "Trust",
+        "Familiarity",
+        "Tension",
+        "Matched",
+        "Fallback"
+      ]
     }
   },
   "required": [
