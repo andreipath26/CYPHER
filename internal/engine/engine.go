@@ -26,7 +26,7 @@ type Action struct {
 }
 type Result struct { State State; Output string; Duplicate bool }
 type Engine struct { mu sync.Mutex; state State; save func(State)error }
-func Open(s State,save func(State)error)(*Engine,error){if err:=Validate(s);err!=nil{return nil,err};return &Engine{state:Clone(s),save:save},nil}
+func Open(s State,save func(State)error)(*Engine,error){if err:=Validate(s);err!=nil{return nil,err};s.Settings.Language=effectiveLanguagePreference(s.Settings);return &Engine{state:Clone(s),save:save},nil}
 func(e *Engine)Snapshot()State{e.mu.Lock();defer e.mu.Unlock();return Clone(e.state)}
 func(e *Engine)Dispatch(a Action)(Result,error){
  e.mu.Lock();defer e.mu.Unlock();return e.dispatchLocked(a,"")
@@ -94,6 +94,7 @@ func apply(s *State,a Action)(string,error){
  case "settings.wallpaper":if a.Text!="night"&&a.Text!="plain"{return "",fmt.Errorf("unknown wallpaper")};s.Settings.Wallpaper=a.Text
  case "settings.sound":s.Settings.Sound=a.Enabled
  case "settings.font":if a.Number<10||a.Number>24{return "",fmt.Errorf("invalid font size")};s.Settings.FontSize=a.Number
+ case "settings.language":if a.Text!=""&&!supportedLanguage(a.Text){return "",fmt.Errorf("unsupported language")};s.Settings.Language=a.Text;if s.Settings.Language==""{s.Settings.Language="en"}
  case "clipboard.set":s.Clipboard=a.Text
  case "clipboard.get":return s.Clipboard,nil
  case "file.list","file.read","file.cwd","file.mkdir","file.create","file.write","file.trash","file.move","file.copy","file.chmod","file.chgrp":

@@ -2,7 +2,7 @@
 
 **An offline espionage thriller experienced through an intelligence workstation.** Investigate conflicting records, follow human sources, uncover the Bureau's secrets and decide what to do with the truth. The Kali/Xfce-inspired fictional desktop is the interface, not a prerequisite for Linux expertise.
 
-[Roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Gate ledger](docs/GATES.md) · [Usage guide](docs/USER_GUIDE.md)
+[Roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Gate ledger](docs/GATES.md) · [Usage guide](docs/USER_GUIDE.md) · [Localization plan](docs/LOCALIZATION.md)
 
 ## Current status
 
@@ -14,6 +14,7 @@ CYPHER has a working native desktop and a playable selected story campaign. G01�
 | Applications | Terminal, File Manager, editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
 | World and contacts | Marlowe terminal chat, Vance/Shaw/Ruiz correspondence, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
+| Localization | Persisted locale preference, English-fallback catalogs and multilingual font/layout readiness; translations are not installed yet |
 | Add-on examples | Campaign, declarative app/tool, skin and alternate-handler reference content; only theme packages can currently be installed |
 | Still open | G05 character/world quality, G06 visual and external playtests, G09 quality acceptance, and G10 rights/distribution |
 
@@ -43,14 +44,14 @@ Native prerequisites and build flags are defined in the [native CI workflow](.gi
 
 Marlowe's authored dialogue has 57 categories, bounded contextual matching, persistent preferences and save-backed recent/older conversation segments. An opt-in local adapter has been implemented experimentally; authored rules remain the default, production model selection and sustained human-quality acceptance remain open. No model is required to play. See [Marlowe evaluation](docs/MARLOWE_EVALUATION.md) and [G05 status](docs/G05_IMPLEMENTATION.md).
 
-## Latest verification
+## Latest completed campaign verification
 
-The latest code commit `8d6b201` passed:
+The G07/G08 campaign commit `8d6b201` passed:
 
 - [Foundation run 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340): Go tests, vet, desktop checks and Linux race tests; Linux, Windows and macOS.
 - [Native runtime run 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218): native builds, dependency audits and smoke checks; Linux, Windows and macOS.
 
-These runs verify the selected campaign's engineering paths and native build/runtime checks. They do not close G06 visual or human-playtest acceptance, G05 character quality, G09 release quality or G10 distribution rights.
+These runs verify the selected campaign's engineering paths and native build/runtime checks. The current G05 and localization foundation follow-up is pending its own PR checks. These campaign runs do not close G06 visual or human-playtest acceptance, G05 character quality, G09 release quality or G10 distribution rights.
 
 ## Documentation
 

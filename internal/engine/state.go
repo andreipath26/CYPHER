@@ -39,7 +39,7 @@ type Scheduled struct { ID string; Due int64; Text string }
 type Package struct { ID string; Version string; Digest string }
 type TrashEntry struct { Original string; Nodes map[string]Node }
 type Receipt struct { ID string; Digest string; Revision uint64; Output string }
-type Settings struct { Theme string; Wallpaper string; Sound bool; FontSize int; Audio *AudioSettings `json:",omitempty"` }
+type Settings struct { Theme string; Wallpaper string; Sound bool; FontSize int; Language string `json:",omitempty"`; Audio *AudioSettings `json:",omitempty"` }
 type State struct {
  Version int
  Profile string
@@ -74,7 +74,7 @@ var apps = map[string]bool{"files":true,"editor":true,"terminal":true,"settings"
 func Apps() []string { a:=make([]string,0,len(apps)); for id:=range apps { a=append(a,id) }; sort.Strings(a); return a }
 
 func New(profile string) State {
- s:=State{Version:Version,Profile:profile,Session:"OFF",Windows:map[string]Window{},Files:map[string]Node{},Trash:map[string]TrashEntry{},Processes:map[string]Process{},Packages:map[string]Package{},Settings:Settings{Theme:"stock",Wallpaper:"night",Sound:true,FontSize:14},CWD:Home}
+ s:=State{Version:Version,Profile:profile,Session:"OFF",Windows:map[string]Window{},Files:map[string]Node{},Trash:map[string]TrashEntry{},Processes:map[string]Process{},Packages:map[string]Package{},Settings:Settings{Theme:"stock",Wallpaper:"night",Sound:true,FontSize:14,Language:"en"},CWD:Home}
  for _,p:=range []string{"/","/bin","/boot","/dev","/etc","/home","/opt","/opt/whaxon","/opt/bureau","/proc","/root","/tmp","/usr","/var","/var/log","/var/cache"} { s.Files[p]=Node{Directory:true,Owner:"root",Mode:0755} }
  s.Files["/root"]=Node{Directory:true,Owner:"root",Mode:0700}
  s.Files["/tmp"]=Node{Directory:true,Owner:"operative",Mode:0755}
@@ -120,7 +120,7 @@ func Validate(s State)error{
  switch s.Session{case "OFF","LOGIN","ACTIVE","LOCKED":default:return fmt.Errorf("invalid session")}
  if s.Files==nil||s.Windows==nil||s.Processes==nil||s.Trash==nil||s.Packages==nil{return fmt.Errorf("missing state maps")}
  if len(s.Files)>MaxNodes||len(s.Trash)>128||len(s.Receipts)>256||receiptBytes(s.Receipts)>2<<20||len(s.Notices)>128||len(s.Scheduled)>128||totalBytes(s)>MaxBytes{return fmt.Errorf("state limit exceeded")}
- if e:=validateAudio(s);e!=nil{return e};if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
+ if e:=validateAudio(s);e!=nil{return e};if s.Settings.FontSize<10||s.Settings.FontSize>24||(s.Settings.Theme!="stock"&&s.Settings.Theme!="contrast")||(s.Settings.Wallpaper!="night"&&s.Settings.Wallpaper!="plain")||!validLanguagePreference(s.Settings.Language)||len(s.Clipboard)>MaxFile{return fmt.Errorf("invalid settings")}
  checkNode:=func(p string,n Node)error{q,err:=Resolve("/",p);if err!=nil||q!=p||!strings.HasPrefix(p,"/")||n.Mode>0777||(n.Owner!="root"&&n.Owner!="operative")||(nodeGroup(n)!="root"&&nodeGroup(n)!="operative"&&nodeGroup(n)!="bureau")||len(n.Text)>MaxFile||!utf8.ValidString(n.Text)||(n.Directory&&n.Text!="")||n.Modified<0||n.Modified>s.TimeMS{return fmt.Errorf("invalid node %s",p)};return nil}
  for p,n:=range s.Files{if err:=checkNode(p,n);err!=nil{return err};if p!="/"{if parent,ok:=s.Files[path.Dir(p)];!ok||!parent.Directory{return fmt.Errorf("missing parent %s",p)}}}
  for _,p:=range []string{"/",Home,"/tmp","/etc","/home","/root"}{if !s.Files[p].Directory{return fmt.Errorf("missing required directory %s",p)}}
@@ -132,5 +132,24 @@ func Validate(s State)error{
  seen=map[string]bool{};for _,e:=range s.Scheduled{if !validID(e.ID)||seen[e.ID]||e.Due<s.TimeMS||len(e.Text)>1024{return fmt.Errorf("invalid event")};seen[e.ID]=true}
  for id,p:=range s.Packages{if !validID(id)||p.ID!=id||len(p.Version)>64||len(p.Digest)!=64{return fmt.Errorf("invalid package")}}
  if err:=validateSystem(s);err!=nil{return err};if err:=validateAddons(s);err!=nil{return err};if err:=validateApps(s);err!=nil{return err};if err:=validateMarlowe(s);err!=nil{return err};if err:=validateWorld(s);err!=nil{return err};if err:=validateArchive(s);err!=nil{return err};if err:=validateMission(s);err!=nil{return err};if err:=validateCampaign(s);err!=nil{return err};return validateInvestigation(s)
+}
+func validLanguagePreference(language string) bool {
+	return language == "" || supportedLanguage(language)
+}
+
+func supportedLanguage(language string) bool {
+	switch language {
+	case "en", "zh-CN", "ru", "es", "pt-BR", "de", "fr", "ja", "ko":
+		return true
+	default:
+		return false
+	}
+}
+
+func effectiveLanguagePreference(settings Settings) string {
+	if settings.Language == "" {
+		return "en"
+	}
+	return settings.Language
 }
 func validRect(r Rect)bool{return r.X>=0&&r.Y>=0&&r.X<=8192&&r.Y<=8192&&r.Width>=240&&r.Height>=140&&r.Width<=8192&&r.Height<=8192}

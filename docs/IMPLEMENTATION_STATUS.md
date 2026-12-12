@@ -6,7 +6,7 @@
 | G02 Operating system | Closed, launch engineering | [Acceptance](G02_ACCEPTANCE.md) |
 | G03 Native applications | Closed, launch engineering | [Acceptance](G03_ACCEPTANCE.md) |
 | G04 Intelligence | Closed, launch engineering | [Acceptance](G04_ACCEPTANCE.md) |
-| G05 World and characters | In progress | [Implementation](G05_IMPLEMENTATION.md), [evaluation](MARLOWE_EVALUATION.md) |
+| G05 World and characters | In progress; source-aware interview and dialogue interaction refinements pending CI | [Implementation](G05_IMPLEMENTATION.md), [evaluation](MARLOWE_EVALUATION.md) |
 | G06 Monaco and campaign entry | Engineering checks pass on the integrated branch; visual and external playtest acceptance remain open | [Campaign](CAMPAIGN.md), [G06 playtest protocol](G06_PLAYTEST.md) |
 | G07 selected story | Selected engineering acceptance passed at `8d6b201` (Foundation 48979986340; native runtime 48979986218) | [Campaign](CAMPAIGN.md) |
 | G08 selected story and endings | Selected engineering acceptance passed at `8d6b201` (Foundation 48979986340; native runtime 48979986218); source-form reference add-on examples included | [Campaign](CAMPAIGN.md), [Add-ons](ADDONS.md) |

@@ -25,7 +25,7 @@ func PlanDialogue(s State,id,q string)(DialoguePlan,error){
  p:=DialoguePlan{ID:id,Profile:s.Profile,Text:q,Fingerprint:dialogueFingerprint(s),Eligible:ordinaryDialogue(q)}
  if !p.Eligible{return p,nil}
  p.Messages=[]ModelMessage{{"system",persona}}
- if s.Apps!=nil{h:=s.Apps.Chat;if len(h)>2{h=h[len(h)-2:]};if old,ok:=olderTopicPair(s,q);ok{p.Messages=append(p.Messages,ModelMessage{"user",old.Player},ModelMessage{"assistant",old.Reply});if len(h)>1{h=h[len(h)-1:]}};for _,t:=range h{if contextualPair(t){p.Messages=append(p.Messages,ModelMessage{"user",t.Player},ModelMessage{"assistant",t.Reply})}}}
+ if s.Apps!=nil{h:=s.Apps.Chat;if len(h)>2{h=h[len(h)-2:]};old,ok:=olderTopicPair(s,q);if !ok&&topiclessSocialRecall(q){old,ok=latestRetainedTopicPair(s)};if ok{p.Messages=append(p.Messages,ModelMessage{"user",old.Player},ModelMessage{"assistant",old.Reply});if len(h)>1{h=h[len(h)-1:]}};for _,t:=range h{if contextualPair(t){p.Messages=append(p.Messages,ModelMessage{"user",t.Player},ModelMessage{"assistant",t.Reply})}}}
  p.Messages=append(p.Messages,ModelMessage{"user",q});return p,nil
 }
 func validNeuralReply(v string)bool{
