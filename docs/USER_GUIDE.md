@@ -16,7 +16,7 @@ Select **Start campaign**, read the VIOLETTA message in Secure Mail, then accept
 
 ## Terminal
 
-Type help for virtual commands. Examples: ls, cat, grep, diff, sha256sum, whaxon scope, whaxon findings, whaxon evidence, marlowe hello. Quote paths and multiword arguments. There is no host shell or external command execution. Enter marlowe alone in the desktop shell to open her chat tab.
+Type `help` for virtual commands. Examples: `ls`, `cat`, `grep`, `diff`, `sha256sum`, `whaxon scope`, `whaxon findings`, `whaxon evidence`, `marlowe hello`. The profile's persistent notebook is `~/Documents/Notes.txt`, also openable in the editor. Use `notebook add "text"` to append a note, `notebook list` to read it, and `notebook link <observed-source-id> "text"` during an investigation to attach a note to a record already read in that case. `notebook delete <line> confirm` and `notebook clear confirm` require explicit confirmation. Quote paths and multiword arguments. There is no host shell or external command execution. Enter `marlowe` alone in the desktop shell to open her chat tab.
 
 ## Marlowe and contacts
 

@@ -3,6 +3,8 @@ G01–G04 CLOSED (launch-scope engineering). G05–G10 and E01–E05 remain open
 
 Current selected-campaign evidence is pinned to commit `8d6b201`: [Foundation 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and [native runtime 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218), all three platforms. Older tranche notes below preserve their historical state; their pending-CI notes are not the current branch status where these later runs supersede them.
 
+Follow-up candidate at `57e61ae` adds authored decision callbacks, the read-only add-on validator with a cross-platform CI step, and manual-only Debian packaging. The current unpushed notebook tranche adds profile-persistent free notes and source links constrained to already-observed records. These follow-ups require commit-pinned CI before their engineering acceptance is recorded. G06 visual/playtest, G05 character-quality and G10 rights decisions remain human acceptance items.
+
 G04/G05/G07/G08/G09: [independent intelligence assets](INTELLIGENCE_ASSETS.md), scoped source evidence, distinct persona and memory, authored disclosures, interview and relationship tests, optional refusal/debt paths and no spoilers. NZ/Spain cases post-launch. Foundation 48917917438 and native candidate 48917917513 passed for 3716931; no full gate closed.
 
 G02: workstation systems tranche adds profile isolation, strict checksummed saves/migration, instance lock, volume gate, resource/log state, reference extension contract and keyboard controls. Acceptance remains open pending commit-pinned CI and native UX verification.

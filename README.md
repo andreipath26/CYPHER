@@ -11,7 +11,7 @@ CYPHER has a working native desktop and a playable selected story campaign. G01â
 | Area | Current state |
 |---|---|
 | OS and investigation tools | Boot/login, profiles, virtual files, workspaces, WHAXON, evidence provenance, analysis, manual evidence board, proof, archive, media annotations, reports and recovery |
-| Applications | Terminal, File Manager, editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
+| Applications | Terminal, File Manager, editor, persistent source-linked notebook, document/photo viewers, Secure Mail, offline browser and local theme manager |
 | World and contacts | Marlowe terminal chat, Vance/Shaw/Ruiz correspondence, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
 | Localization | Persisted locale preference, English-fallback catalogs and multilingual font/layout readiness; translations are not installed yet |
