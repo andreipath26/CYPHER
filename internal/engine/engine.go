@@ -79,6 +79,7 @@ func apply(s *State,a Action)(string,error){
  case "schedule.notice":
   if a.DeltaMS<=0||a.DeltaMS>86400000||s.TimeMS>math.MaxInt64-a.DeltaMS||len(a.Text)>1024||len(s.Scheduled)>=128{return "",fmt.Errorf("invalid scheduled notice")};for _,event:=range s.Scheduled{if event.ID==a.ID{return "",fmt.Errorf("event exists")}};s.Scheduled=append(s.Scheduled,Scheduled{a.ID,s.TimeMS+a.DeltaMS,a.Text})
  case "workspace":if a.Number<0||a.Number>3{return "",fmt.Errorf("invalid workspace")};s.Workspace=a.Number
+ case "workspace.monaco":return monacoWorkspace(s,a)
  case "window.open":
   if !apps[a.App]{return "",fmt.Errorf("unknown application")};w,ok:=s.Windows[a.App];if !ok{if !validRect(a.Rect){return "",fmt.Errorf("invalid geometry")};w=Window{ID:a.App,Workspace:s.Workspace,Rect:a.Rect}};w.Minimized=false;focus(s,&w);s.Windows[a.App]=w
  case "window.focus","window.close","window.minimize","window.rect","window.maximize","window.workspace":

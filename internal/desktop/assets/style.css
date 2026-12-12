@@ -18,3 +18,41 @@
 .contact-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.conversation{max-height:240px;overflow:auto;border:1px solid #536474;padding:6px}.conversation p,.social-events p{overflow-wrap:anywhere;white-space:pre-wrap}.social-events{max-height:100px;overflow:auto}
 
 #desk[data-atmosphere=elevated]:not(.contrast) .window{border-color:#9c8868}#desk[data-atmosphere=critical]:not(.contrast) .window{border-color:#a36868}#desk[data-atmosphere=aftermath]:not(.contrast) .window{border-color:#648e83}#desk.reduced-motion *{animation:none!important;transition:none!important}
+
+/* Functional Monaco workspace: original vector backdrop, not a flattened UI. */
+body{font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;background:#10171e}
+header{height:34px;background:#101418;border-color:#48525a;gap:4px;padding:3px 7px}
+header .os-logo{color:#d58b88;letter-spacing:.045em;font-size:12px}
+header button{padding:3px 6px;background:#20282e;border-color:#3a4850;font-size:11px;white-space:nowrap}
+header nav{min-width:0}#tasks button{max-width:128px;text-overflow:ellipsis;overflow:hidden}
+header small{white-space:nowrap;font-size:10px}#workstation-state{max-width:140px;overflow:hidden;text-overflow:ellipsis}
+#desk{height:calc(100vh - 56px);background:#101a25 url("monaco-wallpaper.svg") center/cover no-repeat}
+#desk.plain{background:#15202a}#desk.addon-skin{background:var(--skin-background)}
+#shortcuts{width:98px;left:8px;top:10px;gap:5px}
+#shortcuts .desktop-shortcut{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px;background:transparent;border:1px solid transparent;text-shadow:0 1px 3px #000;color:#e3e9ee;font-size:11px}
+#shortcuts .desktop-shortcut:hover,#shortcuts .desktop-shortcut:focus-visible{background:#294854aa;border-color:#82a8b7}
+.shortcut-icon{height:29px;min-width:32px;display:grid;place-items:center;font-size:23px;font-weight:600;color:#b8ceda;border:1px solid #7d9bac;background:#1a303d;border-radius:4px;text-shadow:none}
+#brand{right:28px;bottom:25px;display:grid;gap:4px;color:#a6bbc9;font-size:29px;letter-spacing:.08em;text-shadow:0 2px 6px #000}
+#brand small{font-size:10px;letter-spacing:.18em;color:#a6bbc9}#brand small:last-child{color:#db8c89}
+.window{border-color:#657580;background:#17222b;box-shadow:0 8px 24px #000b;border-radius:3px}
+.bar{height:29px;min-height:29px;background:linear-gradient(#35434d,#283640);border-bottom:1px solid #51616c;font-size:12px}
+.bar button{background:#24313a;border-color:#52636e;padding:1px 5px}
+.body{padding:9px}.body h3{margin:8px 0;font-size:14px}.body h4{margin:7px 0;font-size:13px}
+button,input,textarea,select{background:#23313b;border-color:#526571;border-radius:2px}
+button[aria-pressed=true],.entries button.sel{background:#305767;border-color:#6f9fa9}
+.file-places,.breadcrumbs{flex-wrap:wrap;gap:3px;padding:4px;background:#1b2932;border-bottom:1px solid #465963;margin-bottom:5px}
+.file-places button,.breadcrumbs button{font-size:11px;padding:3px 5px}
+.file-columns{display:grid!important;grid-template-columns:minmax(100px,2fr) minmax(56px,1fr) minmax(56px,1fr) 45px;gap:8px;align-items:center;text-align:left;width:100%}
+.file-columns span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-browser>.file-columns{font-size:11px;color:#acbdc9;padding:5px 8px;background:#293842}
+.detail-list button{border:0;border-bottom:1px solid #31434d;background:#18262f;padding:5px 8px}
+.detail-list button[hidden]{display:none!important}.detail-list button:hover,.detail-list button.sel{background:#305767}
+.mail-split{display:grid;grid-template-columns:minmax(135px,1fr) minmax(180px,1.7fr);gap:8px;margin-top:8px}
+.mail-message-list{display:flex;flex-direction:column;gap:4px;border-right:1px solid #43515a;padding-right:6px;min-width:0}
+.mail-message-list button{text-align:left;overflow-wrap:anywhere;font-size:12px}
+.mail-reader{min-width:0}.mail-reader pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.resource-meters{display:grid;gap:8px;padding:8px;border:1px solid #52636f;background:#101d26}
+.resource-meter{display:grid;gap:4px;font-size:11px}.resource-meter meter{width:100%;height:13px;accent-color:#83b8a6}
+[data-app=whaxon] .case-status{background:#172d32;border-left:3px solid #80bc9f;padding:6px}
+[data-app=terminal] .body{background:#0d171e}
+footer{height:22px;font-size:11px;background:#131d25}
+@media(max-width:850px){header #workstation-state{display:none}header #tasks{min-width:30px}.mail-split{grid-template-columns:1fr}.mail-message-list{border-right:0;border-bottom:1px solid #43515a;padding-bottom:5px}.file-columns{grid-template-columns:minmax(90px,2fr) minmax(40px,1fr) 50px 35px;gap:4px}}
