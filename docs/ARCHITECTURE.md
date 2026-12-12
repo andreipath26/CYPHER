@@ -3,7 +3,7 @@
 Status: normative architecture, not a claim that the OS or campaign is implemented. The [approved screenshot](design/cypher_os_monaco_intelligence_workstation.png) is immutable: 1672×941, SHA-256 511cb93befd9c73f634da7247714c5fb2d275cf54c53a894b493f6a1c9426890. UI_REFERENCE.md and ROADMAP govern presentation.
 
 ## Runtime boundaries
-Go owns domain state, persistence and all actions. The desktop uses local HTML/CSS/JavaScript with an eventual native embedded webview (candidate Wails; native viability gate required). This permits faithful GTK/Xfce-like chrome, document rendering, browser simulation, flexible windows and accessibility without implementing a graphics toolkit. The included dependency-free browser prototype validates window interactions and presentation technology only, not the native packaging choice. Production must not require a separate browser or external server; local HTTP is not the final architecture. Evaluate native Linux/Windows/macOS packaging, webview availability, memory, keyboard focus, file associations and asset embedding before selecting a specific toolkit. No real external browser navigation, host shell, network or filesystem calls from player commands. Do not copy Kali branding, copyrighted game assets, or third-party source without license review.
+Go owns domain state, persistence and all actions. The desktop uses local HTML/CSS/JavaScript embedded in a native Wails v2 webview, selected for launch engineering after actual Linux, Windows and macOS native execution and application smoke tests. This permits faithful GTK/Xfce-like chrome, document rendering, browser simulation, flexible windows and accessibility without implementing a graphics toolkit. The included dependency-free browser prototype validates window interactions and presentation technology only, not the native packaging choice. Production must not require a separate browser or external server; local HTTP is not the final architecture. Native toolkit viability is accepted on commit 9222db7 and reconfirmed on f843a1b. Release packaging, clean-machine prerequisites, performance budgets and human accessibility remain G09/G10; exact Monaco visual signoff remains G06. No real external browser navigation, host shell, network or filesystem calls from player commands. Do not copy Kali branding, copyrighted game assets, or third-party source without license review.
 
 Dependencies flow cmd -> adapters -> application -> engine -> domain. Planned packages:
 - internal/domain: typed IDs, virtual paths, permissions, entities, event types.
@@ -17,7 +17,7 @@ Dependencies flow cmd -> adapters -> application -> engine -> domain. Planned pa
 - internal/persistence: atomic versioned saves, backups, migration and validation.
 - internal/commands: parser, registry, virtual command dispatch.
 - internal/desktop: typed GUI bridge, embedded static assets, no direct mutation in UI.
-- cmd/cypher: release launcher; cmd/cypher-headless: test/replay adapter. Neither is implemented yet.
+- native/: Wails desktop launcher, separate Go module; cmd/cypher-headless: implemented development adapter. Planned package boundaries describe future refactoring; current implementation consolidates core state, VFS, commands and applications in internal/engine.
 - data/ for authored missions, artifacts, dialogue and world fixtures; tests/ for scripted campaigns, native smoke and screenshot comparison.
 
 ## Shared state and transactions

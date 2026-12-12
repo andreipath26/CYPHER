@@ -38,3 +38,5 @@ G03 tranche B: local .cypherpack theme inspection/install/activate/disable/updat
 G03 tranche C: read-only document viewer and filter, file associations and directory filtering, expanded virtual utilities/manual pages, reference theme archive, and native smoke for document/photo/mail/browser/terminal/Marlowe/Software Manager. Earlier tranche A passed Foundation 48920900486 and native 48920900493. Final G03 acceptance awaits new CI.
 
 G03 CLOSED (launch-scope engineering). Foundation 48921295615 and Native runtime 48921295702 passed on implementation 9222db70f85f83465ab864664b2efa5d03a774ac. See [G03_ACCEPTANCE.md](G03_ACCEPTANCE.md) for tested scope and outstanding downstream requirements.
+
+G01 update: Wails selected, native execution proven on all three targets (48921519292); Foundation 48921519307 passed. Dependency inventory/lock evidence added to CI. See G01_ACCEPTANCE.md and LICENSING.md for remaining rights approval.
