@@ -38,7 +38,6 @@ install -D -m 0644 "${repo_root}/RIGHTS.md" "${package_root}/usr/share/doc/cyphe
 if [[ -f "${repo_root}/docs/third-party/WAILS-LICENSE.txt" ]]; then
   install -m 0644 "${repo_root}/docs/third-party/WAILS-LICENSE.txt" "${package_root}/usr/share/doc/cypher-game/WAILS-LICENSE.txt"
 fi
-install -m 0644 "${repo_root}/README.md" "${package_root}/usr/share/doc/cypher-game/README.md"
 install -D -m 0644 /dev/stdin "${package_root}/usr/share/doc/cypher-game/INSTALL.txt" <<'EOF'
 CYPHER private playtest build
 
