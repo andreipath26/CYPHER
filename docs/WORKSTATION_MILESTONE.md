@@ -36,3 +36,5 @@ G03 tranche A: functional offline browser with fixed local site registry, histor
 G03 tranche B: local .cypherpack theme inspection/install/activate/disable/update/rollback/remove, strict bounded ZIP and JSON validation, explicit consent and exact digest, per-profile persistence, software manager and stock restoration. Other pack types and dependency resolution remain planned. CI pending.
 
 G03 tranche C: read-only document viewer and filter, file associations and directory filtering, expanded virtual utilities/manual pages, reference theme archive, and native smoke for document/photo/mail/browser/terminal/Marlowe/Software Manager. Earlier tranche A passed Foundation 48920900486 and native 48920900493. Final G03 acceptance awaits new CI.
+
+G03 CLOSED (launch-scope engineering). Foundation 48921295615 and Native runtime 48921295702 passed on implementation 9222db70f85f83465ab864664b2efa5d03a774ac. See [G03_ACCEPTANCE.md](G03_ACCEPTANCE.md) for tested scope and outstanding downstream requirements.
