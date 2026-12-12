@@ -6,7 +6,7 @@
 
 ## Current status
 
-CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign passed the Foundation and native runtime workflows on Linux, macOS and Windows. The current branch is [PR #1](https://github.com/andreipath26/CYPHER/pull/1), based on commit `8d6b201`; it remains open and has not been merged.
+CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign passed the Foundation and native runtime workflows on Linux, macOS and Windows. The G05 source-interview/localization foundation also passed at `e7135ca`. The current branch is [PR #1](https://github.com/andreipath26/CYPHER/pull/1); it remains open and unmerged.
 
 | Area | Current state |
 |---|---|
@@ -38,7 +38,7 @@ go vet ./...
 go test -race ./...
 ```
 
-Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). Development builds need platform webview prerequisites; release installers and distribution clearance remain G10 work.
+Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The Linux workflow now assembles an amd64 private playtest `.deb` and uploads it as a CI artifact after native smoke succeeds. See [Kali package instructions](docs/KALI_PACKAGE.md). This is a private test package, not a commercial release; final licensing and distribution clearance remain G10 work.
 
 ## Marlowe and character intelligence
 
@@ -51,7 +51,7 @@ The G07/G08 campaign commit `8d6b201` passed:
 - [Foundation run 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340): Go tests, vet, desktop checks and Linux race tests; Linux, Windows and macOS.
 - [Native runtime run 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218): native builds, dependency audits and smoke checks; Linux, Windows and macOS.
 
-These runs verify the selected campaign's engineering paths and native build/runtime checks. The current G05 and localization foundation follow-up is pending its own PR checks. These campaign runs do not close G06 visual or human-playtest acceptance, G05 character quality, G09 release quality or G10 distribution rights.
+These runs verify the selected campaign's engineering paths and native build/runtime checks. G05 source interview and locale-persistence foundations passed Foundation run [48990925772](https://github.com/andreipath26/CYPHER/actions/runs/48990925772) and native runtime run [48990925840](https://github.com/andreipath26/CYPHER/actions/runs/48990925840) at `e7135ca`. The new private Debian package pipeline is pending CI. These engineering runs do not close G06 visual or human-playtest acceptance, G05 character quality, G09 release quality or G10 distribution rights.
 
 ## Documentation
 

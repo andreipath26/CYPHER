@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
       - working-directory: native
         run: python ../tools/audit_native_dependencies.py --help
       - working-directory: native
@@ -106,6 +106,15 @@ jobs:
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
           grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log
+      - if: runner.os == 'Linux'
+        working-directory: native
+        run: bash ../tools/package_deb.sh cypher ../dist
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypher-game-deb-amd64
+          path: dist/*.deb*
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: success()
         with:

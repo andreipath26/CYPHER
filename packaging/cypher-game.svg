@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#101820"/>
+  <path d="M24 64a40 40 0 0 1 80 0" fill="none" stroke="#56d6c1" stroke-width="4" opacity=".8"/>
+  <path d="M34 64a30 30 0 0 1 60 0" fill="none" stroke="#56d6c1" stroke-width="3" opacity=".65"/>
+  <path d="M45 64a19 19 0 0 1 38 0" fill="none" stroke="#56d6c1" stroke-width="2" opacity=".5"/>
+  <path d="M64 64 94 37" fill="none" stroke="#f2bd6d" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="7" fill="#f2bd6d"/>
+  <path d="M28 91h72" stroke="#d7e4ea" stroke-width="2" opacity=".65"/>
+  <text x="64" y="108" text-anchor="middle" fill="#d7e4ea" font-family="sans-serif" font-size="13" font-weight="700" letter-spacing="3">CYPHER</text>
+</svg>
