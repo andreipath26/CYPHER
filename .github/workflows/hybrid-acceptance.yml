@@ -2,7 +2,7 @@ name: G05 full hybrid acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, codex/finish-g07-g08-campaign]
     paths:
       - '.github/workflows/hybrid-acceptance.yml'
       - 'cmd/hybrid-eval/**'
