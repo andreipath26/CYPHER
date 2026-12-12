@@ -59,7 +59,7 @@ func appsAction(s *State,a Action)(string,error){
   if a.Target!="bureau@bureau.example"||len(a.Path)>256||len(a.Text)>8192{return "",fmt.Errorf("only the local Bureau address is available")}
   x.Draft=LocalMail{To:a.Target,Subject:a.Path,Body:a.Text,Folder:"Drafts"};return "Draft saved.",nil
  case "mail.send":
-  if !a.Enabled||x.Draft.To!="bureau@bureau.example"||strings.TrimSpace(x.Draft.Subject)==""||strings.TrimSpace(x.Draft.Body)==""||len(x.Mail)>=64{return "",fmt.Errorf("complete draft, capacity and confirmation required")}
+  if !a.Enabled||x.Draft.To!="bureau@bureau.example"||strings.TrimSpace(x.Draft.Subject)==""||strings.TrimSpace(x.Draft.Body)==""||len(x.Mail)>=64-missionMailReserve(*s){return "",fmt.Errorf("complete draft, capacity and confirmation required; operational mail slots are reserved")}
   m:=x.Draft;m.ID=a.ID;m.From="operative@bureau.example";m.Folder="Sent";m.Read=true;x.Mail=append(x.Mail,m);x.Draft=LocalMail{Folder:"Drafts"};return "Message filed in simulated Sent folder. No external delivery.",nil
  case "browser.search":
   if len(a.Text)>256{return "",fmt.Errorf("query too long")};q:=strings.ToLower(a.Text);var out []Site;for _,base:=range localSites{site,_:=worldSite(*s,base.Address);if strings.Contains(strings.ToLower(site.Address+" "+site.Title+" "+site.Body),q){out=append(out,site)}};b,_:=json.Marshal(out);return string(b),nil

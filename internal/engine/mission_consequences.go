@@ -34,10 +34,10 @@ func missionOutcome(s *State){
  m:=s.Mission
  line,body:="",""
  switch m.Outcome{
- case "handed-real":line="You compared the records before making the decision. Good. Now we have to consider what that authorization means.";body="Document delivered with independent provenance established. Retain the supporting record chain. A further assessment will be issued separately."
+ case "handed-real":line="You compared the records before making the decision. Good. Now we have to consider what that authorization means.";body="Document delivered after comparison of both versions. Retain the supporting records. A further assessment will be issued separately.";if missionRoute(*s)!=""{body="Document delivered with independent provenance established. Retain the supporting record chain. A further assessment will be issued separately."}
  case "sent-decoy":line="You've chosen to send the other version. I hope that was deliberate. Keep your reasoning and the original record.";body="Catalog copy delivered following comparison of both documents. Preserve the originals and your rationale. The delivery decision cannot be reversed."
  case "leaked":line="That was not the agreed recipient. We cannot recall a released document. Keep the custody record intact.";body="The selected record was released outside the assigned Bureau channel. Disclosure is irreversible. Retain the evidence and note the confidentiality consequence."
- case "gambled":line="You delivered a record before establishing its independent provenance. Next time, make the decision on evidence rather than instinct.";body="Delivery occurred without a fully established independent provenance route. Preserve what was observed and document the outstanding corroboration."
+ case "gambled":line="You delivered a record before comparing both versions. Next time, make the decision on evidence rather than instinct.";body="Delivery occurred without comparison of both versions. Preserve what was observed and document the outstanding corroboration."
  }
  if line!=""&&ensureMarlowe(s).Proactive{marloweEvent(s,"mission-outcome",[]string{line},true)}
  if s.Apps!=nil&&len(s.Apps.Mail)<64{found:=false;for _,v:=range s.Apps.Mail{if v.ID=="m01-debrief"{found=true}};if !found{s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"m01-debrief",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"VIOLETTA — operational debrief",Body:body,Folder:"Inbox"})}}

@@ -33,9 +33,10 @@ func validateMissionClosure(a ArchivedCase,known map[string]ArchivedArtifact,sea
  if v.Status=="FAILED"{if v.Outcome!=""||v.Recoveries!=1||!validMissionSetback(&MissionState{FailureReason:v.Reason,ElapsedMS:v.ElapsedMS,Heat:v.Heat}){return fmt.Errorf("invalid failed closure")};return nil}
  if v.Status!="COMPLETED"||v.Reason!=""||v.Heat>=3||v.ElapsedMS>=monacoBudget{return fmt.Errorf("invalid completed closure")}
  first:=known["document-a"].ID!="";second:=known["document-b"].ID!=""
+ // Older gambled closures may have both documents but no sealed route.
  route:=sealed["M01C"]&&sealed["M01D"]||sealed["M01E"]&&sealed["M01F"]
  switch v.Outcome{
- case "handed-real":if !first||!second||!route{return fmt.Errorf("missing completed provenance")}
+ case "handed-real":if !first||!second{return fmt.Errorf("missing completed comparison")}
  case "sent-decoy":if !first||!second{return fmt.Errorf("missing comparison")}
  case "leaked":if !first{return fmt.Errorf("missing released record")}
  case "gambled":if !first||second&&route{return fmt.Errorf("invalid gamble")}

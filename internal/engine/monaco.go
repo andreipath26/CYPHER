@@ -47,7 +47,7 @@ func missionChoice(s State,choice string)(string,error){
  m,c:=s.Mission,s.Investigation
  if m==nil||m.Status!="ACTIVE"||c==nil||c.ID!=monacoID{return "",fmt.Errorf("active Monaco contract required")}
  switch choice{
- case "send-a":if !c.Reads["document-a"]{return "",fmt.Errorf("read the selected document first")};if c.Reads["document-b"]&&missionRoute(s)!=""{return "handed-real",nil};return "gambled",nil
+ case "send-a":if !c.Reads["document-a"]{return "",fmt.Errorf("read the selected document first")};if c.Reads["document-b"]{return "handed-real",nil};return "gambled",nil
  case "send-b":if !c.Reads["document-a"]||!c.Reads["document-b"]{return "",fmt.Errorf("compare both documents before deliberately sending the catalog copy")};return "sent-decoy",nil
  case "leak-a":if !c.Reads["document-a"]{return "",fmt.Errorf("read the selected document first")};return "leaked",nil
  }
@@ -101,6 +101,6 @@ func validateMission(s State)error{
 func invalidateMission(s *State){if m:=s.Mission;m!=nil&&m.Pending!=""&&m.Pending!=missionToken(*s,m.Choice){m.Pending="";m.Choice=""}}
 func missionSessionBoundary(s *State){if s.Mission!=nil{s.Mission.Pending="";s.Mission.Choice=""}}
 func missionDebrief(s State)string{
- m:=s.Mission;if m==nil{return ""};switch m.Outcome{case "handed-real":return "The selected archive was supported by an independent route.";case "sent-decoy":return "You deliberately delivered the catalog copy after comparing both records.";case "leaked":return "You released the selected archive outside the Bureau channel.";case "gambled":return "The original was delivered before independent provenance was fully established."}
+ m:=s.Mission;if m==nil{return ""};switch m.Outcome{case "handed-real":if missionRoute(s)==""{return "The original was delivered after comparing both versions; independent provenance remains incomplete."};return "The selected archive was supported by an independent route.";case "sent-decoy":return "You deliberately delivered the catalog copy after comparing both records.";case "leaked":return "You released the selected archive outside the Bureau channel.";case "gambled":return "The original was delivered before independent provenance was fully established."}
  if m.Status=="RECOVERY"||m.Status=="FAILED"{return "Viewing interrupted: "+m.FailureReason+". Previously read records and seals remain intact. "+coverageDebrief(s)};return strings.TrimSpace("Independent provenance route: "+missionRoute(s))
 }
