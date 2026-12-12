@@ -50,3 +50,6 @@ G05: versioned character bible and persona packs; contextual event reactions; de
 
 ## Expanded arc and compatible handlers
 Develop professional rapport in Acts I–II, personal history and controlled revelations in III–IV, tension and technical partnership in V–VI, and ending-dependent reactions in VII. Author mission-specific assistance and casual callbacks across all 55 operations. Retain availability and memory after the campaign, including the walk outcome without forced Bureau affiliation. Alternate handler packs have isolated persona, memory and permitted narrative knowledge in compatible modded campaigns; canonical Marlowe remains unchanged in stock play. See CAMPAIGN.md and ADDONS.md.
+
+## Sandbox behavior
+Support concurrent contract prioritization, optional training, fictional technical failures, recovery, independent cases and post-campaign careers. Marlowe may propose authorized investigations and challenge player-authored hypotheses, but never chooses for the player or accesses hidden records. Preserve personality, memory and availability across faction choices. See PLATFORM_SANDBOX.md.

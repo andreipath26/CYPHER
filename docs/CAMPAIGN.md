@@ -105,3 +105,6 @@ Post-Arctic retain OS, contacts, case archive, consequences and Marlowe. Walk cl
 
 ## Delivery sequence
 G06: M01/S01–S04 vertical slice. G07a: M02–M08/S05–S08. G07b: M09–M16/S09–S16. G08a: M17–M25/S17–S23. G08b: M26–M30/S24–S25, final endings and renewable contracts. These are milestones within existing gates. G09: every mission tested, every canonical ending, 24 original anchor combinations plus all reachable material expanded branches (exhaustive where tractable; documented coverage for large state spaces), optional-content independence, 100+ seeded recurring-contract tests, long-save migration and actual human playtime. No implementation gate closed on planning.
+
+## Sandbox integration
+All 55 authored operations retain their IDs and anchor outcomes. Integrate independently discovered cases, fictional source credibility, faction consequences, optional consequence-driven recoveries and concurrent optional/career contracts; main-story order remains authored. Provide a skippable in-world training route, meaningful fictional internet exploration per act, and distinct post-ending career entry points. Additional recovery and recurring cases are supplemental, not a reduction of the 55-operation baseline. See PLATFORM_SANDBOX.md.

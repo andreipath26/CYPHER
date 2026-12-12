@@ -50,3 +50,6 @@ G05 must compare rules-only and hybrid prototypes against a frozen, human-review
 
 ## Character and technical specialist
 The mandatory [Marlowe character bible](MARLOWE_CHARACTER.md) defines the Q-inspired but original technical-handler persona, event reactions, software delivery, diagnosis, relationship arc and acceptance criteria. These requirements extend the sustained conversation architecture without changing the terminal-only communication contract or narrative authority.
+
+## Proactive authorized intelligence review
+Marlowe may identify contradictions in already-discovered authorized records, suggest optional cases, discuss fictional news, recall unfinished topics and announce authored utilities. Use bounded read-only projections and validated events; formal intelligence via Secure Mail, live dialogue terminal-only. No autonomous evidence verification, mission completion, execution, installation, external action or hidden-fact access. Respect mute and pacing. Remain available in all career paths. See PLATFORM_SANDBOX.md.
