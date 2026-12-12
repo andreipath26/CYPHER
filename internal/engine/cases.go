@@ -74,16 +74,40 @@ func proofAction(s *State,a Action)(string,error){
  case "whaxon.proof.verify":if a.Text!=d.Proof.Digest{return "",fmt.Errorf("composite digest mismatch")};if c.Proof==a.Text{return "Proof already accepted.",nil};c.Proof=a.Text;c.Pending="";addAudit(c,"proof","composite");return "Composite proof accepted.",nil}
  return "",fmt.Errorf("unknown proof action")
 }
-type ArchivedCase struct{ ID,Attempt,Report,Digest string }
+type ArchivedCase struct{ ID,Attempt,Report,Digest string; Artifacts []ArchivedArtifact `json:",omitempty"`; Seals []Seal `json:",omitempty"`; Manifest string `json:",omitempty"` }
+type ArchivedArtifact struct{ ID,Origin,Path,Text,SHA256 string }
 func archiveCase(s *State)error{
  c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
  if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
  text:=report(*s);if c.Submitted!=caseDigest([]byte(c.Attempt+"\n"+text)){return fmt.Errorf("invalid archived report")}
- for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}};s.CaseArchive=append(s.CaseArchive,ArchivedCase{c.ID,c.Attempt,text,c.Submitted})
+ for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}};a:=ArchivedCase{ID:c.ID,Attempt:c.Attempt,Report:text,Digest:c.Submitted,Seals:append([]Seal{},c.Seals...)};for _,v:=range caseSources(c){if c.Reads[v.ID]{a.Artifacts=append(a.Artifacts,ArchivedArtifact{v.ID,v.Origin,v.Path,v.Text,caseDigest([]byte(v.Text))})}};a.Manifest=archiveManifest(a);s.CaseArchive=append(s.CaseArchive,a)
  d,_:=caseDef(c.ID);for k:=range s.Files{if k==d.Root||strings.HasPrefix(k,d.Root+"/"){delete(s.Files,k)}};if s.CWD==d.Root||strings.HasPrefix(s.CWD,d.Root+"/"){s.CWD=Home}
  redactVolumeReceipts(s);return nil
 }
-func validateArchive(s State)error{total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report)};if total>192<<10{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")};seen:=map[string]bool{};for _,a:=range s.CaseArchive{_,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true};return nil}
+func archiveManifest(a ArchivedCase)string{a.Manifest="";b,_:=json.Marshal(a);return caseDigest(b)}
+func validateArchive(s State)error{
+ total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report);for _,a:=range v.Artifacts{total+=len(a.Text)}};if total>4<<20{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")}
+ seen:=map[string]bool{}
+ for _,a:=range s.CaseArchive{
+  d,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true
+  // Older development saves retained only the report. Never fabricate missing artifacts.
+  if a.Manifest==""&&len(a.Artifacts)==0&&len(a.Seals)==0{continue}
+  if a.Manifest!=archiveManifest(a)||len(a.Artifacts)>len(d.Sources)||len(a.Seals)>len(d.Sources){return fmt.Errorf("invalid archive manifest")}
+  known:=map[string]ArchivedArtifact{};for _,v:=range a.Artifacts{var expected CaseSource;for _,x:=range d.Sources{if x.ID==v.ID{expected=x;break}};if expected.ID==""||known[v.ID].ID!=""||v.Origin!=expected.Origin||v.Path!=expected.Path||v.Text!=expected.Text||v.SHA256!=caseDigest([]byte(v.Text)){return fmt.Errorf("invalid archived artifact")};known[v.ID]=v}
+  prev:=strings.Repeat("0",64);sealed:=map[string]bool{};for i,v:=range a.Seals{r:=v.Record;var spec CaseSource;for _,x:=range d.Sources{if x.Finding==r.Finding{spec=x;break}};if spec.ID==""||spec.Verdict!="VERIFIED"||sealed[r.Finding]||known[spec.ID].ID==""||r.Artifact!=spec.ID||r.ArtifactSHA256!=known[spec.ID].SHA256||r.Verdict!="VERIFIED"||r.Attempt!=a.Attempt||r.Sequence!=i+1||r.Previous!=prev||recordDigest(r)!=v.Digest{return fmt.Errorf("invalid archived evidence chain")};for _,id:=range spec.Requires{if known[id].ID==""{return fmt.Errorf("missing archived corroboration")}};sealed[r.Finding]=true;prev=v.Digest}
+  for _,x:=range d.Sources{if x.Required&&!sealed[x.Finding]{return fmt.Errorf("archived coverage incomplete")}}
+ }
+ return nil
+}
+type ArchiveSummary struct{ID,Attempt,Digest string;Artifacts []PublicSource}
+func archiveSummaries(s State)[]ArchiveSummary{out:=[]ArchiveSummary{};for _,a:=range s.CaseArchive{v:=ArchiveSummary{ID:a.ID,Attempt:a.Attempt,Digest:a.Digest};for _,r:=range a.Artifacts{v.Artifacts=append(v.Artifacts,PublicSource{ID:r.ID,Path:r.Path,Read:true,Origin:r.Origin})};out=append(out,v)};return out}
+func archivedSource(s State,attempt,id string)(ArchivedArtifact,error){for _,a:=range s.CaseArchive{if a.Attempt==attempt{for _,v:=range a.Artifacts{if v.ID==id{return v,nil}}}};return ArchivedArtifact{},fmt.Errorf("unknown archived source")}
+func archivedProof(s State,a Action)(string,error){
+ // Source selectors use ATTEMPT/ARTIFACT; this is not a host or virtual path.
+ split:=func(v string)(ArchivedArtifact,error){p:=strings.Split(v,"/");if len(p)!=2||!validID(p[0])||!validID(p[1]){return ArchivedArtifact{},fmt.Errorf("expected attempt/artifact")};return archivedSource(s,p[0],p[1])}
+ first,e:=split(a.Path);if e!=nil{return "",e};second,e:=split(a.Target);if e!=nil{return "",e};if first.Origin==second.Origin||first.SHA256==""||second.SHA256==""{return "",fmt.Errorf("independent archived sources required")}
+ return caseDigest([]byte(first.Text+second.Text)),nil
+}
 type ReportScore struct{ Accuracy,Completeness,Provenance,Objectivity,Confidentiality,Reasoning int; Feedback []string }
 func rubric(s State)ReportScore{
  c:=s.Investigation;r:=ReportScore{Confidentiality:100,Feedback:[]string{"Confidentiality: report uses scoped fictional records; free-text hypotheses are not checked for factual truth."}};d,_:=caseDef(c.ID);total,correct,required,sealed:=0,0,0,0

@@ -102,7 +102,7 @@ func photo(s *State,a Action)(string,error){
  for _,prefix:=range []string{"data:image/png;base64,","data:image/jpeg;base64,"}{if strings.HasPrefix(n.Text,prefix){
   raw,e:=base64.StdEncoding.Strict().DecodeString(strings.TrimPrefix(n.Text,prefix));if e!=nil||len(raw)>150000{return "",fmt.Errorf("invalid image payload")}
   cfg,format,e:=image.DecodeConfig(bytes.NewReader(raw));if e!=nil||cfg.Width<1||cfg.Height<1||cfg.Width>2048||cfg.Height>2048||format!="png"&&format!="jpeg"||!strings.HasPrefix(prefix,"data:image/"+format+";"){return "",fmt.Errorf("invalid image format or dimensions")}
-  if _,_,e=image.Decode(bytes.NewReader(raw));e!=nil{return "",fmt.Errorf("damaged image")};return n.Text,nil
+  if _,_,e=image.Decode(bytes.NewReader(raw));e!=nil{return "",fmt.Errorf("damaged image")};observe(s,p,n);return n.Text,nil
  }}
  return "",fmt.Errorf("supported virtual image format: PNG or JPEG")
 }

@@ -16,9 +16,9 @@ func utility(s *State,a Action)(string,error){
  p,e:=Resolve(s.CWD,a.Path);if e!=nil{return "",e};n,e:=Read(*s,p);if e!=nil{return "",e}
  switch a.Kind{
  case "file.head","file.tail":
-  if n.Directory||a.Number<1||a.Number>1000{return "",fmt.Errorf("expected file and line count 1–1000")};observe(s,p,n)
+  if n.Directory||a.Number<1||a.Number>1000{return "",fmt.Errorf("expected file and line count 1–1000")}
   lines:=strings.Split(n.Text,"\n");if len(lines)>1&&lines[len(lines)-1]==""{lines=lines[:len(lines)-1]}
-  if len(lines)>a.Number{if a.Kind=="file.head"{lines=lines[:a.Number]}else{lines=lines[len(lines)-a.Number:]}}
+  if len(lines)<=a.Number{observe(s,p,n)};if len(lines)>a.Number{if a.Kind=="file.head"{lines=lines[:a.Number]}else{lines=lines[len(lines)-a.Number:]}}
   out:=strings.Join(lines,"\n");if len(out)>maxAnalysisOutput{return "",fmt.Errorf("output too large; use a smaller line count")};return out,nil
  case "file.tree","file.du":
   if n.Directory{if _,e=List(*s,p);e!=nil{return "",e}}

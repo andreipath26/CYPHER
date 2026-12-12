@@ -1161,6 +1161,107 @@
           "Digest": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
+          },
+          "Artifacts": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ID",
+                "Origin",
+                "Path",
+                "Text",
+                "SHA256"
+              ],
+              "properties": {
+                "ID": {
+                  "type": "string"
+                },
+                "Origin": {
+                  "type": "string"
+                },
+                "Path": {
+                  "type": "string"
+                },
+                "Text": {
+                  "type": "string",
+                  "maxLength": 262144
+                },
+                "SHA256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "Seals": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "Record": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "Artifact": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "ArtifactSHA256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "Finding": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "Verdict": {
+                      "const": "VERIFIED"
+                    },
+                    "Attempt": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "Sequence": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "Previous": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "required": [
+                    "Artifact",
+                    "ArtifactSHA256",
+                    "Finding",
+                    "Verdict",
+                    "Attempt",
+                    "Sequence",
+                    "Previous"
+                  ]
+                },
+                "Digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "Record",
+                "Digest"
+              ]
+            },
+            "maxItems": 32
+          },
+          "Manifest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
           }
         }
       }

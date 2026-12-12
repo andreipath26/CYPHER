@@ -95,7 +95,9 @@ func validateInvestigation(s State)error{
 }
 func investigate(s *State,a Action)(string,error){
  if a.Kind=="whaxon.catalog"{return caseJSON([]CaseSummary{{labID,"Provenance training assessment"},{proofID,"Composite provenance training"}}),nil}
- if a.Kind=="whaxon.archive"{return caseJSON(s.CaseArchive),nil}
+ if a.Kind=="whaxon.archive"{return caseJSON(archiveSummaries(*s)),nil}
+ if a.Kind=="whaxon.archive.artifact"{v,e:=archivedSource(*s,a.Path,a.Target);if e!=nil{return "",e};return v.Text,nil}
+ if a.Kind=="whaxon.archive.proof"{return archivedProof(*s,a)}
  if a.Kind=="whaxon.archive.read"{for _,v:=range s.CaseArchive{if v.Attempt==a.Target{return v.Report,nil}};return "",fmt.Errorf("unknown archive entry")}
  if a.Kind=="whaxon.export"{if !a.Enabled||s.Investigation==nil||s.Investigation.Submitted==""{return "",fmt.Errorf("submitted report and explicit export confirmation required")};p,e:=Resolve(s.CWD,a.Path);if e!=nil||!strings.HasPrefix(p,Home+"/Evidence/"){return "",fmt.Errorf("export to virtual Evidence directory")};return apply(s,Action{Kind:"file.create",ID:a.ID,Path:p,Text:report(*s)})}
  if a.Kind=="whaxon.start"{
