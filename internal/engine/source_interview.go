@@ -9,6 +9,7 @@ const (
 	interviewMeaning
 	interviewCorroboration
 	interviewMotive
+	interviewCounterEvidence
 )
 
 func classifySourceInterview(question string) sourceInterviewIntent {
@@ -20,6 +21,9 @@ func classifySourceInterview(question string) sourceInterviewIntent {
 			}
 		}
 		return false
+	}
+	if contains("what would change your mind", "what would convince you", "what evidence would convince you", "what else would you need", "what would make this stronger", "what would challenge this", "what would contradict this", "what would disprove this") {
+		return interviewCounterEvidence
 	}
 	if contains("motive", "intent", "why") {
 		return interviewMotive
@@ -59,6 +63,8 @@ func interpretObservedSource(contactID string, source CaseSource, question strin
 	switch contactID {
 	case "vance":
 		switch intent {
+		case interviewCounterEvidence:
+			return "This " + origin + " record gives one account: " + observation + " To change my assessment, I would need a separately held source with its own custody trail that tests the same point. A duplicate or a theory about motive would not be enough. This is not a verified finding."
 		case interviewMotive:
 			return "The observed " + origin + " record says: " + observation + " That describes a recorded event; motive is a separate inference, and this copy alone doesn't establish it. This is not a verified finding."
 		case interviewMeaning:
@@ -70,6 +76,8 @@ func interpretObservedSource(contactID string, source CaseSource, question strin
 		}
 	case "shaw":
 		switch intent {
+		case interviewCounterEvidence:
+			return "The " + origin + " entry says: " + observation + " Bring me a genuinely independent original and its provenance so we can compare dates and wording. Another copy of this entry only repeats the same account. This is not a verified finding."
 		case interviewMotive:
 			return "The " + origin + " entry says: " + observation + " That's the record of an event, not an answer about anybody's motive. Don't let a tidy explanation outrun the paperwork. This is not a verified finding."
 		case interviewMeaning:
@@ -81,6 +89,8 @@ func interpretObservedSource(contactID string, source CaseSource, question strin
 		}
 	case "ruiz":
 		switch intent {
+		case interviewCounterEvidence:
+			return "The " + origin + " copy records: " + observation + " I would look for a separately sourced ledger, receipt, or custody record that bears on that claim, and keep both provenance trails. A second copy from the same origin would not change the assessment. This is not a verified finding."
 		case interviewMotive:
 			return "The " + origin + " record is attributed to its stated source and says: " + observation + " It doesn't identify a person's motive. Keep that question separate from the documented event. This is not a verified finding."
 		case interviewMeaning:

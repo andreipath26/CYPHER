@@ -58,6 +58,7 @@ footer{height:22px;font-size:11px;background:#131d25}
 @media(max-width:850px){header #workstation-state{display:none}header #tasks{min-width:30px}.mail-split{grid-template-columns:1fr}.mail-message-list{border-right:0;border-bottom:1px solid #43515a;padding-bottom:5px}.file-columns{grid-template-columns:minmax(90px,2fr) minmax(40px,1fr) 50px 35px;gap:4px}}
 
 button:disabled{opacity:.55;cursor:not-allowed}#mission-live{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
 /* Preserve the workstation styling while making text usable with CJK,
    Cyrillic, combining accents, and longer translated labels. The browser

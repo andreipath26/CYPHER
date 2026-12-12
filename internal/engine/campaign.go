@@ -132,7 +132,7 @@ func campaignAction(s *State,a Action)(string,error){
 }
 func validateCampaign(s State)error {
 	c:=s.Campaign;if c==nil{return nil}
-	if c.Status!="ACTIVE"&&c.Status!="COMPLETE"||c.NextIndex<0||c.NextIndex>len(campaignMainOperations())||len(c.Records)>32||c.Flags==nil{return fmt.Errorf("invalid campaign state")}
+	if c.Status!="ACTIVE"&&c.Status!="COMPLETE"||c.NextIndex<0||c.NextIndex>len(campaignMainOperations())||len(c.Records)>MaxArchivedCases||c.Flags==nil{return fmt.Errorf("invalid campaign state")}
 	main:=campaignMainOperations();expected:=0;seen:=map[string]bool{};lastMain:=-1;finalSeen:=false;finalOutcome:=""
 	for _,r:=range c.Records {
 		if !validID(r.Attempt)||seen[r.Attempt]||r.Status!="COMPLETED"&&r.Status!="FAILED"{return fmt.Errorf("invalid campaign record")};seen[r.Attempt]=true
@@ -175,7 +175,7 @@ func campaignNext(s *State) (string,error) {
 	main:=campaignMainOperations()
 	if c.NextIndex>=len(main) { return "",fmt.Errorf("the campaign has reached its final operation") }
 	op:=main[c.NextIndex]
-	if len(s.CaseArchive)>=32 { return "",fmt.Errorf("case archive full") }
+	if len(s.CaseArchive)>=MaxArchivedCases { return "",fmt.Errorf("case archive full") }
 	if err:=issueCampaignOperation(s,op,false); err!=nil { return "",err }
 	return fmt.Sprintf("Campaign contract issued: %s (%s). Read its Secure Mail briefing before accepting.",op.Title,op.Location),nil
 }
@@ -214,9 +214,9 @@ func campaignContext(c *CampaignState,next string) string {
 	// briefing. The callback is authored per choice and derived from the
 	// immutable campaign record, so saves remain the source of truth and no
 	// generated dialogue can invent or mutate a consequence.
-	if len(c.Records)>0 {
-		r:=c.Records[len(c.Records)-1]
-		if r.Status=="COMPLETED" { if note:=campaignCallback(r); note!="" { out=append(out,"Prior operation callback: "+note) } }
+	for i:=len(c.Records)-1;i>=0;i-- {
+		r:=c.Records[i]
+		if r.Status=="COMPLETED" { if note:=campaignCallback(r); note!="" { out=append(out,"Prior operation callback: "+note) }; break }
 	}
 	if next=="m30-arctic-station" && c.Flags["pryce-betrayal"]!="" { out=append(out,"Earlier verified records establish the reason to question Pryce; the station confession still requires independent corroboration.") }
 	if next=="m25-insurance-policy" && c.Flags["vance-disclosure"]!="" { out=append(out,"The independent review establishes that Vance's earlier operation had prior authorization, but the signatory remains sealed. Do not assign the decision to anyone without a released record.") }
@@ -457,7 +457,7 @@ func campaignAnswer(s State,q string)(string,bool) {
 }
 func archiveCampaignOperation(s *State,op campaignOperationSpec) error {
 	m,c:=s.Mission,s.Investigation;if m==nil||c==nil||c.ID!=op.ID||c.Attempt!=m.Attempt{return fmt.Errorf("operation investigation does not match")}
-	if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")};for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("operation already archived")}}
+	if len(s.CaseArchive)>=MaxArchivedCases{return fmt.Errorf("case archive full")};for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("operation already archived")}}
 	if checkChain(*s)!=nil{return fmt.Errorf("evidence chain invalid")}
 	route:=campaignRoute(*s,op);if m.Status=="COMPLETED"&&route==""{return fmt.Errorf("completed operation requires a sealed independent route")}
 	var b strings.Builder;fmt.Fprintf(&b,"%s / OPERATION CLOSURE\nStatus: %s\nOutcome: %s\nRoute: %s\nReason: %s\n",op.Title,m.Status,m.Outcome,route,m.FailureReason)

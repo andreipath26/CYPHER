@@ -6,17 +6,19 @@ The native candidate workflow builds and smoke-checks the application on Linux, 
 
 The package is an unreleased playtest build, not a commercial release or a grant to redistribute CYPHER. The repository and CI artifact are public. It currently targets Debian-family amd64 systems with GTK 3 and WebKitGTK 4.1. The installer uses the host package manager to resolve those system libraries.
 
-## Verified artifact
+## Current package plan
 
-Native runtime run [48993783221](https://github.com/andreipath26/CYPHER/actions/runs/48993783221) built the amd64 package at commit `ce470ee`; download the `cypher-game-deb-amd64` artifact from that run. The `.deb` version is `0.7.3~alpha1+ce470ee`. Its verified SHA-256 is:
+The earlier artifact from native runtime run [48993783221](https://github.com/andreipath26/CYPHER/actions/runs/48993783221) at `ce470ee` is an intermediate engineering build, not the planned first player test package. Its historical SHA-256 was:
 
 ```text
 867584488b171d5a5fe895dff7cf88d859b429415cd50300107b147730f27231
 ```
 
+Do not treat that artifact as the final engineering candidate. The final playtest package will be built from the reviewed branch head after all implementation work and candidate CI have completed. The selected candidate branch is PR [#1](https://github.com/andreipath26/CYPHER/pull/1); its latest commit and CI state are recorded in [implementation status](IMPLEMENTATION_STATUS.md).
+
 ## Build from a manually dispatched native CI checkout
 
-After all code work is complete, manually dispatch the native candidate workflow on the final branch. The Linux job builds, smoke-checks and packages the same commit:
+After all code work and candidate CI are complete, manually dispatch the native candidate workflow on the final branch. The Linux job builds, smoke-checks and packages the same commit:
 
 ```sh
 bash tools/package_deb.sh native/cypher dist
@@ -38,6 +40,6 @@ Launch **CYPHER OS** from the desktop application menu or run `cypher` in a term
 sudo apt remove cypher-game
 ```
 
-## Remaining release work
+## Owner testing and release work
 
-This package path proves build and assembly, not clean-machine compatibility on every Kali release or final G10 clearance. The owner should install this artifact for the first real-player pass; later public distribution still requires the separate G10 rights, asset, notices, and platform release review.
+The remaining owner step after the engineering candidate is ready is to install the newly dispatched package on the target Kali system and perform the first real-player pass. This repository workflow has no authenticated manual-dispatch session in the current environment, so the final package cannot be generated until the owner signs in to GitHub and dispatches it. Installation does not establish clean-machine compatibility for every Kali release or G10 clearance. Public distribution still requires the separate rights, asset, notices, and platform release review.

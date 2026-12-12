@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import stat
 import sys
@@ -45,42 +46,67 @@ def exact_fields(value: dict[str, Any], required: set[str], label: str, optional
 
 
 def safe_name(name: str, *, is_dir: bool = False) -> str:
-    if not name or "\\" in name or name.startswith("/"):
+    if not name or "\\" in name or name.startswith("/") or re.match(r"^[A-Za-z]:", name):
         fail(f"unsafe content path: {name!r}")
     path = PurePosixPath(name)
     if any(part in ("", ".", "..") for part in path.parts) or path.as_posix() != name:
         fail(f"unsafe content path: {name!r}")
+    if any(part.endswith((".", " ")) or part.split(".", 1)[0].upper() in {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))} for part in path.parts):
+        fail(f"non-portable content path: {name!r}")
     if not is_dir and Path(name).suffix.lower() not in ALLOWED_SUFFIXES:
         fail(f"only JSON and plain-text payloads are supported: {name}")
     return name
 
 
 def read_directory(root: Path) -> dict[str, bytes]:
-    if not root.is_dir():
+    try:
+        root_mode = root.lstat().st_mode
+    except OSError as exc:
+        fail(f"cannot inspect package directory: {exc}")
+    if not stat.S_ISDIR(root_mode):
         fail(f"not a directory: {root}")
     result: dict[str, bytes] = {}
+    normalized_names: set[str] = set()
     total = 0
-    entries = sorted(root.rglob("*"))
-    if len(entries) > MAX_ENTRIES:
-        fail(f"directory contains more than {MAX_ENTRIES} entries")
-    for path in entries:
-        mode = path.lstat().st_mode
-        if stat.S_ISLNK(mode):
-            fail(f"symlink is forbidden: {path.relative_to(root)}")
-        if stat.S_ISDIR(mode):
-            continue
-        if not stat.S_ISREG(mode):
-            fail(f"non-regular file is forbidden: {path.relative_to(root)}")
-        name = safe_name(path.relative_to(root).as_posix())
-        if name == "manifest.json":
-            continue
-        size = path.stat().st_size
-        if size > MAX_FILE_BYTES:
-            fail(f"file exceeds {MAX_FILE_BYTES} bytes: {name}")
-        total += size
-        if total > MAX_TOTAL_BYTES:
-            fail(f"package exceeds {MAX_TOTAL_BYTES} uncompressed bytes")
-        result[name] = path.read_bytes()
+    # Walk incrementally so an oversized directory cannot allocate an
+    # unbounded path list before the entry cap is enforced.
+    entries_seen = 0
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            with os.scandir(directory) as children:
+                for child in children:
+                    entries_seen += 1
+                    if entries_seen > MAX_ENTRIES:
+                        fail(f"directory contains more than {MAX_ENTRIES} entries")
+                    path = Path(child.path)
+                    mode = path.lstat().st_mode
+                    if stat.S_ISLNK(mode):
+                        fail(f"symlink is forbidden: {path.relative_to(root)}")
+                    if stat.S_ISDIR(mode):
+                        pending.append(path)
+                        continue
+                    if not stat.S_ISREG(mode):
+                        fail(f"non-regular file is forbidden: {path.relative_to(root)}")
+                    name = safe_name(path.relative_to(root).as_posix())
+                    normalized = name.casefold()
+                    if normalized in normalized_names:
+                        fail(f"case-insensitive duplicate content path: {name}")
+                    normalized_names.add(normalized)
+                    if normalized == "manifest.json" and name != "manifest.json":
+                        fail("manifest path must use exact lowercase spelling")
+                    if name == "manifest.json":
+                        continue
+                    size = path.stat().st_size
+                    if size > MAX_FILE_BYTES:
+                        fail(f"file exceeds {MAX_FILE_BYTES} bytes: {name}")
+                    total += size
+                    if total > MAX_TOTAL_BYTES:
+                        fail(f"package exceeds {MAX_TOTAL_BYTES} uncompressed bytes")
+                    result[name] = path.read_bytes()
+        except OSError as exc:
+            fail(f"cannot safely walk package directory: {exc}")
     return result
 
 
@@ -97,11 +123,18 @@ def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
         if len(infos) > MAX_ENTRIES:
             fail(f"archive contains more than {MAX_ENTRIES} entries")
         result: dict[str, bytes] = {}
+        normalized_names: set[str] = set()
         total = 0
         manifest: bytes | None = None
         for info in infos:
             is_dir = info.is_dir()
             name = safe_name(info.filename[:-1] if is_dir and info.filename.endswith("/") else info.filename, is_dir=is_dir)
+            normalized = name.casefold()
+            if normalized in normalized_names:
+                fail(f"case-insensitive duplicate archive entry: {name}")
+            normalized_names.add(normalized)
+            if normalized == "manifest.json" and name != "manifest.json":
+                fail("manifest path must use exact lowercase spelling")
             if info.is_dir():
                 continue
             if name in result or name == "manifest.json" and manifest is not None:
@@ -110,6 +143,8 @@ def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
             file_type = stat.S_IFMT(mode)
             if file_type not in (0, stat.S_IFREG):
                 fail(f"non-regular archive entry is forbidden: {name}")
+            if mode & (stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH | stat.S_ISUID | stat.S_ISGID | stat.S_ISVTX):
+                fail(f"executable or special permission bits are forbidden: {name}")
             if info.file_size > MAX_FILE_BYTES:
                 fail(f"file exceeds {MAX_FILE_BYTES} bytes: {name}")
             try:
@@ -143,7 +178,7 @@ def read_archive(path: Path) -> tuple[bytes, dict[str, bytes]]:
 def parse_json(data: bytes, label: str) -> dict[str, Any]:
     try:
         value = json.loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as exc:
         fail(f"{label} is not valid UTF-8 JSON: {exc}")
     if not isinstance(value, dict):
         fail(f"{label} must contain a JSON object")
@@ -158,7 +193,7 @@ def check_manifest(manifest: dict[str, Any], files: dict[str, bytes], api_versio
         fail("manifest is missing fields: " + ", ".join(sorted(missing)))
     if extra:
         fail("manifest has unsupported fields: " + ", ".join(sorted(extra)))
-    if manifest["schema_version"] != 1:
+    if type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1:
         fail("unsupported manifest schema_version")
     package_id = manifest["id"]
     if not isinstance(package_id, str) or not PACKAGE_ID.fullmatch(package_id):
@@ -199,8 +234,13 @@ def check_manifest(manifest: dict[str, Any], files: dict[str, bytes], api_versio
     if not isinstance(declared, dict) or not declared:
         fail("content_files must be a non-empty path-to-SHA-256 object")
     declared_names = set()
+    normalized_declared: set[str] = set()
     for name, digest in declared.items():
         safe_name(name)
+        normalized = name.casefold()
+        if normalized in normalized_declared:
+            fail(f"case-insensitive duplicate content path: {name}")
+        normalized_declared.add(normalized)
         if name == "manifest.json":
             fail("manifest.json cannot declare itself as payload")
         if not isinstance(digest, str) or not SHA256.fullmatch(digest):
@@ -232,7 +272,7 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if payload is None or payload.get("id") != manifest["id"]:
             fail("skin package needs skin.json with an id matching the manifest")
         exact_fields(payload, {"schema_version", "id", "title", "tokens", "typography", "assets"}, "skin payload")
-        if payload["schema_version"] != 1 or not isinstance(payload["title"], str) or not payload["title"]:
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1 or not isinstance(payload["title"], str) or not payload["title"]:
             fail("skin payload metadata is invalid")
         if payload.get("assets") != []:
             fail("reference skin assets must be empty; imported assets are not enabled")
@@ -256,7 +296,7 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if payload is None or payload.get("id") != manifest["id"]:
             fail("app-tool package needs app.json with an id matching the manifest")
         exact_fields(payload, {"schema_version", "id", "title", "description", "screens", "actions"}, "app payload")
-        if payload["schema_version"] != 1 or not isinstance(payload["screens"], list) or not payload["screens"]:
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1 or not isinstance(payload["screens"], list) or not payload["screens"]:
             fail("app payload metadata is invalid")
         if len(payload["screens"]) > 32:
             fail("app payload exceeds the 32-screen limit")
@@ -289,7 +329,7 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if payload is None or payload.get("id") != manifest["id"]:
             fail("alternate-handler package needs handler.json with a matching id")
         exact_fields(payload, {"schema_version", "id", "name", "summary", "compatibility", "persona", "knowledge_policy", "memory", "rules", "executable"}, "handler payload")
-        if payload["schema_version"] != 1 or not isinstance(payload["rules"], list):
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1 or not isinstance(payload["rules"], list):
             fail("handler payload metadata is invalid")
         if len(payload["rules"]) > 128:
             fail("handler payload exceeds the 128-rule limit")
@@ -319,7 +359,7 @@ def check_payload(pack_type: str, manifest: dict[str, Any], files: dict[str, byt
         if payload is None:
             fail("campaign package needs campaign.json")
         exact_fields(payload, {"schema_version", "campaign_id", "title", "description", "start_mission", "missions", "edges", "endings"}, "campaign payload")
-        if payload["schema_version"] != 1 or not isinstance(payload["edges"], list):
+        if type(payload["schema_version"]) is not int or payload["schema_version"] != 1 or not isinstance(payload["edges"], list):
             fail("campaign payload metadata is invalid")
         if len(payload["edges"]) > 512:
             fail("campaign exceeds the 512-edge limit")

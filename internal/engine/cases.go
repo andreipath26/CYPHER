@@ -2,6 +2,9 @@ package engine
 
 import("bytes";"io";"fmt";"strings";"path";"encoding/json";"sort";"unicode/utf8")
 
+const MaxArchivedCases = 128
+const MaxArchiveBytes = 4 << 20
+
 // Trusted, versioned authoring contract. No player-supplied definitions enter the reducer.
 type CaseSource struct {
  ID, Host, Path, Text, Finding, Observation, Origin, Verdict string
@@ -82,7 +85,7 @@ type ArchivedCase struct{ ID,Attempt,Report,Digest string; Closure *MissionClosu
 type ArchivedArtifact struct{ ID,Origin,Path,Text,SHA256 string }
 func archiveCase(s *State)error{
  c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
- if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
+ if len(s.CaseArchive)>=MaxArchivedCases{return fmt.Errorf("case archive full")}
  text:=report(*s);if c.Submitted!=caseDigest([]byte(c.Attempt+"\n"+text)){return fmt.Errorf("invalid archived report")}
  for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}};a:=ArchivedCase{ID:c.ID,Attempt:c.Attempt,Report:text,Digest:c.Submitted,Seals:append([]Seal{},c.Seals...)};for _,v:=range caseSources(c){if c.Reads[v.ID]{a.Artifacts=append(a.Artifacts,ArchivedArtifact{v.ID,v.Origin,v.Path,v.Text,caseDigest([]byte(v.Text))})}};a.Manifest=archiveManifest(a);s.CaseArchive=append(s.CaseArchive,a)
  d,_:=caseDef(c.ID);for k:=range s.Files{if k==d.Root||strings.HasPrefix(k,d.Root+"/"){delete(s.Files,k)}};if s.CWD==d.Root||strings.HasPrefix(s.CWD,d.Root+"/"){s.CWD=Home}
@@ -90,7 +93,7 @@ func archiveCase(s *State)error{
 }
 func archiveManifest(a ArchivedCase)string{a.Manifest="";b,_:=json.Marshal(a);return caseDigest(b)}
 func validateArchive(s State)error{
- total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report);for _,a:=range v.Artifacts{total+=len(a.Text)}};if total>4<<20{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")}
+ total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report);for _,a:=range v.Artifacts{total+=len(a.Text)}};if total>MaxArchiveBytes{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>MaxArchivedCases{return fmt.Errorf("archive limit")}
  seen:=map[string]bool{}
  for _,a:=range s.CaseArchive{
   d,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true

@@ -11,7 +11,7 @@ type MissionClosure struct {
 func closeMonacoArchive(s *State)error{
  m,c:=s.Mission,s.Investigation
  if m==nil||c==nil||c.ID!=monacoID||c.Attempt!=m.Attempt||m.Status!="COMPLETED"&&m.Status!="FAILED"{return fmt.Errorf("terminal Monaco contract required")}
- if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
+ if len(s.CaseArchive)>=MaxArchivedCases{return fmt.Errorf("case archive full")}
  if err:=checkChain(*s);err!=nil{return err}
  for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}}
  var b strings.Builder
