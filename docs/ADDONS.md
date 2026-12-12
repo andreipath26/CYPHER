@@ -19,3 +19,6 @@ G02: extension registry, namespaces, save manifest and capability interfaces. G0
 
 ## Native creator tools and SDK
 Development Studio, Mission Creator and Handler Studio provide local declarative authoring, validation, preview, isolated headless tests and package export. Ship functional tools with the v1.0 SDK; future advanced visual editing and curated repositories remain optional expansions. Require permission checks, no executable extensions, bounded content, versioned schemas, stable examples and modded save isolation. New universes can reuse OS/World/Intelligence/SDK logical interfaces without changing stock canon. See PLATFORM_SANDBOX.md.
+
+## Edition and perspective compatibility
+Support edition metadata, period-specific fictional technology/app catalogs, skins, alternate perspectives and handler/world/campaign packs with pinned dependencies and isolated saves. Reference era pack validates compatibility before v1.0; complete 1995/2005/2040 campaigns are future expansions. No arbitrary executable plugins. See DEEP_SIMULATION.md.

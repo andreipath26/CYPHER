@@ -53,3 +53,6 @@ The mandatory [Marlowe character bible](MARLOWE_CHARACTER.md) defines the Q-insp
 
 ## Proactive authorized intelligence review
 Marlowe may identify contradictions in already-discovered authorized records, suggest optional cases, discuss fictional news, recall unfinished topics and announce authored utilities. Use bounded read-only projections and validated events; formal intelligence via Secure Mail, live dialogue terminal-only. No autonomous evidence verification, mission completion, execution, installation, external action or hidden-fact access. Respect mute and pacing. Remain available in all career paths. See PLATFORM_SANDBOX.md.
+
+## Deep simulation interactions
+Marlowe can discuss fictional software releases, media, economy and recoverable technical incidents; offer permitted report feedback and challenge hypotheses without revealing answers. Selected other NPCs use separately scoped interview context and persona; no sharing of private memory or hidden facts. Historical perspective mode uses distinct knowledge/time snapshots and preserves the main handler's canon. See DEEP_SIMULATION.md.

@@ -108,3 +108,6 @@ G06: M01/S01–S04 vertical slice. G07a: M02–M08/S05–S08. G07b: M09–M16/S0
 
 ## Sandbox integration
 All 55 authored operations retain their IDs and anchor outcomes. Integrate independently discovered cases, fictional source credibility, faction consequences, optional consequence-driven recoveries and concurrent optional/career contracts; main-story order remains authored. Provide a skippable in-world training route, meaningful fictional internet exploration per act, and distinct post-ending career entry points. Additional recovery and recurring cases are supplemental, not a reduction of the 55-operation baseline. See PLATFORM_SANDBOX.md.
+
+## Deep simulation integration
+Preserve all 55 authored operations. Populate substantive interviews, independently evolving NPCs, synthetic reconnaissance, news broadcasts, client quality feedback and optional technical incidents across acts. After Arctic, unlock ending-aware museum and at least one isolated playable historical perspective; retain canonical choices. Interconnected director extends renewable contracts without modifying authored ground truth. Additional historical editions are future expansions. See DEEP_SIMULATION.md.

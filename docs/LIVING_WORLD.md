@@ -18,3 +18,6 @@ G02 persistent clock/event infrastructure and state versioning; G03 search, cale
 
 ## Operative sandbox and internet expansion
 [PLATFORM_SANDBOX.md](PLATFORM_SANDBOX.md) adds fictional counterintelligence, cover identities, informants, intelligence marketplace, independent investigations, concurrent contracts, unreliable sources, dynamic opposition, faction careers and persistent favors/promises/reputation. Expand the offline internet with news, corporate sites, forums, public registries, authorized restricted networks and historical archives; hundreds of sites are a phased long-term goal. Failure/recovery, optional training, adaptive audio and ending-aware careers must preserve mandatory clue paths and the immutable ending. No real targets or external actions.
+
+## Independent people, institutions and media
+Implement character schedules, scoped knowledge, evolving careers and relationships, fictional hidden communities, software vendors, detailed operational economy, interactive fictional news, recoverable workstation incidents and interconnected procedural cases as specified in DEEP_SIMULATION.md. Persist events and authored truth across revisits and saves. No real-world services or data.
