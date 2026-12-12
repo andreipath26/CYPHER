@@ -34,3 +34,6 @@ schemas/mission.schema.json and schemas/world-state.schema.json define initial s
 
 ## Marlowe conversation subsystem
 Add internal/dialogue for restricted AIML parsing, indexed pattern/that/topic matching, bounded template evaluation and social memory. Narrative authority projects permitted facts and selects critical responses; dialogue has no direct mutation or tool access. Terminal-only live delivery; formal mail artifacts via validated narrative events. See [Marlowe design](MARLOWE.md).
+
+### Sustained conversation runtime
+Add a separate bounded dialogue worker (in-process or isolated local runtime chosen after benchmark), persona and memory stores, streaming text events, cancellation, and lexical/semantic retrieval. Evaluate compact quantized local inference during G05. No network, tools or direct state mutation; only permitted fact projections. Persist actual generated utterances for replay. Context compaction and disk-backed transcript storage support long sessions without growing prompt/RAM without bound. Required model assets are part of offline distribution; rules-only fallback is not accepted as full-quality production mode unless it passes the sustained-dialogue gate. See MARLOWE.md.
