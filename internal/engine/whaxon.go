@@ -72,7 +72,7 @@ func coverage(s State)bool{
 func report(s State)string{
  c:=s.Investigation;var b strings.Builder
  d,_:=caseDef(c.ID);if c.ID==labID{b.WriteString("WHAXON / TRAINING PROVENANCE\nScope: "+labRoot+"\n")}else{b.WriteString("WHAXON / "+d.Title+"\nScope: "+d.Root+"\n")}
- for _,d:=range caseSources(c){if f,ok:=c.Findings[d.Finding];ok{fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation)}else{fmt.Fprintf(&b,"%s: not observed\n",d.Finding)}}
+ for _,d:=range caseSources(c){if f,ok:=c.Findings[d.Finding];ok{fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation);if c.ID!=labID{fmt.Fprintf(&b,"  Source: %s (%s) %s\n",d.ID,d.Origin,d.Path)}}else{fmt.Fprintf(&b,"%s: not observed\n",d.Finding)}}
  for _,r:=range c.Seals{fmt.Fprintf(&b,"Seal %d: %s %s\n",r.Record.Sequence,r.Record.Finding,r.Digest)}
  if c.Hypothesis!=""{b.WriteString("Player hypothesis (unverified): "+c.Hypothesis+"\n")}
  for _,d:=range caseSources(c){if relation,ok:=c.Links[d.Finding];ok{fmt.Fprintf(&b,"Player link: %s %s\n",d.Finding,relation)}}

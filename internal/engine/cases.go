@@ -1,6 +1,6 @@
 package engine
 
-import("fmt";"strings";"path";"encoding/json";"sort";"unicode/utf8")
+import("bytes";"io";"fmt";"strings";"path";"encoding/json";"sort";"unicode/utf8")
 
 // Trusted, versioned authoring contract. No player-supplied definitions enter the reducer.
 type CaseSource struct {
@@ -44,12 +44,12 @@ func validateDefinition(d CaseDefinition)error{
  hosts:=map[string]CaseHost{};for _,h:=range d.Hosts{if !validID(h.ID)||!strings.HasSuffix(h.ID,".example")||h.Name==""||hosts[h.ID].ID!=""{return fmt.Errorf("invalid host")};hosts[h.ID]=h}
  for _,h:=range d.Hosts{seen:=map[string]bool{};for _,v:=range h.Links{if v==h.ID||hosts[v].ID==""||seen[v]{return fmt.Errorf("invalid host edge")};seen[v]=true}}
  sources:=map[string]CaseSource{};findings:=map[string]bool{};paths:=map[string]bool{};required:=0
- for _,s:=range d.Sources{if !validID(s.ID)||!validID(s.Finding)||!validID(s.Origin)||sources[s.ID].ID!=""||findings[s.Finding]||paths[s.Path]||path.Dir(s.Path)!=d.Root||!hosts[s.Host].Allowed||s.Text==""||len(s.Text)>MaxFile||!utf8.ValidString(s.Text)||s.Observation==""||len(s.Observation)>1024{return fmt.Errorf("invalid source")}
+ for _,s:=range d.Sources{if !validID(s.ID)||!validID(s.Finding)||!validID(s.Origin)||sources[s.ID].ID!=""||findings[s.Finding]||paths[s.Path]||path.Dir(s.Path)!=d.Root||path.Clean(s.Path)!=s.Path||!hosts[s.Host].Allowed||s.Text==""||len(s.Text)>MaxFile||!utf8.ValidString(s.Text)||s.Observation==""||len(s.Observation)>1024{return fmt.Errorf("invalid source")}
  switch s.Verdict{case "VERIFIED","REFUTED","INCONCLUSIVE":default:return fmt.Errorf("invalid verdict")};if s.Required{if s.Verdict!="VERIFIED"{return fmt.Errorf("required source not verifiable")};required++}
  sources[s.ID]=s;findings[s.Finding]=true;paths[s.Path]=true}
- if required<2{return fmt.Errorf("insufficient required sources")}
+ if required<2{return fmt.Errorf("insufficient required sources")};origins:=map[string]bool{};for _,s:=range d.Sources{if s.Required{origins[s.Origin]=true}};if len(origins)<2{return fmt.Errorf("required sources not independent")}
  for _,s:=range d.Sources{independent:=false;seen:=map[string]bool{};for _,id:=range s.Requires{x,ok:=sources[id];if !ok||seen[id]{return fmt.Errorf("unknown or repeated prerequisite")};seen[id]=true;if x.Origin!=s.Origin&&x.ID!=s.ID{independent=true}};if !independent{return fmt.Errorf("no independent corroboration for %s",s.ID)}}
- if d.Proof!=nil{a,b:=sources[d.Proof.First],sources[d.Proof.Second];if a.ID==""||b.ID==""||a.ID==b.ID||a.Origin==b.Origin||d.Proof.Digest!=caseDigest([]byte(a.Text+b.Text)){return fmt.Errorf("invalid composite proof")}}
+ if d.Proof!=nil{a,b:=sources[d.Proof.First],sources[d.Proof.Second];if a.ID==""||b.ID==""||a.ID==b.ID||!a.Required||!b.Required||a.Origin==b.Origin||d.Proof.Digest!=caseDigest([]byte(a.Text+b.Text)){return fmt.Errorf("invalid composite proof")}}
  return nil
 }
 func seedCase(s *State,d CaseDefinition){s.Files[d.Root]=Node{Directory:true,Owner:"root",Mode:0755};for _,a:=range d.Sources{s.Files[a.Path]=Node{Owner:"root",Mode:0444,Text:a.Text}}}
@@ -98,3 +98,21 @@ func caseTimeline(c *Investigation)string{var b strings.Builder;for _,a:=range c
 func caseIndex(c *Investigation,q string)string{q=strings.ToLower(q);var out []PublicSource;for _,a:=range publicNetwork(c).Sources{if strings.Contains(strings.ToLower(a.Path+" "+a.Host+" "+a.Origin),q){out=append(out,a)}};sort.Slice(out,func(i,j int)bool{return out[i].Path<out[j].Path});return caseJSON(out)}
 
 func hostSources(c *Investigation,host string)[]PublicSource{out:=[]PublicSource{};for _,s:=range publicNetwork(c).Sources{if s.Host==host{out=append(out,s)}};return out}
+
+// DecodeCaseDefinition is an authoring-time contract, not an import endpoint.
+// All nested objects reject duplicate or case-variant keys and unknown fields.
+func DecodeCaseDefinition(raw []byte)(CaseDefinition,error){
+ var d CaseDefinition
+ if len(raw)==0||len(raw)>2<<20{return d,fmt.Errorf("case definition size")}
+ decoder:=json.NewDecoder(bytes.NewReader(raw));decoder.UseNumber()
+ var visit func(int)error
+ visit=func(depth int)error{
+  if depth>16{return fmt.Errorf("case nesting limit")};t,e:=decoder.Token();if e!=nil{return e}
+  switch t{case json.Delim('{'):seen:=map[string]bool{};for decoder.More(){k,e:=decoder.Token();if e!=nil{return e};name,ok:=k.(string);if !ok{return fmt.Errorf("invalid key")};name=strings.ToLower(name);if seen[name]{return fmt.Errorf("duplicate field")};seen[name]=true;if e=visit(depth+1);e!=nil{return e}};_,e=decoder.Token();return e
+  case json.Delim('['):for decoder.More(){if e=visit(depth+1);e!=nil{return e}};_,e=decoder.Token();return e}
+  return nil
+ }
+ if e:=visit(0);e!=nil{return d,e};if _,e:=decoder.Token();e!=io.EOF{return d,fmt.Errorf("trailing data")}
+ decoder=json.NewDecoder(bytes.NewReader(raw));decoder.DisallowUnknownFields();if e:=decoder.Decode(&d);e!=nil{return d,e}
+ return d,validateDefinition(d)
+}

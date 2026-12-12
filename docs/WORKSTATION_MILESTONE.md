@@ -49,3 +49,5 @@ Implementation commit `5dc090b464195a0033dfa679868af0012dfa464e`: [Foundation 48
 G04 generic case tranche: versioned authored definitions, validated hosts/sources/independence, second non-campaign composite proof fixture, refuted verdict, report rubric, network/index/timeline actions, archive and scope isolation. CI pending. GUI integration follows.
 
 G04 UI/media tranche: scope and clickable authorized host graph/list, indexed records, evidence cards with drag/drop and accessible relation selectors, proof generator/verifier, archive, report export, six-dimension rubric and timeline. Synthetic training image and PCM audio with transcripts and timestamp annotations; real story media deferred to content milestones. All state changes are shared Go actions. CI pending.
+
+G04 final integration tranche: strict authoring decoder/schema, independent source constraints, source citation in new case reports, proof artifact selectors, case UI cache isolation and native smoke covering network scope, findings/sealing, board, proof, image/audio annotations, report preview and terminal submission. Final CI pending.

@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CYPHER authored investigation definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ID",
+    "Title",
+    "Root",
+    "Conclusion",
+    "Version",
+    "Hosts",
+    "Sources",
+    "Proof"
+  ],
+  "properties": {
+    "ID": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "Title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "Root": {
+      "type": "string",
+      "pattern": "^/opt/bureau/"
+    },
+    "Conclusion": {
+      "type": "string",
+      "maxLength": 2048
+    },
+    "Version": {
+      "const": 1
+    },
+    "Hosts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ID",
+          "Name",
+          "Allowed",
+          "Links"
+        ],
+        "properties": {
+          "ID": {
+            "type": "string",
+            "pattern": "\\.example$"
+          },
+          "Name": {
+            "type": "string"
+          },
+          "Allowed": {
+            "type": "boolean"
+          },
+          "Links": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16
+          }
+        }
+      }
+    },
+    "Sources": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ID",
+          "Host",
+          "Path",
+          "Text",
+          "Finding",
+          "Observation",
+          "Origin",
+          "Verdict",
+          "Requires",
+          "Required"
+        ],
+        "properties": {
+          "ID": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "Host": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "Path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "Text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144
+          },
+          "Finding": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "Observation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "Origin": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "Verdict": {
+            "enum": [
+              "VERIFIED",
+              "REFUTED",
+              "INCONCLUSIVE"
+            ]
+          },
+          "Requires": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "Required": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "Proof": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "First",
+            "Second",
+            "Digest"
+          ],
+          "properties": {
+            "First": {
+              "type": "string"
+            },
+            "Second": {
+              "type": "string"
+            },
+            "Digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
