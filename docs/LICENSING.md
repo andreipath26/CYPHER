@@ -15,3 +15,5 @@ The approved desktop PNG is retained as a design reference, not a bundled game a
 
 ## Release checklist
 Owner-approved source/asset license policy; final per-platform module/OS dependency notices; source obligations if applicable; complete asset/model/voice register; rights and trademarks check; distribution terms; approved release packages. No commercial release until all items are satisfied.
+
+Native module and checksum files are committed from matching macOS/Windows CI output; lock changes require explicit review. Build-time inventory is not final distribution clearance.

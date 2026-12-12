@@ -15,3 +15,5 @@ G02 implementation acceptance matrix: [G02_ACCEPTANCE.md](G02_ACCEPTANCE.md). Ea
 G03 CLOSED (launch-scope engineering). Foundation 48921295615 and Native runtime 48921295702 passed on implementation 9222db70f85f83465ab864664b2efa5d03a774ac. See [G03_ACCEPTANCE.md](G03_ACCEPTANCE.md) for tested scope and outstanding downstream requirements.
 
 G01: Wails selected on passing three-platform native execution and Foundation runs at f843a1b. [Foundation acceptance](G01_ACCEPTANCE.md). Dependency inventory and lock evidence added to native CI; owner licensing approval remains an explicit open requirement. No unapproved public license grant.
+
+G01 dependency lock captured from successful Windows/macOS jobs in 48927111510. Locked-build verification pending. Owner license approval remains open.

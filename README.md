@@ -13,3 +13,5 @@ Development: virtual workstation and native applications implemented; G02 and G0
 ## Technical foundations
 
 [Architecture](docs/ARCHITECTURE.md) · [Game rules](docs/GAME_RULES.md) · [Gate ledger](docs/GATES.md) · [Desktop interaction proof](prototype/desktop/README.md). See [workstation milestone](docs/WORKSTATION_MILESTONE.md) for running the headless engine and native candidate. See [G01 acceptance](docs/G01_ACCEPTANCE.md) and [rights policy](docs/LICENSING.md) for foundation evidence and remaining owner licensing decision.
+
+Native dependencies are pinned in `native/go.mod` and `native/go.sum`; CI records dependency and binary evidence. Use the root Go module for headless tests and the native module for the platform build.

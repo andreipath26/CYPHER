@@ -4,3 +4,9 @@
 *.test
 *.exe
 .coverage
+
+/native/dependency-evidence/
+/native/locked-inputs.json
+/native/cypher
+/native/native-smoke*.log
+/native/native-smoke*.err

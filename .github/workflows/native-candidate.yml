@@ -24,28 +24,32 @@ jobs:
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
       - working-directory: native
-        run: go mod tidy
+        run: python ../tools/audit_native_dependencies.py --help
+      - working-directory: native
+        run: python -c "import hashlib,pathlib,json; p=pathlib.Path('.'); pathlib.Path('locked-inputs.json').write_text(json.dumps({n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ('go.mod','go.sum')}))"
       - working-directory: native
         run: go mod download all
       - working-directory: native
         run: go mod verify
       - if: runner.os == 'Linux'
         working-directory: native
-        run: go build -tags production,desktop,webkit2_41 -o cypher .
+        run: go build -mod=readonly -tags production,desktop,webkit2_41 -o cypher .
       - if: runner.os == 'Windows'
         working-directory: native
-        run: go build -tags production,desktop -o cypher.exe .
+        run: go build -mod=readonly -tags production,desktop -o cypher.exe .
       - if: runner.os == 'macOS'
         working-directory: native
         env:
           CGO_LDFLAGS: '-framework UniformTypeIdentifiers'
-        run: go build -tags production,desktop -o cypher .
+        run: go build -mod=readonly -tags production,desktop -o cypher .
       - if: runner.os != 'Windows'
         working-directory: native
         run: python ../tools/audit_native_dependencies.py --out dependency-evidence --binary cypher
       - if: runner.os == 'Windows'
         working-directory: native
         run: python ../tools/audit_native_dependencies.py --out dependency-evidence --binary cypher.exe
+      - working-directory: native
+        run: python -c "import hashlib,pathlib,json; p=pathlib.Path('.'); expected=json.loads((p/'locked-inputs.json').read_text()); assert all(hashlib.sha256((p/n).read_bytes()).hexdigest()==v for n,v in expected.items()), 'native lockfiles changed'"
       - uses: actions/upload-artifact@v4
         with:
           name: cypher-native-dependencies-${{ matrix.os }}

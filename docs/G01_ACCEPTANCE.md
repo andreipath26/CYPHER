@@ -10,3 +10,6 @@ Commit f843a1bd7b03d010452580d21e8586e9ee25d5d9 (2026-12-12).
 
 ## Remaining checks
 Native dependency inventory and lockfile capture added to CI; final commit-pinned evidence required. Verified Wails direct license retained. Owner approval of distribution model/source and asset licensing remains outstanding (see LICENSING.md). G01 engineering can be accepted independently, but the original full G01 gate must not be declared closed until its rights decision is approved. G06 visual reference reproduction and G09/G10 human/performance/distribution tests remain separate.
+
+## Dependency lock capture
+The macOS and Windows jobs from native workflow 48927111510 passed and emitted identical resolved go.mod/go.sum content. Both reported CYPHER_NATIVE_DEPENDENCY_INVENTORY_OK 112 modules; 0 without root notices. The exact captured files are now committed, including native Go 1.25 minimum and Wails v2.17.0. CI now builds with -mod=readonly, verifies downloaded modules, and fails if lock inputs change. The new locked-build workflow must pass before final engineering sign-off. The module inventory is broader than the linked binary; no claim that all collected modules ship, or that notice presence is legal clearance.

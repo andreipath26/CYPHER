@@ -40,3 +40,5 @@ G03 tranche C: read-only document viewer and filter, file associations and direc
 G03 CLOSED (launch-scope engineering). Foundation 48921295615 and Native runtime 48921295702 passed on implementation 9222db70f85f83465ab864664b2efa5d03a774ac. See [G03_ACCEPTANCE.md](G03_ACCEPTANCE.md) for tested scope and outstanding downstream requirements.
 
 G01 update: Wails selected, native execution proven on all three targets (48921519292); Foundation 48921519307 passed. Dependency inventory/lock evidence added to CI. See G01_ACCEPTANCE.md and LICENSING.md for remaining rights approval.
+
+G01 lockfiles captured from CI, committed without manually reconstructing checksums. Native build now uses go build -mod=readonly and verifies that lockfiles do not change. Historical go mod tidy instructions apply only to deliberate dependency updates.
