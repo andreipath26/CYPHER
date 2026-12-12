@@ -138,7 +138,7 @@
           "Minimized"
         ]
       },
-      "maxProperties": 11
+      "maxProperties": 12
     },
     "Files": {
       "type": "object",
@@ -884,6 +884,223 @@
         "BrowserIndex",
         "Bookmarks",
         "Chat"
+      ],
+      "additionalProperties": false
+    },
+    "Addons": {
+      "type": "object",
+      "properties": {
+        "Installed": {
+          "type": "object",
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "Current": {
+                "type": "object",
+                "properties": {
+                  "Manifest": {
+                    "type": "object",
+                    "properties": {
+                      "ID": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "Version": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "Author": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "License": {
+                        "type": "string",
+                        "maxLength": 128
+                      },
+                      "Description": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "API": {
+                        "const": 1
+                      },
+                      "Kind": {
+                        "const": "theme"
+                      },
+                      "PayloadSHA256": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "ID",
+                      "Version",
+                      "Author",
+                      "License",
+                      "Description",
+                      "API",
+                      "Kind",
+                      "PayloadSHA256"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "Skin": {
+                    "type": "object",
+                    "properties": {
+                      "Background": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "Panel": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "Accent": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "Foreground": {
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      }
+                    },
+                    "required": [
+                      "Background",
+                      "Panel",
+                      "Accent",
+                      "Foreground"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "Digest": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "Manifest",
+                  "Skin",
+                  "Digest"
+                ],
+                "additionalProperties": false
+              },
+              "Previous": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "Manifest": {
+                        "type": "object",
+                        "properties": {
+                          "ID": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "Version": {
+                            "type": "string",
+                            "maxLength": 32
+                          },
+                          "Author": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "License": {
+                            "type": "string",
+                            "maxLength": 128
+                          },
+                          "Description": {
+                            "type": "string",
+                            "maxLength": 1024
+                          },
+                          "API": {
+                            "const": 1
+                          },
+                          "Kind": {
+                            "const": "theme"
+                          },
+                          "PayloadSHA256": {
+                            "type": "string",
+                            "pattern": "^[a-f0-9]{64}$"
+                          }
+                        },
+                        "required": [
+                          "ID",
+                          "Version",
+                          "Author",
+                          "License",
+                          "Description",
+                          "API",
+                          "Kind",
+                          "PayloadSHA256"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "Skin": {
+                        "type": "object",
+                        "properties": {
+                          "Background": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "Panel": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "Accent": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          },
+                          "Foreground": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$"
+                          }
+                        },
+                        "required": [
+                          "Background",
+                          "Panel",
+                          "Accent",
+                          "Foreground"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "Digest": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "Manifest",
+                      "Skin",
+                      "Digest"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "Enabled": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "Current",
+              "Previous",
+              "Enabled"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "Active": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "Installed",
+        "Active"
       ],
       "additionalProperties": false
     }

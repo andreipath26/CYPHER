@@ -58,6 +58,7 @@ func apply(s *State,a Action)(string,error){
  case "extension.list","extension.pin","extension.unpin":return extensionAction(s,a)
  case "volume.lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;if volumePath(s.CWD){s.CWD=Home}
  case "volume.unlock":if !a.Enabled{return "",fmt.Errorf("explicit virtual unlock required")};s.System.VolumeLocked=false
+ case "addon.inspect","addon.install","addon.list","addon.activate","addon.disable","addon.remove","addon.rollback","addon.stock":return addonAction(s,a)
  case "photo.open":return photo(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
  case "terminal.exec":return terminal(s,a)

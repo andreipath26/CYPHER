@@ -22,3 +22,5 @@ Development Studio, Mission Creator and Handler Studio provide local declarative
 
 ## Edition and perspective compatibility
 Support edition metadata, period-specific fictional technology/app catalogs, skins, alternate perspectives and handler/world/campaign packs with pinned dependencies and isolated saves. Reference era pack validates compatibility before v1.0; complete 1995/2005/2040 campaigns are future expansions. No arbitrary executable plugins. See DEEP_SIMULATION.md.
+
+Initial implementation: see [G03 local theme packages](G03_PACKAGES.md). Other pack types and dependency resolution remain planned.
