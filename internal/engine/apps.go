@@ -62,7 +62,7 @@ func appsAction(s *State,a Action)(string,error){
   if !a.Enabled||x.Draft.To!="bureau@bureau.example"||strings.TrimSpace(x.Draft.Subject)==""||strings.TrimSpace(x.Draft.Body)==""||len(x.Mail)>=64{return "",fmt.Errorf("complete draft, capacity and confirmation required")}
   m:=x.Draft;m.ID=a.ID;m.From="operative@bureau.example";m.Folder="Sent";m.Read=true;x.Mail=append(x.Mail,m);x.Draft=LocalMail{Folder:"Drafts"};return "Message filed in simulated Sent folder. No external delivery.",nil
  case "browser.search":
-  if len(a.Text)>256{return "",fmt.Errorf("query too long")};q:=strings.ToLower(a.Text);var out []Site;for _,site:=range localSites{if strings.Contains(strings.ToLower(site.Address+" "+site.Title+" "+site.Body),q){out=append(out,site)}};b,_:=json.Marshal(out);return string(b),nil
+  if len(a.Text)>256{return "",fmt.Errorf("query too long")};q:=strings.ToLower(a.Text);var out []Site;for _,base:=range localSites{site,_:=worldSite(*s,base.Address);if strings.Contains(strings.ToLower(site.Address+" "+site.Title+" "+site.Body),q){out=append(out,site)}};b,_:=json.Marshal(out);return string(b),nil
  case "browser.go":
   if _,ok:=siteByAddress(a.Target);!ok{return "",fmt.Errorf("address not in offline site registry")}
   h:=append([]string{},x.BrowserHistory[:x.BrowserIndex+1]...);h=append(h,a.Target);if len(h)>64{h=h[len(h)-64:]};x.BrowserHistory=h;x.BrowserIndex=len(h)-1
@@ -78,7 +78,7 @@ func appsAction(s *State,a Action)(string,error){
   if !a.Enabled{return "",fmt.Errorf("confirmation required")};x.Chat=[]ChatTurn{};s.Marlowe=newMarlowe(*s);return "",nil
  default:return "",fmt.Errorf("unknown application action")
  }
- page,_:=siteByAddress(x.BrowserHistory[x.BrowserIndex]);b,_:=json.Marshal(page);return string(b),nil
+ page,_:=worldSite(*s,x.BrowserHistory[x.BrowserIndex]);b,_:=json.Marshal(page);return string(b),nil
 }
 const PhotoPath="/opt/bureau/workstation-sample.png"
 func seedPhoto(s *State){

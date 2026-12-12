@@ -133,13 +133,13 @@ func investigate(s *State,a Action)(string,error){
   f,ok:=c.Findings[a.Target];if !ok||f.Verdict!="VERIFIED"{return "",fmt.Errorf("only verified findings may be sealed")}
   if e:=checkChain(*s);e!=nil{return "",e};for _,seal:=range c.Seals{if seal.Record.Finding==f.ID{return seal.Digest,nil}}
   d,_:=caseSource(c,f.ID,true);if !checkArtifact(*s,d){return "",fmt.Errorf("source integrity failure")};prev:=strings.Repeat("0",64);if len(c.Seals)>0{prev=c.Seals[len(c.Seals)-1].Digest}
-  r:=SealRecord{d.ID,caseDigest([]byte(d.Text)),f.ID,f.Verdict,c.Attempt,len(c.Seals)+1,prev};h:=recordDigest(r);c.Seals=append(c.Seals,Seal{r,h});c.Pending="";addAudit(c,"seal",f.ID);return h,nil
+  r:=SealRecord{d.ID,caseDigest([]byte(d.Text)),f.ID,f.Verdict,c.Attempt,len(c.Seals)+1,prev};h:=recordDigest(r);c.Seals=append(c.Seals,Seal{r,h});c.Pending="";addAudit(c,"seal",f.ID);worldProgress(s,"seal");return h,nil
  case "whaxon.hypothesis":
   if len(a.Text)>2048{return "",fmt.Errorf("hypothesis too long")};c.Hypothesis=a.Text;c.Pending="";addAudit(c,"hypothesis","");return "",nil
  case "whaxon.link":
   if _,ok:=c.Findings[a.Target];!ok{return "",fmt.Errorf("finding not observed")};switch a.Text{case "supports","contradicts","context":c.Links[a.Target]=a.Text;case "remove":delete(c.Links,a.Target);default:return "",fmt.Errorf("invalid relation")};c.Pending="";addAudit(c,"link",a.Target);return "",nil
  case "whaxon.report.submit":
-  if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",c.ID);notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
+  if !a.Enabled||c.Pending==""||a.Text!=c.Pending||!coverage(*s)||c.Pending!=reportToken(*s){return "",fmt.Errorf("complete report preview and explicit matching confirmation required")};c.Submitted=c.Pending;c.Pending="";addAudit(c,"submit",c.ID);worldProgress(s,"submit");notice(s,"Training report accepted.");return "Training report submitted. Case archived.",nil
  default:return "",fmt.Errorf("unknown WHAXON action")
  }
 }

@@ -21,6 +21,9 @@ func terminal(s *State,a Action)(string,error){
  cmd:=args[0];args=args[1:];v:=Action{ID:a.ID,Expected:a.Expected}
  exact:=func(n int)bool{return len(args)==n}
  switch cmd{
+ case "world":if exact(1){switch args[0]{case "contacts","calendar","news","ledger","favors":v.Kind="world."+args[0];return apply(s,v)}}
+ case "contact":if len(args)==3&&args[0]=="chat"{v.Kind="contact.chat";v.Target=args[1];v.Text=args[2];return apply(s,v)};if len(args)==5&&args[0]=="interview"&&args[4]=="confirm"{v.Kind="contact.interview";v.Target=args[1];v.Path=args[2];v.Text=args[3];v.Enabled=true;return apply(s,v)};if len(args)==3&&args[0]=="clear"&&args[2]=="confirm"{v.Kind="contact.clear";v.Target=args[1];v.Enabled=true;return apply(s,v)}
+ case "favor":if len(args)==2&&args[0]=="offer"{v.Kind="favor.offer";v.Target=args[1];return apply(s,v)};if len(args)==3&&args[2]=="confirm"{switch args[0]{case "accept","decline","settle":v.Kind="favor."+args[0];v.Target=args[1];v.Enabled=true;return apply(s,v)}}
  case "whaxon":return whaxonCommand(s,a,args)
  case "uname","hostname","uptime","ps","free","df":if !exact(0){break};v.Kind="system.summary";v.Target=cmd;return apply(s,v)
  case "tree","du":if len(args)>1{break};v.Kind="file."+cmd;v.Path=s.CWD;if len(args)==1{v.Path=args[0]};return apply(s,v)
@@ -32,6 +35,7 @@ func terminal(s *State,a Action)(string,error){
   if len(args)==1&&(args[0]=="list"||args[0]=="stock"||args[0]=="example"){v.Kind="addon."+args[0];return apply(s,v)};if len(args)==3&&args[2]=="confirm"&&(args[0]=="activate"||args[0]=="disable"||args[0]=="remove"||args[0]=="rollback"){v.Kind="addon."+args[0];v.Target=args[1];v.Enabled=true;return apply(s,v)}
  case "marlowe":if len(args)==1&&args[0]=="memory"{v.Kind="marlowe.memory";return apply(s,v)};if len(args)==3&&args[0]=="forget"&&args[2]=="confirm"{v.Kind="marlowe.forget";v.Target=args[1];v.Enabled=true;return apply(s,v)};if len(args)==2&&args[0]=="proactive"&&(args[1]=="on"||args[1]=="off"){v.Kind="marlowe.proactive";v.Enabled=args[1]=="on";return apply(s,v)};if len(args)==3&&args[0]=="export"&&args[2]=="confirm"{v.Kind="marlowe.export";v.Path=args[1];v.Enabled=true;return apply(s,v)};if len(args)==0{return "Open the Marlowe tab in Terminal, or type marlowe followed by a message.",nil};v.Kind="marlowe.chat";v.Text=strings.Join(args," ");return apply(s,v)
  case "mail":
+  if len(args)==2&&args[0]=="attachments"{v.Kind="mail.attachment.list";v.Target=args[1];return apply(s,v)};if len(args)==3&&args[0]=="attachment"{v.Kind="mail.attachment.read";v.Target=args[1];v.Path=args[2];return apply(s,v)};if len(args)==4&&args[0]=="save-attachment"&&args[3]=="confirm"{v.Kind="mail.attachment.save";v.Target=args[1];v.Path=args[2];v.Enabled=true;return apply(s,v)}
   if len(args)==1&&args[0]=="list"{v.Kind="mail.list";return apply(s,v)};if len(args)==2&&(args[0]=="read"||args[0]=="archive"){v.Kind="mail."+args[0];v.Target=args[1];return apply(s,v)};if len(args)==4&&args[0]=="draft"{v.Kind="mail.draft";v.Target=args[1];v.Path=args[2];v.Text=args[3];return apply(s,v)};if len(args)==2&&args[0]=="send"&&args[1]=="confirm"{v.Kind="mail.send";v.Enabled=true;return apply(s,v)}
  case "browser":
   if len(args)==1&&(args[0]=="page"||args[0]=="back"||args[0]=="forward"||args[0]=="bookmark"){v.Kind="browser."+args[0];return apply(s,v)};if len(args)==2&&(args[0]=="go"||args[0]=="search"){v.Kind="browser."+args[0];v.Target=args[1];v.Text=args[1];return apply(s,v)}

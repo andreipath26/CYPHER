@@ -138,7 +138,7 @@
           "Minimized"
         ]
       },
-      "maxProperties": 13
+      "maxProperties": 15
     },
     "Files": {
       "type": "object",
@@ -1415,6 +1415,327 @@
         "Tension",
         "Matched",
         "Fallback"
+      ]
+    },
+    "World": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "Version": {
+          "const": 1
+        },
+        "Contacts": {
+          "type": "object",
+          "maxProperties": 3,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "Respect": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "Trust": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "Familiarity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "Tension": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "Debt": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 16
+              },
+              "NextSequence": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Messages": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "Sequence": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "TimeMS": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "Sender": {
+                      "type": "string",
+                      "maxLength": 128
+                    },
+                    "Text": {
+                      "type": "string",
+                      "maxLength": 2048
+                    },
+                    "Source": {
+                      "type": "string",
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "Sequence",
+                    "TimeMS",
+                    "Sender",
+                    "Text",
+                    "Source"
+                  ]
+                },
+                "maxItems": 80
+              }
+            },
+            "required": [
+              "Respect",
+              "Trust",
+              "Familiarity",
+              "Tension",
+              "Debt",
+              "NextSequence",
+              "Messages"
+            ]
+          }
+        },
+        "Events": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Kind": {
+                "enum": [
+                  "reply",
+                  "mail",
+                  "news"
+                ]
+              },
+              "Contact": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Text": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "Due": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ID",
+              "Kind",
+              "Contact",
+              "Text",
+              "Due"
+            ]
+          },
+          "maxItems": 64
+        },
+        "Delivered": {
+          "type": "object",
+          "maxProperties": 2,
+          "additionalProperties": {
+            "const": true
+          }
+        },
+        "Ledger": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Reason": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "Amount": {
+                "type": "integer",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "ID",
+              "Reason",
+              "TimeMS",
+              "Amount"
+            ]
+          },
+          "maxItems": 128
+        },
+        "Balance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "Favors": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Contact": {
+                "const": "ruiz"
+              },
+              "Description": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "Status": {
+                "enum": [
+                  "offered",
+                  "accepted",
+                  "declined",
+                  "settled",
+                  "expired"
+                ]
+              },
+              "Cost": {
+                "const": 50
+              },
+              "Expires": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ID",
+              "Contact",
+              "Description",
+              "Status",
+              "Cost",
+              "Expires"
+            ]
+          },
+          "maxItems": 16
+        },
+        "News": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "ID": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Title": {
+                "type": "string",
+                "maxLength": 128
+              },
+              "Body": {
+                "type": "string",
+                "maxLength": 1024
+              },
+              "TimeMS": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ID",
+              "Title",
+              "Body",
+              "TimeMS"
+            ]
+          },
+          "maxItems": 32
+        },
+        "Attachments": {
+          "type": "object",
+          "maxProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "ID": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "Name": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "Text": {
+                  "type": "string",
+                  "maxLength": 8192
+                },
+                "Digest": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "ID",
+                "Name",
+                "Text",
+                "Digest"
+              ]
+            },
+            "maxItems": 1
+          }
+        }
+      },
+      "required": [
+        "Version",
+        "Contacts",
+        "Events",
+        "Delivered",
+        "Ledger",
+        "Balance",
+        "Favors",
+        "News",
+        "Attachments"
       ]
     }
   },

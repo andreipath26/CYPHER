@@ -8,10 +8,10 @@ type ProfileProvider interface { List()([]string,error); Open(string)(*engine.En
 type Bridge struct{ mu sync.Mutex; e *engine.Engine; ready func(); once sync.Once; profiles ProfileProvider; recovery string; recoveryOnly bool }
 func New(e *engine.Engine,ready func())*Bridge{return &Bridge{e:e,ready:ready}}
 func projection(s engine.State)engine.State{
- s.Receipts=nil;s.Clipboard="";s.Scheduled=nil;for i:=range s.CaseArchive{s.CaseArchive[i].Artifacts=nil;s.CaseArchive[i].Seals=nil}
+ if s.World!=nil{s.World.Attachments=nil;for i:=range s.World.Events{if s.World.Events[i].Kind=="reply"{s.World.Events[i].Text=""}}};s.Receipts=nil;s.Clipboard="";s.Scheduled=nil;for i:=range s.CaseArchive{s.CaseArchive[i].Artifacts=nil;s.CaseArchive[i].Seals=nil}
  for p,n:=range s.Files{if _,err:=engine.Read(s,p);err!=nil{delete(s.Files,p)}else{n.Text="";s.Files[p]=n}}
  for id,t:=range s.Trash{if s.System.VolumeLocked&&(t.Original==engine.Vault||strings.HasPrefix(t.Original,engine.Vault+"/")){delete(s.Trash,id);continue};t.Nodes=nil;s.Trash[id]=t}
- if s.Session!="ACTIVE"{s.Apps=nil;s.Marlowe=nil;s.Addons=nil;s.System.Log=nil;s.System.Extensions=nil;s.Investigation=nil;s.CaseArchive=nil;s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
+ if s.Session!="ACTIVE"{s.Apps=nil;s.Marlowe=nil;s.World=nil;s.Addons=nil;s.System.Log=nil;s.System.Extensions=nil;s.Investigation=nil;s.CaseArchive=nil;s.Files=nil;s.Trash=nil;s.Windows=nil;s.Notices=nil;s.Processes=nil;s.Packages=nil;s.CWD=""}
  return s
 }
 func(b *Bridge)Snapshot()engine.State{b.mu.Lock();defer b.mu.Unlock();if b.ready!=nil{b.once.Do(b.ready)};return projection(b.e.Snapshot())}
