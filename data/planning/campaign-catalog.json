@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "status": "planned",
+  "main_count": 30,
+  "optional_count": 25,
+  "acts": [
+    {
+      "number": 1,
+      "title": "The Auction"
+    },
+    {
+      "number": 2,
+      "title": "The Supply Chain"
+    },
+    {
+      "number": 3,
+      "title": "The Ghost"
+    },
+    {
+      "number": 4,
+      "title": "The Insider"
+    },
+    {
+      "number": 5,
+      "title": "The Countermove"
+    },
+    {
+      "number": 6,
+      "title": "The Northern Corridor"
+    },
+    {
+      "number": 7,
+      "title": "The Reckoning"
+    }
+  ],
+  "main": [
+    {
+      "id": "midnight-auction",
+      "number": 1,
+      "act": 1,
+      "title": "The Midnight Auction",
+      "location": "Monaco",
+      "brief": "VIOLETTA genuine and decoy archive; preserve four original outcomes and NIGHTINGALE metadata."
+    },
+    {
+      "id": "false-provenance",
+      "number": 2,
+      "act": 1,
+      "title": "False Provenance",
+      "location": "Geneva",
+      "brief": "Trace the auction lot through fictional art registries; identify an intermediary."
+    },
+    {
+      "id": "silent-ledger",
+      "number": 3,
+      "act": 1,
+      "title": "The Silent Ledger",
+      "location": "Luxembourg",
+      "brief": "Reconcile escrow transactions and identify a recurring corporate account."
+    },
+    {
+      "id": "glass-envelope",
+      "number": 4,
+      "act": 1,
+      "title": "The Glass Envelope",
+      "location": "Paris",
+      "brief": "Compare conflicting orders and courier records; identify PELICAN."
+    },
+    {
+      "id": "port-of-call",
+      "number": 5,
+      "act": 2,
+      "title": "Port of Call",
+      "location": "Marseille",
+      "brief": "Reconstruct a diverted consignment from schedules and customs records."
+    },
+    {
+      "id": "paper-fleet",
+      "number": 6,
+      "act": 2,
+      "title": "The Paper Fleet",
+      "location": "Valletta",
+      "brief": "Correlate fictional shipping company ownership; establish shell-company links."
+    },
+    {
+      "id": "missing-container",
+      "number": 7,
+      "act": 2,
+      "title": "The Missing Container",
+      "location": "Gibraltar",
+      "brief": "Resolve contradictory cargo records; independently corroborate the container reference."
+    },
+    {
+      "id": "tangier-shipment",
+      "number": 8,
+      "act": 2,
+      "title": "The Tangier Shipment",
+      "location": "Tangier",
+      "brief": "Preserve PELICAN crate, shell company, Vienna address, photo metadata and both original outcomes; Marlowe's identity revealed."
+    },
+    {
+      "id": "dead-letter",
+      "number": 9,
+      "act": 3,
+      "title": "Dead Letter",
+      "location": "Lisbon",
+      "brief": "Recover dormant correspondence and a former NIGHTINGALE contact."
+    },
+    {
+      "id": "the-mirror",
+      "number": 10,
+      "act": 3,
+      "title": "The Mirror",
+      "location": "Prague",
+      "brief": "Compare contradictory dossiers and establish deliberate record alteration."
+    },
+    {
+      "id": "vanishing-point",
+      "number": 11,
+      "act": 3,
+      "title": "Vanishing Point",
+      "location": "Berlin",
+      "brief": "Reconstruct an operative's movements and gaps in administrative records."
+    },
+    {
+      "id": "the-interpreter",
+      "number": 12,
+      "act": 3,
+      "title": "The Interpreter",
+      "location": "Budapest",
+      "brief": "Evaluate contradictory translations and independently support references to Kessler."
+    },
+    {
+      "id": "black-register",
+      "number": 13,
+      "act": 4,
+      "title": "The Black Register",
+      "location": "Zurich",
+      "brief": "Establish a forged approval trail through historical authorization records."
+    },
+    {
+      "id": "quiet-exchange",
+      "number": 14,
+      "act": 4,
+      "title": "The Quiet Exchange",
+      "location": "Brussels",
+      "brief": "Compare intelligence receipts and internal memos; establish repurposed operation."
+    },
+    {
+      "id": "proof-of-life",
+      "number": 15,
+      "act": 4,
+      "title": "Proof of Life",
+      "location": "Salzburg",
+      "brief": "Authenticate Kessler's contact channel; preserve canonical two-source proof artifacts."
+    },
+    {
+      "id": "vienna-fixer",
+      "number": 16,
+      "act": 4,
+      "title": "The Vienna Fixer",
+      "location": "Vienna",
+      "brief": "Preserve composite proof, Kessler testimony, vienna-met outcome and revelation of Pryce's betrayal; Arctic station identified."
+    },
+    {
+      "id": "internal-affairs",
+      "number": 17,
+      "act": 5,
+      "title": "Internal Affairs",
+      "location": "London",
+      "brief": "Investigate fictional internal inquiry and conflicting orders."
+    },
+    {
+      "id": "glass-house",
+      "number": 18,
+      "act": 5,
+      "title": "The Glass House",
+      "location": "The Hague",
+      "brief": "Corroborate approvals and protect an independent witness's identity."
+    },
+    {
+      "id": "disappearing-file",
+      "number": 19,
+      "act": 5,
+      "title": "The Disappearing File",
+      "location": "Stockholm",
+      "brief": "Recover deleted records from preserved fictional snapshots."
+    },
+    {
+      "id": "cold-account",
+      "number": 20,
+      "act": 5,
+      "title": "The Cold Account",
+      "location": "Reykjavik",
+      "brief": "Reconcile procurement payments supporting the Arctic operation."
+    },
+    {
+      "id": "northern-relay",
+      "number": 21,
+      "act": 6,
+      "title": "Northern Relay",
+      "location": "Oslo",
+      "brief": "Evaluate authorized fictional relay logs and establish station dependencies."
+    },
+    {
+      "id": "white-noise",
+      "number": 22,
+      "act": 6,
+      "title": "White Noise",
+      "location": "Helsinki",
+      "brief": "Distinguish authentic dispatches from altered archive copies."
+    },
+    {
+      "id": "icebound",
+      "number": 23,
+      "act": 6,
+      "title": "Icebound",
+      "location": "Tromsø",
+      "brief": "Resolve supply, maintenance and staff records; confirm station identity."
+    },
+    {
+      "id": "last-witness",
+      "number": 24,
+      "act": 6,
+      "title": "The Last Witness",
+      "location": "Copenhagen",
+      "brief": "Verify testimony and choose how to protect or disclose the source."
+    },
+    {
+      "id": "insurance-policy",
+      "number": 25,
+      "act": 6,
+      "title": "The Insurance Policy",
+      "location": "Svalbard",
+      "brief": "Prepare redundant custody records and evaluate recipient authorization."
+    },
+    {
+      "id": "polar-archive",
+      "number": 26,
+      "act": 7,
+      "title": "The Polar Archive",
+      "location": "Arctic region",
+      "brief": "Reconcile research archives and independently corroborate station records."
+    },
+    {
+      "id": "broken-seal",
+      "number": 27,
+      "act": 7,
+      "title": "The Broken Seal",
+      "location": "Arctic region",
+      "brief": "Find altered evidence copies; preserve intact source and distinguish integrity from truth."
+    },
+    {
+      "id": "counter-order",
+      "number": 28,
+      "act": 7,
+      "title": "Counter-Order",
+      "location": "Arctic region",
+      "brief": "Evaluate conflicting instructions without locking out canonical endings."
+    },
+    {
+      "id": "night-before",
+      "number": 29,
+      "act": 7,
+      "title": "The Night Before",
+      "location": "Arctic region",
+      "brief": "Review accumulated case files and close optional gaps."
+    },
+    {
+      "id": "arctic-station",
+      "number": 30,
+      "act": 7,
+      "title": "The Arctic Station",
+      "location": "Arctic station",
+      "brief": "Preserve Pryce confession, three mandatory seals, Bureau/Kessler/walk endings and original walk silence."
+    }
+  ],
+  "optional": [
+    {
+      "id": "side-01",
+      "number": 1,
+      "act": 1,
+      "title": "Lost Terminal",
+      "brief": "Recover a misplaced fictional workstation configuration."
+    },
+    {
+      "id": "side-02",
+      "number": 2,
+      "act": 1,
+      "title": "Radio Silence",
+      "brief": "Diagnose a fictional receiver from service logs."
+    },
+    {
+      "id": "side-03",
+      "number": 3,
+      "act": 1,
+      "title": "The Duplicate",
+      "brief": "Compare genuine and modified art inventories."
+    },
+    {
+      "id": "side-04",
+      "number": 4,
+      "act": 1,
+      "title": "Midnight Press",
+      "brief": "Investigate news archive timestamps."
+    },
+    {
+      "id": "side-05",
+      "number": 5,
+      "act": 2,
+      "title": "Missing Invoice",
+      "brief": "Reconcile a fictional business's invoices."
+    },
+    {
+      "id": "side-06",
+      "number": 6,
+      "act": 2,
+      "title": "Port Discrepancy",
+      "brief": "Compare independent manifests."
+    },
+    {
+      "id": "side-07",
+      "number": 7,
+      "act": 2,
+      "title": "Borrowed Identity",
+      "brief": "Resolve a mistaken identity using authorized fictional records."
+    },
+    {
+      "id": "side-08",
+      "number": 8,
+      "act": 2,
+      "title": "Clock Drift",
+      "brief": "Diagnose inconsistent simulated timestamps."
+    },
+    {
+      "id": "side-09",
+      "number": 9,
+      "act": 3,
+      "title": "The Archive Keeper",
+      "brief": "Recover a damaged library catalogue."
+    },
+    {
+      "id": "side-10",
+      "number": 10,
+      "act": 3,
+      "title": "The Anonymous Letter",
+      "brief": "Assess a disputed claim through document versions."
+    },
+    {
+      "id": "side-11",
+      "number": 11,
+      "act": 3,
+      "title": "False Memory",
+      "brief": "Correct misattributed archive photographs."
+    },
+    {
+      "id": "side-12",
+      "number": 12,
+      "act": 3,
+      "title": "Lost in Translation",
+      "brief": "Resolve translation discrepancies."
+    },
+    {
+      "id": "side-13",
+      "number": 13,
+      "act": 4,
+      "title": "A Small Fortune",
+      "brief": "Reconcile fictional charity accounts."
+    },
+    {
+      "id": "side-14",
+      "number": 14,
+      "act": 4,
+      "title": "The Sealed Room",
+      "brief": "Validate integrity for a disputed audit."
+    },
+    {
+      "id": "side-15",
+      "number": 15,
+      "act": 4,
+      "title": "An Old Friend",
+      "brief": "Help a former colleague verify records."
+    },
+    {
+      "id": "side-16",
+      "number": 16,
+      "act": 4,
+      "title": "The Prototype",
+      "brief": "Test a fictional utility supplied by Marlowe."
+    },
+    {
+      "id": "side-17",
+      "number": 17,
+      "act": 5,
+      "title": "Watchdog",
+      "brief": "Investigate inconsistent service uptime."
+    },
+    {
+      "id": "side-18",
+      "number": 18,
+      "act": 5,
+      "title": "Second Opinion",
+      "brief": "Independently review a disputed finding."
+    },
+    {
+      "id": "side-19",
+      "number": 19,
+      "act": 5,
+      "title": "The Retraction",
+      "brief": "Evaluate a newsroom correction and source trail."
+    },
+    {
+      "id": "side-20",
+      "number": 20,
+      "act": 5,
+      "title": "A Quiet Favor",
+      "brief": "Recover a contact's correspondence with consent."
+    },
+    {
+      "id": "side-21",
+      "number": 21,
+      "act": 6,
+      "title": "Winter Supplies",
+      "brief": "Reconcile remote facility inventory."
+    },
+    {
+      "id": "side-22",
+      "number": 22,
+      "act": 6,
+      "title": "The Backup",
+      "brief": "Recover a damaged fictional archive."
+    },
+    {
+      "id": "side-23",
+      "number": 23,
+      "act": 6,
+      "title": "Signal Check",
+      "brief": "Diagnose a fictional relay fault and verify restoration."
+    },
+    {
+      "id": "side-24",
+      "number": 24,
+      "act": 7,
+      "title": "Unfinished Business",
+      "brief": "Revisit an old optional case with new corroboration."
+    },
+    {
+      "id": "side-25",
+      "number": 25,
+      "act": 7,
+      "title": "One Last Favor",
+      "brief": "Assist a former source with a disputed evidence record."
+    }
+  ]
+}

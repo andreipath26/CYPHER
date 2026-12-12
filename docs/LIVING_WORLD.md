@@ -1,0 +1,17 @@
+# Living fictional world
+
+Approved design: CYPHER OS remains a persistent environment rather than a menu between missions. The player can browse, investigate, personalize the workstation, chat and revisit prior systems without accepting a contract.
+
+## World simulation
+- Time-versioned fictional websites and archives, public news, business activity, calendars, financial transactions, service availability, changing contact availability, company closures and competing organizational interests.
+- Authored events and deterministic simulated schedules. Choices change subsequent records, news, sites, witness behavior, correspondence, access and epilogues; preserve earlier versions in accessible archives where appropriate. No mandatory discoveries destroyed by background events.
+- Fictional rival agencies, journalists, private investigators, informants and organizations with their own goals; optional contacts and competing assignments. Reputation by organization and documented decisions, not a universal morality score.
+- Independent investigations, optional ethical choices, source protection, redaction, rejecting questionable contracts, cold cases and returning to previously investigated systems. No forced exposition or objective markers.
+- Player-controlled calendar, notifications, urgency and hint settings; never punish real-world absence. Optional time-sensitive events may expire in simulated active time only; all mandatory paths remain reachable.
+- Persistent desktop personalization, searchable case archive, player-authored notebook, evidence links, alternate hypotheses and timelines. Never automatically expose an undiscovered relationship.
+- Optional operational economy, fictional expenses/rewards and workstation upgrades; no real purchases, grind or mandatory paywalls. Experimental fictional utilities, diagnostic lab, changelogs and technical assistance from Marlowe, available through authored contracts and simulated package distribution.
+- Preserve terminal-only live Marlowe conversation, formal mail, genuine OS behavior and exact stock visual reference. Optional additional handlers via compatible modded campaigns; no forced replacement of Marlowe.
+- Post-campaign world and contracts use ending-aware clients and events, retaining canonical final choice. See CAMPAIGN.md for procedural generation.
+
+## Implementation and acceptance
+G02 persistent clock/event infrastructure and state versioning; G03 search, calendar, notebook, package manager and personalization; G05 authored organizations, websites, events, factions, economy prototypes and contact models; G06–G08 populate all seven acts with observable consequences and optional investigations; G09 verify revisit behavior, archived versions, determinism, time/suspend behavior, no softlocks, economy without grind and post-ending continuity. Content must be local, fictional and validated. No live internet, real targets or autonomous external actions.

@@ -1,0 +1,107 @@
+# CYPHER expanded campaign
+
+Approved v1.0 planning baseline: 30 main missions in seven acts, 25 optional authored operations, renewable offline post-campaign contracts. All entries are planned, not playable. Target main campaign 45–80 minutes per operation on average (22.5–40 hours); optional 20–50 minutes each (8–21 hours); roughly 30–60 hours total, excluding replay, exploration, Marlowe and recurring work. Verify pacing through human tests, not artificial waits or grind. All settings and targets are fictional.
+
+## Act 1 — The Auction
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M01 The Midnight Auction | Monaco | VIOLETTA genuine and decoy archive; preserve four original outcomes and NIGHTINGALE metadata. |
+| M02 False Provenance | Geneva | Trace the auction lot through fictional art registries; identify an intermediary. |
+| M03 The Silent Ledger | Luxembourg | Reconcile escrow transactions and identify a recurring corporate account. |
+| M04 The Glass Envelope | Paris | Compare conflicting orders and courier records; identify PELICAN. |
+
+## Act 2 — The Supply Chain
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M05 Port of Call | Marseille | Reconstruct a diverted consignment from schedules and customs records. |
+| M06 The Paper Fleet | Valletta | Correlate fictional shipping company ownership; establish shell-company links. |
+| M07 The Missing Container | Gibraltar | Resolve contradictory cargo records; independently corroborate the container reference. |
+| M08 The Tangier Shipment | Tangier | Preserve PELICAN crate, shell company, Vienna address, photo metadata and both original outcomes; Marlowe's identity revealed. |
+
+## Act 3 — The Ghost
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M09 Dead Letter | Lisbon | Recover dormant correspondence and a former NIGHTINGALE contact. |
+| M10 The Mirror | Prague | Compare contradictory dossiers and establish deliberate record alteration. |
+| M11 Vanishing Point | Berlin | Reconstruct an operative's movements and gaps in administrative records. |
+| M12 The Interpreter | Budapest | Evaluate contradictory translations and independently support references to Kessler. |
+
+## Act 4 — The Insider
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M13 The Black Register | Zurich | Establish a forged approval trail through historical authorization records. |
+| M14 The Quiet Exchange | Brussels | Compare intelligence receipts and internal memos; establish repurposed operation. |
+| M15 Proof of Life | Salzburg | Authenticate Kessler's contact channel; preserve canonical two-source proof artifacts. |
+| M16 The Vienna Fixer | Vienna | Preserve composite proof, Kessler testimony, vienna-met outcome and revelation of Pryce's betrayal; Arctic station identified. |
+
+## Act 5 — The Countermove
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M17 Internal Affairs | London | Investigate fictional internal inquiry and conflicting orders. |
+| M18 The Glass House | The Hague | Corroborate approvals and protect an independent witness's identity. |
+| M19 The Disappearing File | Stockholm | Recover deleted records from preserved fictional snapshots. |
+| M20 The Cold Account | Reykjavik | Reconcile procurement payments supporting the Arctic operation. |
+
+## Act 6 — The Northern Corridor
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M21 Northern Relay | Oslo | Evaluate authorized fictional relay logs and establish station dependencies. |
+| M22 White Noise | Helsinki | Distinguish authentic dispatches from altered archive copies. |
+| M23 Icebound | Tromsø | Resolve supply, maintenance and staff records; confirm station identity. |
+| M24 The Last Witness | Copenhagen | Verify testimony and choose how to protect or disclose the source. |
+| M25 The Insurance Policy | Svalbard | Prepare redundant custody records and evaluate recipient authorization. |
+
+## Act 7 — The Reckoning
+
+| Mission | Location | Assignment |
+|---|---|---|
+| M26 The Polar Archive | Arctic region | Reconcile research archives and independently corroborate station records. |
+| M27 The Broken Seal | Arctic region | Find altered evidence copies; preserve intact source and distinguish integrity from truth. |
+| M28 Counter-Order | Arctic region | Evaluate conflicting instructions without locking out canonical endings. |
+| M29 The Night Before | Arctic region | Review accumulated case files and close optional gaps. |
+| M30 The Arctic Station | Arctic station | Preserve Pryce confession, three mandatory seals, Bureau/Kessler/walk endings and original walk silence. |
+
+## Optional operations
+
+| Operation | Available from act | Assignment |
+|---|---|---|
+| S01 Lost Terminal | 1 | Recover a misplaced fictional workstation configuration. |
+| S02 Radio Silence | 1 | Diagnose a fictional receiver from service logs. |
+| S03 The Duplicate | 1 | Compare genuine and modified art inventories. |
+| S04 Midnight Press | 1 | Investigate news archive timestamps. |
+| S05 Missing Invoice | 2 | Reconcile a fictional business's invoices. |
+| S06 Port Discrepancy | 2 | Compare independent manifests. |
+| S07 Borrowed Identity | 2 | Resolve a mistaken identity using authorized fictional records. |
+| S08 Clock Drift | 2 | Diagnose inconsistent simulated timestamps. |
+| S09 The Archive Keeper | 3 | Recover a damaged library catalogue. |
+| S10 The Anonymous Letter | 3 | Assess a disputed claim through document versions. |
+| S11 False Memory | 3 | Correct misattributed archive photographs. |
+| S12 Lost in Translation | 3 | Resolve translation discrepancies. |
+| S13 A Small Fortune | 4 | Reconcile fictional charity accounts. |
+| S14 The Sealed Room | 4 | Validate integrity for a disputed audit. |
+| S15 An Old Friend | 4 | Help a former colleague verify records. |
+| S16 The Prototype | 4 | Test a fictional utility supplied by Marlowe. |
+| S17 Watchdog | 5 | Investigate inconsistent service uptime. |
+| S18 Second Opinion | 5 | Independently review a disputed finding. |
+| S19 The Retraction | 5 | Evaluate a newsroom correction and source trail. |
+| S20 A Quiet Favor | 5 | Recover a contact's correspondence with consent. |
+| S21 Winter Supplies | 6 | Reconcile remote facility inventory. |
+| S22 The Backup | 6 | Recover a damaged fictional archive. |
+| S23 Signal Check | 6 | Diagnose a fictional relay fault and verify restoration. |
+| S24 Unfinished Business | 7 | Revisit an old optional case with new corroboration. |
+| S25 One Last Favor | 7 | Assist a former source with a disputed evidence record. |
+
+## Narrative and content requirements
+Keep all four original anchor missions, artifacts, prerequisites, revelations and 4/2/1/3 outcomes; the 24 original anchor combinations remain mandatory test paths, not the total expanded branch count. New main operations each have at least one valid completion, giving at least 36 main-mission outcomes; exact additional branches to be authored. Earlier missions cannot prematurely reveal later secrets or remove mandatory clue paths. Consequences influence witnesses, contacts, files, reputation, trust, debriefs and epilogues; explicitly rejoin main milestones. Optional content is never mandatory for any ending. Each operation requires original briefing, fictional scope, distinct credible artifacts, at least two independently sufficient readable sources per mandatory deduction, verification requirements, outcomes, retry/failure, debrief, persistent effects, Marlowe's permitted knowledge and event-specific reactions, accessibility and deterministic fixtures. No repetitive padding. Use metadata, archives, timelines, browser research, databases, evidence custody, financial reconciliation and fictional service diagnostics. All information and documents via mail and OS apps; live Marlowe dialogue only via terminal.
+
+## Persistent world and renewable contracts
+Post-Arctic retain OS, contacts, case archive, consequences and Marlowe. Walk closes the Bureau contract as originally authored; independent clients may offer later work. No forced new affiliation. Renewable offline contracts use deterministic seeded templates: document verification, compliance audit, inventory reconciliation, archive recovery, service diagnostics, contradictory testimony, provenance review and financial reconciliation. Generate unique fictional records with authored truth, valid scope, two independent deduction paths and verified solvability. Vary substantive tasks, suppress recent repeats, allow decline without penalty, cap retained history. Endless contract availability is not infinite unique story content. No real targets or model-generated authoritative facts.
+
+## Delivery sequence
+G06: M01/S01–S04 vertical slice. G07a: M02–M08/S05–S08. G07b: M09–M16/S09–S16. G08a: M17–M25/S17–S23. G08b: M26–M30/S24–S25, final endings and renewable contracts. These are milestones within existing gates. G09: every mission tested, every canonical ending, 24 original anchor combinations plus all reachable material expanded branches (exhaustive where tractable; documented coverage for large state spaces), optional-content independence, 100+ seeded recurring-contract tests, long-save migration and actual human playtime. No implementation gate closed on planning.

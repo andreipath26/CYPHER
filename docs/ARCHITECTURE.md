@@ -40,3 +40,6 @@ Add a separate bounded dialogue worker (in-process or isolated local runtime cho
 
 ### Technical specialist integration
 Marlowe's typed event router consumes permitted discovery, error, package, completion and relationship projections. Author versioned fictional utilities, delivery events and diagnostic rules; use existing mail and package-system adapters for authorized delivery and explicit player actions. Keep the character bible versioned and separate from mutable social state. See MARLOWE_CHARACTER.md.
+
+## Expanded campaign, extensions and world
+Versioned campaign graph and completed IDs, branch flags, active contract, immutable main ending and independent post-campaign ledger. Authored dependencies and events compile into validated deterministic transitions. Planning catalog is not runtime content. Seeded recurring generator validates scope, clue independence and solvability. Persist world event sequence, fictional calendar, archived record versions, organizational reputation and contacts. Add versioned package registry, namespaced content, capability-scoped declarative app API, transactional local installer, package-pinned profiles and recovery. No arbitrary executable plugins or host/network access. See CAMPAIGN.md, ADDONS.md and LIVING_WORLD.md.
