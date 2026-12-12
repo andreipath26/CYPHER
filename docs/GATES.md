@@ -5,7 +5,7 @@ G01 — OPEN, technical foundation delivered; native GUI proof, CI result and di
 G02 — OPEN: deterministic state, VFS, lifecycle, saves, virtual OS and desktop; replay and isolation tests; desktop fully interactive.
 G03 — OPEN: all CLI and GUI application contracts; shared state, negative tests, no decorative-only controls.
 G04 — OPEN: scope, WHAXON, evidence chain, report submission, proof, provenance; tamper and authorization tests.
-G05 — OPEN: fictional world, mail/browser/messenger, Marlowe, time/heat, consequences; persistent deterministic replay.
+G05 — OPEN: fictional world, mail/browser/messenger, always-available terminal-only Marlowe, restricted AIML-inspired dialogue, memory, knowledge isolation, proactive banter, time/heat and consequences; persistent deterministic replay, benchmark and conversational playtest. See MARLOWE.md.
 G06 — OPEN: Monaco vertical slice, four outcomes, screenshot comparison/owner approval, three-person playtest and fixes.
 G07 — OPEN: Tangier/Vienna, eight prior combinations, proof, playtest.
 G08 — OPEN: Arctic, three final outcomes, all 24 target branch combinations, retries and epilogues.

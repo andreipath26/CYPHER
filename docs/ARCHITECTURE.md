@@ -31,3 +31,6 @@ Boot/login, desktop/panel/launcher/taskbar/tray, four workspaces, window focus/z
 
 ## Data contracts
 schemas/mission.schema.json and schemas/world-state.schema.json define initial structural contracts. YAML must decode to JSON-compatible values and reject duplicates, unknown fields, aliases and oversized input. Semantic rules in GAME_RULES.md supersede historical roadmap. Future schema changes require version/migration tests and documented gate evidence.
+
+## Marlowe conversation subsystem
+Add internal/dialogue for restricted AIML parsing, indexed pattern/that/topic matching, bounded template evaluation and social memory. Narrative authority projects permitted facts and selects critical responses; dialogue has no direct mutation or tool access. Terminal-only live delivery; formal mail artifacts via validated narrative events. See [Marlowe design](MARLOWE.md).
