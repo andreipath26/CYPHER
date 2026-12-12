@@ -21,6 +21,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate declarative reference add-ons
+        run: |
+          python -c "import pathlib,subprocess,sys; packages=sorted(str(p) for p in pathlib.Path('examples/reference-addons').iterdir() if p.is_dir()); sys.exit(subprocess.call([sys.executable,'tools/validate_cypherpack.py',*packages]))"
       - run: go test ./...
       - run: go vet ./...
       - run: node --test prototype/desktop/model.test.cjs
