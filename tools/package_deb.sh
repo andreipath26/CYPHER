@@ -8,7 +8,7 @@ if [[ ! -x "${binary_path}" ]]; then
   echo "Expected an executable native build at: ${binary_path}" >&2
   exit 2
 fi
-for tool in dpkg-deb dpkg dpkg-shlibdeps; do
+for tool in dpkg-deb dpkg dpkg-shlibdeps sha256sum; do
   command -v "${tool}" >/dev/null || { echo "Missing required tool: ${tool}" >&2; exit 2; }
 done
 
@@ -104,5 +104,7 @@ dpkg-deb --extract "${package_path}" "${extract_check}"
 [[ -x "${extract_check}/usr/bin/cypher" ]]
 [[ -f "${extract_check}/usr/share/applications/cypher-game.desktop" ]]
 [[ -f "${extract_check}/usr/share/icons/hicolor/scalable/apps/cypher-game.svg" ]]
-sha256sum "${package_path}" | tee "${package_path}.sha256"
+package_name="$(basename "${package_path}")"
+(cd "${output_dir}" && sha256sum "${package_name}" >"${package_name}.sha256")
+cat "${output_dir}/${package_name}.sha256"
 echo "Created ${package_path}"
