@@ -28,3 +28,8 @@ Vance, Shaw and Ruiz have independent objectives, availability, relationships, p
 
 ## Current implementation
 Active-time schedule delivers formal reference mail and immutable attachment plus bulletin updates. Contact availability, queued replies, separate messages, calendar, fictional credits and optional favor expiry/settlement are implemented and covered by native smoke and engine tests. The broader persistent economy, organizations, changing websites, career and campaign-driven consequences are still planned. [Implementation](G05_IMPLEMENTATION.md).
+
+## Investigative experience requirements
+[Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
+
+Consequential NPCs retain stable identities, availability, commitments and source status across mission changes, recovery, save/reopen and ending-aware exploration. Permanent burned-source outcomes do not reset; authored repair, when possible, must be explicit. Alternate independent mandatory clue routes remain viable. Exhaustive simulation remains E02; launch requires coherent source continuity.

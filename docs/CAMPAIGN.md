@@ -118,3 +118,8 @@ See INTELLIGENCE_ASSETS.md. Vance contributes behavioral insight and Act V/VI re
 
 ## Current implementation boundary
 G05 includes training-world events and independent contacts, not campaign missions or character secret reveals. G06–G08 must instantiate selected launch cases and validate all required branches. The selected 14+6 launch catalog and planned full expansion catalog remain unchanged. [Status](IMPLEMENTATION_STATUS.md).
+
+## Investigative experience requirements
+[Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
+
+Each retained mission must specify causal setbacks, known-only debrief, authored recovery or explicit terminal outcome, independent alternative evidence paths, NPC consequences and presentation/audio beats. Preserve the four anchor outcomes and all three endings. Monaco proves the experience before production scales; illustrative seating-chart/access-log routes require canon review before authoring.

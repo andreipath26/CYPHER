@@ -68,3 +68,8 @@ Progress-aware hints escalate through four levels every 90 seconds of active vir
 
 ## Current verification boundary
 Foundation [48964760937](https://github.com/andreipath26/CYPHER/actions/runs/48964760937) and stock native [48964760970](https://github.com/andreipath26/CYPHER/actions/runs/48964760970) passed at 76e6181 on Linux, Windows and macOS. Real-model native Linux smoke [48964577831](https://github.com/andreipath26/CYPHER/actions/runs/48964577831) passed at ce8ce1a. This verifies accepted model text through the actual native desktop while a virtual file operation proceeds. Full-corpus hybrid comparison and latest handler regression remain pending; external human ratings and final production selection are not accepted yet.
+
+## Investigative experience requirements
+[Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
+
+Diagnose actual known mistakes without volunteering hidden clues. Treat ordinary conversation adjacent to gated topics as an acceptance case, alongside direct and paraphrased spoiler probes, false premises, repeated questions and save/reopen. A revealed clue must have an authored eligible source or hint. No generated game authority or out-of-context clue donation. Preserve terminal-only live dialogue and formal mail separation.

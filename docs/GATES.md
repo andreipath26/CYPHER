@@ -52,3 +52,6 @@ These are synthetic CI observations, not end-user hardware guarantees or human q
 
 ## Current verification boundary
 Foundation [48964760937](https://github.com/andreipath26/CYPHER/actions/runs/48964760937) and stock native [48964760970](https://github.com/andreipath26/CYPHER/actions/runs/48964760970) passed at 76e6181 on Linux, Windows and macOS. Real-model native Linux smoke [48964577831](https://github.com/andreipath26/CYPHER/actions/runs/48964577831) passed at ce8ce1a. This verifies accepted model text through the actual native desktop while a virtual file operation proceeds. Full-corpus hybrid comparison and latest handler regression remain pending; external human ratings and final production selection are not accepted yet.
+
+## v0.7.2 experience acceptance refinement
+[INVESTIGATIVE_EXPERIENCE.md](INVESTIGATIVE_EXPERIENCE.md) adds explicit G05–G09 acceptance for known-only failure debriefs, recovery reachability, persistent consequential contacts, independently sufficient varied paths, diegetic first-three-hour teaching, adaptive accessible presentation/audio and Marlowe anti-volunteering/spoiler tests. Existing G01–G04 acceptance is unchanged. No new gate closure or human quality evidence is claimed.

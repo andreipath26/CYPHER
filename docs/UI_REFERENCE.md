@@ -7,3 +7,8 @@ Reproduce the original default desktop: Kali/Xfce-like dark GTK window chrome, d
 
 ## Implementation status
 Native window manager, file/analysis tools, WHAXON, Secure Mail attachments, Marlowe terminal chat, Secure Messenger and Operations Calendar are functional. Current desktop is not the final Monaco composition. The original image remains immutable; visual comparison and owner approval remain G06. [Usage](USER_GUIDE.md).
+
+## Investigative experience requirements
+[Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
+
+The approved stock Monaco composition is unchanged. Add deterministic ordinary/elevated/critical/recovery presentation states, diegetic tray/terminal notices, accessible text status and focus-preserving sound cues. No fake host compromise, focus theft, color-only clues or audio-only information. Separate ambience/effects/voice controls and reduced-motion/contrast preferences.

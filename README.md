@@ -2,7 +2,7 @@
 
 **An offline espionage thriller experienced through an intelligence workstation.** Investigate conflicting records, follow human sources, uncover the Bureau's secrets and decide what to do with the truth. A Kali/Xfce-inspired fictional desktop is the interface, not a prerequisite for Linux expertise.
 
-[Master roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Usage guide](docs/USER_GUIDE.md)
+[Master roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Investigative experience](docs/INVESTIGATIVE_EXPERIENCE.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Usage guide](docs/USER_GUIDE.md)
 
 ## Development status
 
@@ -53,3 +53,5 @@ Marlowe's authored engine supports 57 categories, bounded contextual matching, p
 [Foundation CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740812) · [Native CI](https://github.com/andreipath26/CYPHER/actions/runs/48961740818) · [Offline dialogue evaluation](https://github.com/andreipath26/CYPHER/actions/runs/48961740786). Results pinned to fb62a6c; see [implementation status](docs/IMPLEMENTATION_STATUS.md) for limitations and outstanding work.
 
 G05 now includes bounded archived conversation, topic recall, independent character reactions, virtual diagnostics, progressive investigation hints and authored silence timing. The real-model native Linux smoke has passed; full quality acceptance remains open. See [G05 status](docs/G05_IMPLEMENTATION.md).
+
+Design commitments: failure teaches without undoing meaningful choices; sources and their consequences persist; multiple independent evidence routes support player-led deduction; the OS responds diegetically to fictional tension. The first three hours, character restraint and workstation sound are launch quality priorities, not yet accepted features.

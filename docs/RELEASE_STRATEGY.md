@@ -42,3 +42,8 @@ Retain working 14+6 release scope. Introduce Vance, Shaw and Ruiz through OS cor
 
 ## Engineering baseline — 2026-12-12
 G01–G04 launch engineering accepted, G05 partially implemented. No playable campaign or first-three-hours playtest exists. Rules and first neural benchmark have measured engineering evidence, not human acceptance. Launch scope, external checkpoints and expansion deferrals remain unchanged. [Current status](IMPLEMENTATION_STATUS.md).
+
+## Investigative experience requirements
+[Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
+
+Prioritize authored fail-forward paths and the small adaptive audio vocabulary in Monaco, not in post-launch polish. Preserve the first-ten-minute and first-three-hour external checkpoints and use their evidence to evaluate player understanding, agency and atmosphere. No mandatory Unix knowledge or tutorial overlays; retain optional accessible help.
