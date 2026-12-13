@@ -25,8 +25,8 @@ CYPHER has a working native desktop and a playable selected story campaign. G01â
 | Area | Current state |
 |---|---|
 | OS and investigation tools | Boot/login, profiles, virtual files, workspaces, WHAXON, evidence provenance, analysis, manual evidence board, proof, archive, media annotations, reports and recovery |
-| Applications | Terminal, File Manager, editor, persistent source-linked notebook in WHAXON and the editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
-| Audio | Synthesized ambience and short interface cues; mute, ambience/effects levels and quiet preferences work. There is no composed soundtrack or recorded voice acting yet; production audio remains open under G09. |
+| Applications | Terminal, File Manager, Text Editor, dynamic System Information, source-linked notebook, document/photo viewers, Secure Mail, offline browser, Secure Messenger, Operations Calendar, and local theme manager |
+| Audio | Synthesized ambience and short interface cues; mute and ambience/effects levels work. No voice-volume control is shown until voice playback exists. There is no composed soundtrack or recorded voice acting yet; production audio remains open under G09. |
 | World and contacts | Marlowe terminal chat, source-aware Vance/Shaw/Ruiz follow-ups, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
 | Localization | Persisted locale preference; partial draft control labels for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German; untranslated locales are disabled; story and remaining interface copy are English pending native review |

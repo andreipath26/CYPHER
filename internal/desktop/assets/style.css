@@ -23,3 +23,5 @@
 #brand small{display:block}
 .file-name{display:flex!important;align-items:center;gap:6px}.file-name>span{min-width:0}.file-icon,.mail-folder-icon{width:14px;height:14px;flex:none;color:#b8c5cb;fill:none;stroke:currentColor;stroke-width:1.55}.file-browser .detail-list button.sel .file-icon{color:#5ce0d4}.mail-folder-rail .mail-folder-icon{width:13px;height:13px}
 #desk:after{content:"MONACO\A43.7384° N\A7.4246° E";position:absolute;z-index:0;right:5.5%;top:38%;white-space:pre;display:grid;padding-left:9px;border-left:1px solid #e34f55;color:#f06468;font:10px/1.6 var(--mono);letter-spacing:.04em;text-shadow:0 1px 5px #000;pointer-events:none}
+
+.system-information{display:grid;grid-template-columns:minmax(130px,1fr) minmax(100px,2fr);gap:0 10px;margin:8px 0;border-top:1px solid var(--line-soft)}.system-information dt,.system-information dd{margin:0;padding:5px 3px;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere}.system-information dt{color:var(--muted)}.system-information dd{color:var(--text);font-family:var(--mono);font-variant-numeric:tabular-nums}
