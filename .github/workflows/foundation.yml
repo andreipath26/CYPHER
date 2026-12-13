@@ -29,9 +29,8 @@ jobs:
           python -c "import os,pathlib,subprocess,sys; packages=sorted(p for p in pathlib.Path('examples/reference-addons').iterdir() if p.is_dir()); tmp=pathlib.Path(os.environ['RUNNER_TEMP']); commands=[command for p in packages for command in ((sys.executable,'tools/validate_cypherpack.py',str(p)),(sys.executable,'tools/package_cypherpack.py',str(p),str(tmp/(p.name+'.cypherpack'))))]; sys.exit(0 if all(subprocess.run(command,check=False).returncode==0 for command in commands) else 1)"
       - run: go test ./...
       - run: go vet ./...
-      - run: node --test prototype/desktop/model.test.cjs
       - run: node --check internal/desktop/assets/desktop.js
       - run: node --check internal/desktop/assets/audio.js
-      - run: node --test prototype/desktop/audio.test.cjs
+      - run: node --test prototype/desktop/model.test.cjs prototype/desktop/audio.test.cjs prototype/desktop/focus.test.cjs prototype/desktop/native-wiring.test.cjs
       - if: runner.os == 'Linux'
         run: go test -race ./...
