@@ -8,6 +8,7 @@ on:
       - 'internal/inference/**'
       - 'internal/desktop/dialogue.go'
       - 'internal/desktop/assets/**'
+      - '.github/workflows/hybrid-acceptance.yml'
       - 'internal/engine/hybrid.go'
       - 'native/main.go'
 permissions:
