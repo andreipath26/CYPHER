@@ -117,9 +117,11 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
-       github.ref == 'refs/heads/codex/finish-g07-g08-campaign' &&
+       (github.ref == 'refs/heads/codex/finish-g07-g08-campaign' ||
+        github.ref == 'refs/heads/main') &&
        startsWith(github.event.head_commit.message, 'Build final Kali package'))
     runs-on: ubuntu-24.04
+    timeout-minutes: 55
     permissions:
       actions: read
       contents: read
@@ -130,28 +132,42 @@ jobs:
         with:
           script: |
             const expected = context.eventName === 'push' ? context.payload.before : context.sha;
+            const branch = context.ref === 'refs/heads/main' ? 'main' : 'codex/finish-g07-g08-campaign';
             if (!expected || /^0+$/.test(expected)) {
               core.setFailed('Cannot identify the code commit that preceded package generation.');
               return;
             }
-            for (const [label, workflow] of [
+            const required = [
               ['foundation checks', 'foundation.yml'],
               ['native model smoke', 'native-dialogue.yml'],
               ['full hybrid acceptance', 'hybrid-acceptance.yml'],
-            ]) {
-              const { data } = await github.rest.actions.listWorkflowRuns({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                workflow_id: workflow,
-                branch: 'codex/finish-g07-g08-campaign',
-                per_page: 100,
-              });
-              const passed = data.workflow_runs.some(run =>
-                run.head_sha === expected && run.status === 'completed' && run.conclusion === 'success'
-              );
-              core.info(`${label} on ${expected}: ${passed ? 'passed' : 'missing or not successful'}`);
-              if (!passed) core.setFailed(`Package generation blocked: ${label} has not passed on ${expected}.`);
+            ];
+            for (let attempt = 0; attempt < 50; attempt++) {
+              const results = await Promise.all(required.map(async ([label, workflow]) => {
+                const { data } = await github.rest.actions.listWorkflowRuns({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  workflow_id: workflow,
+                  branch,
+                  per_page: 100,
+                });
+                const run = data.workflow_runs.find(item => item.head_sha === expected);
+                return { label, run };
+              }));
+              const failed = results.find(item => item.run?.status === 'completed' && item.run.conclusion !== 'success');
+              if (failed) {
+                core.setFailed(`Package generation blocked: ${failed.label} failed on ${expected}.`);
+                return;
+              }
+              const pending = results.filter(item => !item.run || item.run.status !== 'completed');
+              if (pending.length === 0) {
+                for (const item of results) core.info(`${item.label} on ${expected}: passed`);
+                return;
+              }
+              core.info(`Waiting for exact-commit checks: ${pending.map(item => item.label).join(', ')} (attempt ${attempt + 1}/50)`);
+              await new Promise(resolve => setTimeout(resolve, 60000));
             }
+            core.setFailed(`Timed out waiting for exact-commit checks on ${expected}.`);
       - name: Install package inspection dependencies
         run: sudo apt-get update && sudo apt-get install -y dpkg-dev libgtk-3-dev libwebkit2gtk-4.1-dev
       - uses: actions/download-artifact@v4
