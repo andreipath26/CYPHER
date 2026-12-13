@@ -6,15 +6,15 @@
 
 ## Kali playtest download
 
-Download the [CYPHER Debian package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49012524492/artifacts/16633537093). The ZIP contains `cypher-game_0.7.3~alpha1+4069136_amd64.deb` and its SHA-256 file. This is an unreleased playtest build; the artifact is retained until 2027-03-12.
+Download the [CYPHER Debian package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590). The ZIP contains `cypher-game_0.7.3~alpha1+3e44500_amd64.deb` and its SHA-256 file. This is an unreleased playtest build.
 
 ```sh
 unzip cypher-game-deb-amd64.zip
-sha256sum -c cypher-game_0.7.3~alpha1+4069136_amd64.deb.sha256
-sudo apt install ./cypher-game_0.7.3~alpha1+4069136_amd64.deb
+sha256sum -c cypher-game_0.7.3~alpha1+3e44500_amd64.deb.sha256
+sudo apt install ./cypher-game_0.7.3~alpha1+3e44500_amd64.deb
 ```
 
-Package SHA-256: `454e7c00ae1142617b732d18d4ef05dccb8d5a112cfd7fed0a2e3e7c12c33dfb`.
+Package SHA-256: `a3624e30e311c7e6fb344170319a4d8c67508eadb0eb5c7dd9ba087b071b62cd`.
 
 
 
@@ -52,7 +52,7 @@ go vet ./...
 go test -race ./...
 ```
 
-Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The native workflow builds and smoke-checks the desktop across Linux, Windows and macOS. The Debian package job runs only for a manual workflow dispatch or the marked final candidate-branch push, requires passing Foundation and G05 model/hybrid runs on the prior code commit, and waits for the full native platform matrix. Ordinary pushes do not package or upload a `.deb`. The final amd64 playtest package was built from candidate `4069136` after all three native builds/smokes and the G05 acceptance preflight passed ([workflow 49012524492](https://github.com/andreipath26/CYPHER/actions/runs/49012524492)). Download the [package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49012524492/artifacts/16633537093); package SHA-256: `454e7c00ae1142617b732d18d4ef05dccb8d5a112cfd7fed0a2e3e7c12c33dfb`. See [Kali package instructions](docs/KALI_PACKAGE.md). This is not a commercial release or a grant to redistribute CYPHER; G10 rights and distribution clearance remain open.
+Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The native workflow builds and smoke-checks the desktop across Linux, Windows and macOS. The Debian package job requires passing Foundation and G05 model/hybrid checks for the exact code commit plus the full native platform matrix. The current amd64 package was built after those checks passed ([workflow 49107634462](https://github.com/andreipath26/CYPHER/actions/runs/49107634462)). Download the [new package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590); package SHA-256: `a3624e30e311c7e6fb344170319a4d8c67508eadb0eb5c7dd9ba087b071b62cd`. See [Kali package instructions](docs/KALI_PACKAGE.md). This is not a commercial release or a grant to redistribute CYPHER; G10 rights and distribution clearance remain open.
 
 ## Marlowe and character intelligence
 
