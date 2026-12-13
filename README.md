@@ -4,9 +4,23 @@
 
 [Roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Gate ledger](docs/GATES.md) · [Usage guide](docs/USER_GUIDE.md) · [Localization plan](docs/LOCALIZATION.md)
 
+## Kali playtest download
+
+Download the [CYPHER Debian package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49012524492/artifacts/16633537093). The ZIP contains `cypher-game_0.7.3~alpha1+4069136_amd64.deb` and its SHA-256 file. This is an unreleased playtest build; the artifact is retained until 2027-03-12.
+
+```sh
+unzip cypher-game-deb-amd64.zip
+sha256sum -c cypher-game_0.7.3~alpha1+4069136_amd64.deb.sha256
+sudo apt install ./cypher-game_0.7.3~alpha1+4069136_amd64.deb
+```
+
+Package SHA-256: `454e7c00ae1142617b732d18d4ef05dccb8d5a112cfd7fed0a2e3e7c12c33dfb`.
+
+
+
 ## Current status
 
-CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign and follow-up callbacks passed Foundation and native runtime checks on Linux, macOS and Windows. The code candidate `0bc3b40` also passed its final three-platform checks: [Foundation 49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127) and [Native runtime 49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086). The docs sync `c330175` passed [Foundation 49007932155](https://github.com/andreipath26/CYPHER/actions/runs/49007932155) and [native runtime 49007932146](https://github.com/andreipath26/CYPHER/actions/runs/49007932146) on all three platforms. G05 real-model native smoke [49010733282](https://github.com/andreipath26/CYPHER/actions/runs/49010733282) and the 1,720-turn full hybrid evaluation [49010733347](https://github.com/andreipath26/CYPHER/actions/runs/49010733347) passed on candidate code `c98722a`. The PR remains open and unmerged.
+CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign and follow-up callbacks passed Foundation and native runtime checks on Linux, macOS and Windows. The code candidate `0bc3b40` also passed its final three-platform checks: [Foundation 49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127) and [Native runtime 49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086). The docs sync `c330175` passed [Foundation 49007932155](https://github.com/andreipath26/CYPHER/actions/runs/49007932155) and [native runtime 49007932146](https://github.com/andreipath26/CYPHER/actions/runs/49007932146) on all three platforms. G05 real-model native smoke [49010733282](https://github.com/andreipath26/CYPHER/actions/runs/49010733282) and the 1,720-turn full hybrid evaluation [49010733347](https://github.com/andreipath26/CYPHER/actions/runs/49010733347) passed on candidate code `c98722a`. PR [#1](https://github.com/andreipath26/CYPHER/pull/1) merged into `main` as [`c5bbfd4`](https://github.com/andreipath26/CYPHER/commit/c5bbfd400bf4fea636306eb31033b4a5455f96a1) on 2026-12-13.
 
 | Area | Current state |
 |---|---|
