@@ -8,7 +8,9 @@ const monacoBudget int64=45*60*1000
 const monacoBrief="VIOLETTA / THE MIDNIGHT AUCTION\nMonaco. A private auction is scheduled for midnight. A stolen Bureau archive is listed under a false provenance. Recover the genuine document before the sale. The catalog is not reliable. Compare independent records before deciding what to deliver. Authorized fictional records are available in WHAXON. The seating register is a useful starting point, not the only route. Do not contact unassigned hosts. Accept the contract in WHAXON when ready."
 type MissionState struct{
  ID,Status,Attempt,Outcome,Pending,Choice string
- ElapsedMS int64
+	BriefID string `json:",omitempty"`
+	ElapsedMS int64
+	BudgetMS int64 `json:",omitempty"`
  RecoveryCount int
  Heat int `json:",omitempty"`
  Violations int `json:",omitempty"`
@@ -31,9 +33,11 @@ func monacoDefinition()CaseDefinition{
 }
 func offerMonaco(s *State)error{
  if s.Mission!=nil{return fmt.Errorf("Monaco contract already issued")}
+	if s.Campaign==nil{s.Campaign=&CampaignState{Status:"ACTIVE",NextIndex:0,Flags:map[string]string{},Records:[]CampaignRecord{}}};if s.Campaign.Status!="ACTIVE"||s.Campaign.NextIndex!=0||s.Campaign.CurrentID!=""{return fmt.Errorf("Monaco can only begin a new campaign")}
  if s.Apps==nil{initApps(s)};if len(s.Apps.Mail)>60{return fmt.Errorf("mailbox needs four free slots for operational correspondence")}
  for _,m:=range s.Apps.Mail{if m.ID=="m01-brief"{return fmt.Errorf("briefing already exists")}}
  s.Mission=&MissionState{ID:monacoID,Status:"OFFERED"}
+	s.Campaign.CurrentID=monacoID
  s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"m01-brief",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"VIOLETTA — The Midnight Auction",Body:monacoBrief,Folder:"Inbox"})
  notice(s,"Secure Mail: operational contract VIOLETTA");return nil
 }
@@ -55,13 +59,18 @@ func missionChoice(s State,choice string)(string,error){
 }
 func missionToken(s State,choice string)string{return caseDigest([]byte(s.Mission.Attempt+"\n"+choice+"\n"+report(s)))}
 func missionAction(s *State,a Action)(string,error){
+	if s.Mission!=nil&&s.Mission.ID!=monacoID{return campaignMissionAction(s,a)}
+	if a.Kind=="campaign.status"{return caseJSON(campaignViewOf(*s)),nil}
+	if a.Kind=="campaign.next"{return campaignNext(s)}
+	if a.Kind=="campaign.side"{return campaignSide(s,a.Target)}
  if a.Kind=="mission.offer"{if e:=offerMonaco(s);e!=nil{return "",e};return "Formal contract delivered to Secure Mail.",nil}
  m:=s.Mission;if m==nil{return "",fmt.Errorf("no contract issued")}
  switch a.Kind{
- case "mission.status":return caseJSON(m),nil
+	case "mission.status":return caseJSON(m),nil
+	case "mission.options":return caseJSON(campaignOptions(monacoID)),nil
  case "mission.progress":return monacoProgressText(*s),nil
  case "mission.debrief":if a:=archivedMonaco(*s);a!=nil{return a.Report,nil};return missionDebrief(*s),nil
- case "mission.archive":if !a.Enabled{return "",fmt.Errorf("confirm operation archival")};if archivedMonaco(*s)!=nil{return "",fmt.Errorf("operation already archived")};if e:=closeMonacoArchive(s);e!=nil{return "",e};return "VIOLETTA closure archived. Previously observed evidence and decisions retained.",nil
+	case "mission.archive":if !a.Enabled{return "",fmt.Errorf("confirm operation archival")};if archivedMonaco(*s)!=nil{return "",fmt.Errorf("operation already archived")};route:=missionRoute(*s);if e:=closeMonacoArchive(s);e!=nil{return "",e};if s.Campaign!=nil{s.Campaign.Records=append(s.Campaign.Records,CampaignRecord{ID:monacoID,Attempt:m.Attempt,Outcome:m.Outcome,Status:m.Status,Route:route});s.Campaign.CurrentID="";s.Campaign.NextIndex=0};return "VIOLETTA closure archived. Previously observed evidence and decisions retained. Use campaign next to continue.",nil
  case "mission.connect":return missionConnect(s,a.Target)
  case "mission.accept":
   if !a.Enabled||m.Status!="OFFERED"{return "",fmt.Errorf("confirm the offered contract")}
@@ -85,11 +94,12 @@ func missionAction(s *State,a Action)(string,error){
  return "",fmt.Errorf("unknown mission action")
 }
 func missionTick(s *State,delta int64){
- m:=s.Mission;if m==nil||m.Status!="ACTIVE"{return};m.ElapsedMS+=delta
+	m:=s.Mission;if m==nil||m.Status!="ACTIVE"{return};if m.ID!=monacoID{campaignTick(s,delta);return};m.ElapsedMS+=delta
  if m.ElapsedMS>=monacoBudget{m.ElapsedMS=monacoBudget;missionSetback(s,"deadline")}
 }
 func validateMission(s State)error{
  m:=s.Mission;if m==nil{if s.Investigation!=nil&&s.Investigation.ID==monacoID{return fmt.Errorf("missing mission lifecycle")};return nil}
+	if m.ID!=monacoID{return validateCampaignMission(s)}
  if m.ID!=monacoID||m.ElapsedMS<0||m.ElapsedMS>monacoBudget||m.RecoveryCount<0||m.RecoveryCount>1||m.Heat<0||m.Heat>3||m.Violations<0||m.Violations>6||m.Heat>m.Violations{return fmt.Errorf("invalid mission state")}
  if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0||m.Heat!=0||m.Violations!=0||m.FailureReason!=""{return fmt.Errorf("invalid offer")};return nil}
  if !validID(m.Attempt){return fmt.Errorf("invalid mission attempt")};if a:=archivedMonaco(s);a!=nil{v:=a.Closure;if s.Investigation!=nil&&s.Investigation.ID==monacoID||m.Status!=v.Status||m.Outcome!=v.Outcome||m.FailureReason!=v.Reason||m.Heat!=v.Heat||m.Violations!=v.Violations||m.RecoveryCount!=v.Recoveries||m.ElapsedMS!=v.ElapsedMS||m.Pending!=""||m.Choice!=""{return fmt.Errorf("mission closure mismatch")};return nil};if s.Investigation==nil||s.Investigation.ID!=monacoID||s.Investigation.Attempt!=m.Attempt{return fmt.Errorf("mission investigation mismatch")}

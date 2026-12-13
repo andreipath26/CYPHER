@@ -2,6 +2,9 @@ package engine
 
 import("bytes";"io";"fmt";"strings";"path";"encoding/json";"sort";"unicode/utf8")
 
+const MaxArchivedCases = 128
+const MaxArchiveBytes = 4 << 20
+
 // Trusted, versioned authoring contract. No player-supplied definitions enter the reducer.
 type CaseSource struct {
  ID, Host, Path, Text, Finding, Observation, Origin, Verdict string
@@ -22,7 +25,10 @@ type CaseCatalog struct { Cases []CaseSummary }
 const proofID="training-composite"
 const proofRoot="/opt/bureau/composite"
 var authoredDefinitions=buildDefinitions()
-func definitions()[]CaseDefinition{return authoredDefinitions}
+func definitions()[]CaseDefinition{
+	out:=append([]CaseDefinition(nil),authoredDefinitions...)
+	return append(out,campaignDefinitions()...)
+}
 func buildDefinitions()[]CaseDefinition{
  legacy:=CaseDefinition{ID:labID,Title:"Provenance training assessment",Root:labRoot,Version:1,Conclusion:"Dispatch and receipt disagree; cause not established. Unsourced claims are not verified.",Hosts:[]CaseHost{{"dispatch.example","Dispatch archive",true,[]string{"receiving.example"}},{"receiving.example","Receiving archive",true,[]string{"dispatch.example"}},{"restricted.example","Unassigned archive",false,nil}}}
  for i,s:=range labSources{host,origin,v,required:="dispatch.example","dispatch-register","VERIFIED",true;if i==1{host="receiving.example";origin="receiving-register"};if i==2{origin="unsigned-note";v="INCONCLUSIVE";required=false};legacy.Sources=append(legacy.Sources,CaseSource{s.ID,host,s.Path,s.Text,s.Finding,s.Observation,origin,v,[]string{"dispatch","receipt"},required})}
@@ -47,7 +53,8 @@ func validateDefinition(d CaseDefinition)error{
  for _,s:=range d.Sources{if !validID(s.ID)||!validID(s.Finding)||!validID(s.Origin)||sources[s.ID].ID!=""||findings[s.Finding]||paths[s.Path]||path.Dir(s.Path)!=d.Root||path.Clean(s.Path)!=s.Path||!hosts[s.Host].Allowed||s.Text==""||len(s.Text)>MaxFile||!utf8.ValidString(s.Text)||s.Observation==""||len(s.Observation)>1024{return fmt.Errorf("invalid source")}
  switch s.Verdict{case "VERIFIED","REFUTED","INCONCLUSIVE":default:return fmt.Errorf("invalid verdict")};if s.Required{if s.Verdict!="VERIFIED"{return fmt.Errorf("required source not verifiable")};required++}
  sources[s.ID]=s;findings[s.Finding]=true;paths[s.Path]=true}
- if required<2{return fmt.Errorf("insufficient required sources")};origins:=map[string]bool{};for _,s:=range d.Sources{if s.Required{origins[s.Origin]=true}};if len(origins)<2{return fmt.Errorf("required sources not independent")}
+ if required<2&&!isCampaignOperation(d.ID){return fmt.Errorf("insufficient required sources")};origins:=map[string]bool{};for _,s:=range d.Sources{if s.Required{origins[s.Origin]=true}};if required>0&&len(origins)<2{return fmt.Errorf("required sources not independent")}
+ if op,ok:=operationForCase(d.ID);ok{if len(op.Routes)<2||len(op.Choices)<1{return fmt.Errorf("campaign operation requires routes and choices")};seen:=map[string]bool{};routes:=append(append([][]string{},op.Routes...),op.SupplementalRoutes...);for _,route:=range routes{if len(route)!=2{return fmt.Errorf("campaign route must have two independent sources")};for _,id:=range route{src,exists:=sources[id];if !exists||seen[id]{return fmt.Errorf("campaign route has unknown or repeated source")};seen[id]=true;if len(src.Requires)==0{return fmt.Errorf("campaign route lacks corroboration")}}};for _,src:=range d.Sources{if !seen[src.ID]&&!op.Optional{return fmt.Errorf("campaign source is outside a route")}}}
  for _,s:=range d.Sources{independent:=false;seen:=map[string]bool{};for _,id:=range s.Requires{x,ok:=sources[id];if !ok||seen[id]{return fmt.Errorf("unknown or repeated prerequisite")};seen[id]=true;if x.Origin!=s.Origin&&x.ID!=s.ID{independent=true}};if !independent{return fmt.Errorf("no independent corroboration for %s",s.ID)}}
  if d.Proof!=nil{a,b:=sources[d.Proof.First],sources[d.Proof.Second];if a.ID==""||b.ID==""||a.ID==b.ID||!a.Required||!b.Required||a.Origin==b.Origin||d.Proof.Digest!=caseDigest([]byte(a.Text+b.Text)){return fmt.Errorf("invalid composite proof")}}
  return nil
@@ -78,7 +85,7 @@ type ArchivedCase struct{ ID,Attempt,Report,Digest string; Closure *MissionClosu
 type ArchivedArtifact struct{ ID,Origin,Path,Text,SHA256 string }
 func archiveCase(s *State)error{
  c:=s.Investigation;if c==nil||c.Submitted==""{return fmt.Errorf("submit current case before opening another")}
- if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
+ if len(s.CaseArchive)>=MaxArchivedCases{return fmt.Errorf("case archive full")}
  text:=report(*s);if c.Submitted!=caseDigest([]byte(c.Attempt+"\n"+text)){return fmt.Errorf("invalid archived report")}
  for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}};a:=ArchivedCase{ID:c.ID,Attempt:c.Attempt,Report:text,Digest:c.Submitted,Seals:append([]Seal{},c.Seals...)};for _,v:=range caseSources(c){if c.Reads[v.ID]{a.Artifacts=append(a.Artifacts,ArchivedArtifact{v.ID,v.Origin,v.Path,v.Text,caseDigest([]byte(v.Text))})}};a.Manifest=archiveManifest(a);s.CaseArchive=append(s.CaseArchive,a)
  d,_:=caseDef(c.ID);for k:=range s.Files{if k==d.Root||strings.HasPrefix(k,d.Root+"/"){delete(s.Files,k)}};if s.CWD==d.Root||strings.HasPrefix(s.CWD,d.Root+"/"){s.CWD=Home}
@@ -86,7 +93,7 @@ func archiveCase(s *State)error{
 }
 func archiveManifest(a ArchivedCase)string{a.Manifest="";b,_:=json.Marshal(a);return caseDigest(b)}
 func validateArchive(s State)error{
- total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report);for _,a:=range v.Artifacts{total+=len(a.Text)}};if total>4<<20{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>32{return fmt.Errorf("archive limit")}
+ total:=0;for _,v:=range s.CaseArchive{total+=len(v.Report);for _,a:=range v.Artifacts{total+=len(a.Text)}};if total>MaxArchiveBytes{return fmt.Errorf("archive byte limit")};if len(s.CaseArchive)>MaxArchivedCases{return fmt.Errorf("archive limit")}
  seen:=map[string]bool{}
  for _,a:=range s.CaseArchive{
   d,ok:=caseDef(a.ID);if !ok||!validID(a.Attempt)||seen[a.Attempt]||len(a.Report)>MaxFile||a.Digest!=caseDigest([]byte(a.Attempt+"\n"+a.Report)){return fmt.Errorf("invalid case archive")};seen[a.Attempt]=true

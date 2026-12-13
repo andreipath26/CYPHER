@@ -386,6 +386,20 @@
           "minimum": 10,
           "maximum": 24
         },
+        "Language": {
+          "enum": [
+            "en",
+            "zh-CN",
+            "ru",
+            "es",
+            "pt-BR",
+            "de",
+            "fr",
+            "ja",
+            "ko"
+          ],
+          "default": "en"
+        },
         "Audio": {
           "type": "object",
           "additionalProperties": false,

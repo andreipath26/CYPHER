@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "reference.dossier-desk",
+  "title": "Dossier Desk",
+  "description": "A fictional records index rendered only with approved declarative components.",
+  "screens": [
+    {
+      "id": "home",
+      "title": "Local case index",
+      "components": [
+        {
+          "id": "intro",
+          "type": "text",
+          "text": "Review observations in the active fictional assessment."
+        },
+        {
+          "id": "findings",
+          "type": "record-list",
+          "action": "whaxon.findings"
+        },
+        {
+          "id": "cases",
+          "type": "action-button",
+          "label": "Show local case catalog",
+          "action": "whaxon.catalog"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    "whaxon.findings",
+    "whaxon.catalog"
+  ]
+}

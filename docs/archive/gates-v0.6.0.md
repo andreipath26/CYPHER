@@ -14,10 +14,10 @@ G10 — OPEN: owner-approved distribution license, third-party notices, reproduc
 
 A gate closes only with commit-pinned evidence, passing tests, and any required human/native validation. Record date, commit, test command, result and reviewer. No simulated test result, code presence, design checkbox or successful cross-compilation alone is acceptance.
 
-Marlowe character/technical role acceptance: [MARLOWE_CHARACTER.md](MARLOWE_CHARACTER.md). All implementation and human acceptance remain open.
+Marlowe character/technical role acceptance: [MARLOWE_CHARACTER.md](../MARLOWE_CHARACTER.md). All implementation and human acceptance remain open.
 
-Cross-cutting acceptance: [CAMPAIGN.md](CAMPAIGN.md), [ADDONS.md](ADDONS.md), [LIVING_WORLD.md](LIVING_WORLD.md). All new requirements remain open. No planning entry counts as playable content.
+Cross-cutting acceptance: [CAMPAIGN.md](../CAMPAIGN.md), [ADDONS.md](../ADDONS.md), [LIVING_WORLD.md](../LIVING_WORLD.md). All new requirements remain open. No planning entry counts as playable content.
 
-[PLATFORM_SANDBOX.md](PLATFORM_SANDBOX.md) is normative for the ten additional proposals; all implementation and acceptance remain open.
+[PLATFORM_SANDBOX.md](../PLATFORM_SANDBOX.md) is normative for the ten additional proposals; all implementation and acceptance remain open.
 
-[DEEP_SIMULATION.md](DEEP_SIMULATION.md) defines acceptance for all 15 additional proposals. Full historical edition campaigns have separate future release gates; base engine compatibility and reference pack are v1.0 requirements. No gate closes on planning alone.
+[DEEP_SIMULATION.md](../DEEP_SIMULATION.md) defines acceptance for all 15 additional proposals. Full historical edition campaigns have separate future release gates; base engine compatibility and reference pack are v1.0 requirements. No gate closes on planning alone.

@@ -30,7 +30,11 @@ func silenceEligible(s State)bool{
  if c==nil||c.ID!=proofID{return false};return c.Findings["P03"].Verdict=="REFUTED"
 }
 func beatRequest(q string)string{
- switch strings.Join(words(q)," "){case "hint","give me a hint","i need a hint":return "hint";case "ask about the contradiction":return "silence"}
+ switch strings.Join(words(q)," "){
+ case "hint","give me a hint","i need a hint":return "hint"
+ case "ask about the contradiction":return "silence"
+ case "wait","please wait","hold on","hang on","just a moment","one moment","let me finish","let me ask","can i interrupt","stop","stop please","stop a second","stop talking":return "interrupt"
+ }
  return ""
 }
 func handlerHint(s State,tier int)string{
@@ -51,6 +55,19 @@ func handlerHint(s State,tier int)string{
 func handlerRequest(s *State,q string)(string,bool){
  kind:=beatRequest(q);if kind==""{return "",false}
  m:=ensureMarlowe(s)
+ // The timed training silence is a deliberate authored beat, not a lock on
+ // conversation. A direct interruption cancels it and gives the player the
+ // floor. Casual chat does not cancel the beat, preserving the existing
+ // timing contract; these phrases only have this effect while a beat is due.
+ if kind=="interrupt"{
+  if s.Investigation==nil||s.Investigation.Submitted!=""||m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt||m.Beat.SilenceDue==0||!silenceEligible(*s){return "",false}
+  m.Beat.SilenceDue=0
+  return chooseLine(m,"interrupted-silence",[]string{
+   "Of course. Go on; I won't put words in your mouth.",
+   "Yes, take your time. I can wait until you've finished.",
+   "I'm listening. What would you like to ask?",
+  }),true
+ }
  if kind=="hint"{if s.Investigation==nil||s.Investigation.Submitted!=""||(s.Investigation.ID!=monacoID&&coverage(*s)){return handlerHint(*s,1),true};if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)};if m.Beat.Tier<4{m.Beat.Tier++};return handlerHint(*s,m.Beat.Tier),true}
  if !silenceEligible(*s)||s.Investigation.Submitted!=""{return "I cannot discuss a contradiction that has not been established in the current assessment.",true}
  if m.Beat==nil||m.Beat.Attempt!=s.Investigation.Attempt{handlerProgress(s)}

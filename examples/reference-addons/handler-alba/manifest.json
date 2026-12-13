@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "reference.handler-alba",
+  "type": "alternate-handler",
+  "version": "1.0.0",
+  "author": "CYPHER Reference Authors",
+  "license": "CC0-1.0",
+  "description": "Restricted declarative persona example for a separate modded profile.",
+  "api": {
+    "min": 1,
+    "max": 1
+  },
+  "dependencies": [],
+  "conflicts": [],
+  "permissions": [
+    "handler:profile-memory",
+    "handler:authored-rules"
+  ],
+  "content_files": {
+    "handler.json": "6bfcd4e319f27a2445b72c802d53e935f902c9de64ba278a69ad41174704518f"
+  },
+  "signature": null
+}

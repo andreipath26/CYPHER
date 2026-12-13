@@ -32,6 +32,18 @@ Use the board for player-led hypotheses, timelines, contradictions and alternate
 
 Acceptance: author at least two independently sufficient acquisition paths for each mandatory deduction where the existing canon requires redundancy; each path must have distinct investigative activity, genuine corroboration and matching truth. Test each independently, including mixed evidence, contradictory observations, duplicated copies, optional material omitted, and blocked source alternatives. Human playtest should demonstrate independent reasoning and varied paths, not just task completion.
 
+### Evidence navigation, context and fair inference
+
+Treat the archive as a working investigation surface, not a pile of records. A player must be able to search observed material, reopen the exact source behind a claim, revisit media at a useful position, bookmark or annotate records, and review their own search/read history without losing the current case context. Preserve source, timestamp, provenance and uncertainty alongside excerpts or notes. Build people, organizations, locations, dates and codename indexes only from information the player has actually encountered; every index entry links back to its supporting records and is not itself proof.
+
+Search and deduction may be challenging, but mandatory progress cannot depend on guessing one exact hidden keyword, recognizing an unexplained specialist term, repeatedly clicking an unmarked pixel, or entering a large word-bank permutation. Where the fiction calls for specialized language, give an in-world glossary or contextual explanation. Provide useful media controls (including a direct return to the start, pause and seek where applicable); preserve the clip's surrounding context and speaker/conversation relation. Repeated evidence reads must be idempotent and should not require redundant navigation.
+
+Progress feedback remains non-spoiling and evidence-aware. Distinguish an unsupported claim, missing independent provenance, unresolved contradiction, unobserved evidence and a valid alternate path. Feedback may name a known requirement or source class, but cannot disclose a hidden record's location or a character's gated knowledge. A completed case recap should summarize discovered facts and their source links, then ask for a new synthesis only when that synthesis changes the player's understanding or decision; do not make the player re-enter already established facts as routine recap work.
+
+Avoid recurring chores that merely consume virtual time. A deadline, heat or resource constraint is justified when it creates a comprehensible trade-off, changes a source or opportunity, or sharpens the case. Every recurring action must be skippable or meaningfully varied when it does not carry a decision. A missed deduction can delay, complicate or change the cost of progress, but cannot make the mandatory plot unsolvable where the canon provides an alternate route.
+
+Acceptance: test archive retrieval and case-board use across long cases and save/reopen; verify that a claim can be traced to its source and provenance; audit every mandatory search term and specialist concept for a discoverable path; prove media navigation does not force full-length replay; review recap interactions for repeated data entry; and test hint/debrief messages against hidden-source and spoiler cases. In external tests, record search dead ends, repeated navigation, time spent replaying, use of notes, and whether players can explain why a claim is or is not supported.
+
 ## 4. CYPHER OS as an atmospheric instrument
 
 Derive presentation from bounded, readable fictional state: ordinary, elevated tension, critical, aftermath/recovery. Example: quiet morning mail versus high-heat Monaco; subtle panel/terminal/WHAXON accent or lighting shifts, communication priority and sound texture. Do not alter semantic evidence, readability, selection targets, keyboard focus or stock window positions. Preserve the approved Monaco screenshot as the exact reference composition for its seeded baseline. No fake real-host compromise or arbitrary loss of player input. Status always legible in text and not color alone.
@@ -58,15 +70,25 @@ Prioritize original or redistribution-cleared local audio in G06 rather than wai
 
 Acceptance: trigger/mute/volume/queue/replay and no-audio parity tests, audio asset manifest with provenance/license, external listening tests across quiet and high-tension scenes, capture intelligibility and accessible captions/text status. G09 validates complete mix and release rights; G10 clears distribution.
 
+## 8. Serialized spy-thriller structure
+
+Build the campaign on two simultaneous scales: each operation gets a clear assignment, a local discovery, a consequential decision and an understandable debrief; the act-to-act narrative carries a small number of central questions, recurring people and evidence links. A case should still feel resolved when the campaign thread advances. The next operation may reframe a prior clue, reveal why a source withheld something or show the cost of an earlier choice, but must not invalidate evidence the player was fairly asked to trust.
+
+Represent player decisions as bounded persistent campaign facts. Later operations may react through correspondence, source availability/trust, records or access, briefing context, evidence mix and epilogues. Show the reaction in-world and connect it to the earlier action. Rejoin authored milestones where appropriate; keep the canon and all three Arctic endings intact. Optional operations deepen character or institutional context and may offer recoveries, but cannot contain a mandatory fact or silently become an ending prerequisite. Do not solve branching complexity by erasing earlier choices or by multiplying near-identical missions.
+
+Every act must contribute a meaningful piece of the campaign question and introduce or develop a motive before its payoff. Major reveals need both a discoverable evidence trail and a character/emotional consequence. The final choice must be understandable from the player's accumulated evidence and should explicitly answer who receives or controls the truth, consistent with the established endings.
+
+Acceptance: for every persistent choice, list its origin, known-at-the-time evidence, immediate consequence, later callbacks and convergence point. Test each ending with optional content omitted, each relevant main choice varied, save/reload between acts and source availability changes. External players should be able to explain the central campaign question, how the current case connects, and why the final recipient/ending is available.
+
 ## Delivery mapping
 
 | Gate | Mandatory refinement |
 |---|---|
 | G05 | Durable NPC status/obligations and consistent events; known-only coverage/debrief foundations; handler knowledge/anti-volunteering test corpus and authored hint controls; deterministic presentation/audio event interfaces where required by G06. |
-| G06 | Monaco end-to-end: varied independent deduction routes, informative setbacks and tested recovery, diegetic learning, adaptive desktop and sound, first ten-minute and first-three-hour external checkpoints. |
-| G07 | Extend authored recovery, source continuity, corroboration texture and disclosure tests across retained connecting cases and Tangier/Vienna. |
-| G08 | Consequence-aware Arctic endings, persistent source/handler outcomes, post-ending OS and archive, complete launch branch coverage. |
-| G09 | Full failure/recovery and source-state regression, all retained routes, human agency and atmosphere, dialogue red-team, accessibility/capture/audio and performance. |
+| G06 | Monaco end-to-end: varied independent deduction routes, efficient source retrieval and replay, informative setbacks and tested recovery, diegetic learning, adaptive desktop and sound, first ten-minute and first-three-hour external checkpoints. |
+| G07 | Extend authored recovery, source continuity, readable cross-case evidence links, bounded choice callbacks and disclosure tests across retained connecting cases and Tangier/Vienna. |
+| G08 | Consequence-aware Arctic endings, persistent source/handler outcomes, post-ending OS and archive, complete launch branch coverage, locally satisfying cases that pay off the serialized plot. |
+| G09 | Full failure/recovery and source-state regression, all retained routes, fair search and clue language, recap/navigation burden, human agency and atmosphere, dialogue red-team, accessibility/capture/audio and performance. |
 | G10 | Approved asset/voice/model notices and offline distributable build. |
 
 Do not reopen previously accepted G01–G04 engineering on design alone. Add the necessary extensions and tests in subsequent gates. No mission-count expansion or removal of existing launch requirements.

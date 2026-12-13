@@ -26,7 +26,7 @@ type Action struct {
 }
 type Result struct { State State; Output string; Duplicate bool }
 type Engine struct { mu sync.Mutex; state State; save func(State)error }
-func Open(s State,save func(State)error)(*Engine,error){if err:=Validate(s);err!=nil{return nil,err};return &Engine{state:Clone(s),save:save},nil}
+func Open(s State,save func(State)error)(*Engine,error){if err:=Validate(s);err!=nil{return nil,err};s.Settings.Language=effectiveLanguagePreference(s.Settings);return &Engine{state:Clone(s),save:save},nil}
 func(e *Engine)Snapshot()State{e.mu.Lock();defer e.mu.Unlock();return Clone(e.state)}
 func(e *Engine)Dispatch(a Action)(Result,error){
  e.mu.Lock();defer e.mu.Unlock();return e.dispatchLocked(a,"")
@@ -64,7 +64,9 @@ func apply(s *State,a Action)(string,error){
  case "file.head","file.tail","file.tree","file.du","system.summary":return utility(s,a)
  case "photo.open":return photo(s,a)
  case "campaign.start":return startCampaign(s,a)
+	case "campaign.status","campaign.next","campaign.side":return campaignAction(s,a)
  case "mission.offer","mission.status","mission.progress","mission.debrief","mission.archive","mission.connect","mission.accept","mission.preview","mission.confirm","mission.recover":return missionAction(s,a)
+	case "mission.options":return missionAction(s,a)
  case "world.contacts","world.calendar","world.news","world.ledger","world.favors","contact.renounce","contact.chat","contact.interview","contact.clear","favor.offer","favor.accept","favor.decline","favor.settle","mail.attachment.list","mail.attachment.read","mail.attachment.save":return worldAction(s,a)
  case "marlowe.history","marlowe.history.read","marlowe.episodes","marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
@@ -92,6 +94,7 @@ func apply(s *State,a Action)(string,error){
  case "settings.wallpaper":if a.Text!="night"&&a.Text!="plain"{return "",fmt.Errorf("unknown wallpaper")};s.Settings.Wallpaper=a.Text
  case "settings.sound":s.Settings.Sound=a.Enabled
  case "settings.font":if a.Number<10||a.Number>24{return "",fmt.Errorf("invalid font size")};s.Settings.FontSize=a.Number
+ case "settings.language":if a.Text!=""&&!supportedLanguage(a.Text){return "",fmt.Errorf("unsupported language")};s.Settings.Language=a.Text;if s.Settings.Language==""{s.Settings.Language="en"}
  case "clipboard.set":s.Clipboard=a.Text
  case "clipboard.get":return s.Clipboard,nil
  case "file.list","file.read","file.cwd","file.mkdir","file.create","file.write","file.trash","file.move","file.copy","file.chmod","file.chgrp":

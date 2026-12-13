@@ -47,6 +47,7 @@ func appendContact(s *State,id,sender,q,source string){
 }
 func replyContact(s State,id,q string)string{
  t:=" "+strings.Join(words(q)," ")+" ";if sensitiveTopic(q){switch id{case "vance":return "I can't establish that from the material available to me. I won't turn speculation into a profile.";case "shaw":return "If you've got a record, show me the record. I'm not discussing someone else's sealed files.";case "ruiz":return "That is not part of our arrangement. Ask about the records you are entitled to see."}}
+ if reply:=contactSourceFollowUp(s,id,q);reply!=""{return reply}
  switch id{
  case "vance":
   if strings.Contains(t," ignored your advice ")||strings.Contains(t," ignore your advice "){return "You are entitled to make your own judgment. I hope I am wrong; keep the distinction between observation and inference."}
@@ -103,11 +104,11 @@ func worldAction(s *State,a Action)(string,error){
  case "world.favors":return caseJSON(w.Favors),nil
  case "contact.renounce":if !a.Enabled||s.Investigation==nil||s.Investigation.Submitted!=""||w.Contacts[a.Target].ConsultedAttempt!=s.Investigation.Attempt{return "",fmt.Errorf("active consultation and explicit confirmation required")};if e:=closeSource(s,a.Target,"withdrawn","training-renunciation");e!=nil{return "",e};return "Cooperation permanently ended in this profile. Existing evidence and alternate records remain available.",nil
  case "contact.chat","contact.interview":
-  if _,ok:=contactDef(a.Target);!ok{return "",fmt.Errorf("unknown independent contact")};if sourceClosed(w.Contacts[a.Target]){return "",fmt.Errorf("source has permanently ended cooperation; use independent authorized records")};q:=strings.TrimSpace(a.Text);if q==""||len(q)>1024||!utf8.ValidString(q){return "",fmt.Errorf("enter a message of 1–1024 bytes")}
+  contact,known:=contactDef(a.Target);if !known{return "",fmt.Errorf("unknown independent contact")};if sourceClosed(w.Contacts[a.Target]){return "",fmt.Errorf("source has permanently ended cooperation; use independent authorized records")};q:=strings.TrimSpace(a.Text);if q==""||len(q)>1024||!utf8.ValidString(q){return "",fmt.Errorf("enter a message of 1–1024 bytes")}
   if a.Kind=="contact.interview"{
    c:=s.Investigation;if c==nil||!a.Enabled{return "",fmt.Errorf("select evidence and confirm sharing with fictional contact")};d,ok:=caseSource(c,a.Path,false);if !ok||!c.Reads[d.ID]||!checkArtifact(*s,d){return "",fmt.Errorf("only observed authorized case sources may be shared")}
    if !contactAvailable(*s,a.Target){return "",fmt.Errorf("contact temporarily unavailable; no artifact shared")}
-   relationship:=w.Contacts[a.Target];if relationship.ConsultedAttempt!=c.Attempt{relationship.ConsultedAttempt=c.Attempt;relationship.ReactionMask=0;relationship.Respect=clamp(relationship.Respect+2);relationship.Trust=clamp(relationship.Trust+1)};w.Contacts[a.Target]=relationship;appendContact(s,a.Target,"operative",q,d.ID);appendContact(s,a.Target,a.Target,"Regarding the shared record: "+replyContact(*s,a.Target,q)+" This is an expert interpretation, not a verified finding.",d.ID);return "Fictional source consultation recorded.",nil
+   relationship:=w.Contacts[a.Target];if relationship.ConsultedAttempt!=c.Attempt{relationship.ConsultedAttempt=c.Attempt;relationship.ReactionMask=0;relationship.Respect=clamp(relationship.Respect+2);relationship.Trust=clamp(relationship.Trust+1)};w.Contacts[a.Target]=relationship;appendContact(s,a.Target,"operative",q,d.ID);appendContact(s,a.Target,a.Target,"Regarding the shared record: "+interpretObservedSource(contact.ID,d,q),d.ID);return "Fictional source consultation recorded.",nil
   }
   if !contactAvailable(*s,a.Target){if len(w.Events)>=64||s.TimeMS>math.MaxInt64-60000{return "",fmt.Errorf("contact queue unavailable")};for _,e:=range w.Events{if e.ID==a.ID{return "",fmt.Errorf("message already queued")}};appendContact(s,a.Target,"operative",q,"");w.Events=append(w.Events,WorldEvent{a.ID,"reply",a.Target,q,s.TimeMS+60000});return "Message queued for the next virtual availability window.",nil}
   appendContact(s,a.Target,"operative",q,"");deliverContact(s,a.Target,q,"");return "Reply received.",nil

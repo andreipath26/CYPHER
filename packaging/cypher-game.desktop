@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=CYPHER OS
+GenericName=Espionage investigation game
+Comment=An offline espionage thriller played through an intelligence workstation
+Exec=/usr/bin/cypher
+TryExec=/usr/bin/cypher
+Icon=cypher-game
+Terminal=false
+StartupNotify=true
+Categories=Game;AdventureGame;
+Keywords=espionage;investigation;deduction;thriller;fiction;

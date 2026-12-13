@@ -6,16 +6,17 @@ type MissionClosure struct {
  Outcome, Status, Reason string
  Heat, Violations, Recoveries int
  ElapsedMS int64
+	Route string `json:",omitempty"`
 }
 func closeMonacoArchive(s *State)error{
  m,c:=s.Mission,s.Investigation
  if m==nil||c==nil||c.ID!=monacoID||c.Attempt!=m.Attempt||m.Status!="COMPLETED"&&m.Status!="FAILED"{return fmt.Errorf("terminal Monaco contract required")}
- if len(s.CaseArchive)>=32{return fmt.Errorf("case archive full")}
+ if len(s.CaseArchive)>=MaxArchivedCases{return fmt.Errorf("case archive full")}
  if err:=checkChain(*s);err!=nil{return err}
  for _,a:=range s.CaseArchive{if a.Attempt==c.Attempt{return fmt.Errorf("duplicate archived attempt")}}
  var b strings.Builder
  fmt.Fprintf(&b,"VIOLETTA / OPERATION CLOSURE\nStatus: %s\nOutcome: %s\nReason: %s\n%s\nThis is an operation record, not certification of complete evidentiary coverage.\n",m.Status,m.Outcome,m.FailureReason,missionDebrief(*s))
- a:=ArchivedCase{ID:c.ID,Attempt:c.Attempt,Seals:append([]Seal{},c.Seals...),Closure:&MissionClosure{m.Outcome,m.Status,m.FailureReason,m.Heat,m.Violations,m.RecoveryCount,m.ElapsedMS}}
+ a:=ArchivedCase{ID:c.ID,Attempt:c.Attempt,Seals:append([]Seal{},c.Seals...),Closure:&MissionClosure{Outcome:m.Outcome,Status:m.Status,Reason:m.FailureReason,Heat:m.Heat,Violations:m.Violations,Recoveries:m.RecoveryCount,ElapsedMS:m.ElapsedMS}}
  for _,src:=range caseSources(c){if c.Reads[src.ID]{f:=c.Findings[src.Finding];fmt.Fprintf(&b,"%s [%s] %s\n",f.ID,f.Verdict,f.Observation);a.Artifacts=append(a.Artifacts,ArchivedArtifact{src.ID,src.Origin,src.Path,src.Text,caseDigest([]byte(src.Text))})}}
  if c.Hypothesis!=""{fmt.Fprintf(&b,"Player hypothesis (unverified): %s\n",c.Hypothesis)}
  for _,src:=range caseSources(c){if relation,ok:=c.Links[src.Finding];ok{fmt.Fprintf(&b,"Player link: %s %s\n",src.Finding,relation)}}
@@ -29,7 +30,16 @@ func closeMonacoArchive(s *State)error{
 func validateMissionClosure(a ArchivedCase,known map[string]ArchivedArtifact,sealed map[string]bool)error{
  v:=a.Closure
  if v==nil{return nil}
- if a.ID!=monacoID||v.ElapsedMS<0||v.ElapsedMS>monacoBudget||v.Heat<0||v.Heat>3||v.Violations<v.Heat||v.Violations>6||v.Recoveries<0||v.Recoveries>1{return fmt.Errorf("invalid mission closure")}
+ if a.ID!=monacoID {
+  op,ok:=campaignOperation(a.ID);if !ok||v.ElapsedMS<0||v.ElapsedMS>op.BudgetMS||v.Heat<0||v.Heat>3||v.Violations<v.Heat||v.Violations>6||v.Recoveries<0||v.Recoveries>1{return fmt.Errorf("invalid campaign closure")}
+  if v.Status=="FAILED" {if v.Outcome!=""||v.Recoveries!=1||v.Reason!="scope"&&v.Reason!="deadline"{return fmt.Errorf("invalid failed campaign closure")};return nil}
+  if v.Status!="COMPLETED"||v.Reason!=""||v.Heat>=3||v.ElapsedMS>=op.BudgetMS{return fmt.Errorf("invalid completed campaign closure")}
+  validOutcome:=false;for _,choice:=range op.Choices{if choice.Outcome==v.Outcome{validOutcome=true}};if !validOutcome{return fmt.Errorf("unknown campaign outcome")}
+  sealedSources:=map[string]bool{};d,_:=caseDef(a.ID);for _,src:=range d.Sources{if sealed[src.Finding]{sealedSources[src.ID]=true}}
+  count:=0;names:=[]string{};for i,route:=range op.Routes{ok:=true;for _,id:=range route{ok=ok&&sealedSources[id]};if ok{count++;names=append(names,fmt.Sprintf("route %d",i+1))}}
+  if op.RequireAllRoutes&&count!=len(op.Routes)||count==0||v.Route!=strings.Join(names," + "){return fmt.Errorf("campaign closure route mismatch")};return nil
+ }
+ if v.ElapsedMS<0||v.ElapsedMS>monacoBudget||v.Heat<0||v.Heat>3||v.Violations<v.Heat||v.Violations>6||v.Recoveries<0||v.Recoveries>1{return fmt.Errorf("invalid mission closure")}
  if v.Status=="FAILED"{if v.Outcome!=""||v.Recoveries!=1||!validMissionSetback(&MissionState{FailureReason:v.Reason,ElapsedMS:v.ElapsedMS,Heat:v.Heat}){return fmt.Errorf("invalid failed closure")};return nil}
  if v.Status!="COMPLETED"||v.Reason!=""||v.Heat>=3||v.ElapsedMS>=monacoBudget{return fmt.Errorf("invalid completed closure")}
  first:=known["document-a"].ID!="";second:=known["document-b"].ID!=""
