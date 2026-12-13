@@ -1,2 +1,0 @@
-# Desktop interaction proof (not game UI)
-Open index.html from a local static development server (e.g. python -m http.server 8765 --bind 127.0.0.1 in this directory). No remote resources. Launch applications, focus, drag, resize, minimize, maximize, restore, close, switch four workspaces and restore from taskbar. App bodies explicitly placeholders; not approved visual implementation. Node tests: node --test prototype/desktop/model.test.cjs. Native webview proof and approved screenshot recreation remain open. No gameplay or production loopback service.

@@ -32,4 +32,4 @@ Architecture: desktop -> native apps -> shared virtual OS -> fictional world -> 
 Complete historical OS edition campaigns CYPHER 1995, CYPHER 2005 and CYPHER 2040; additional perspective episodes, locations/operations beyond baseline, statistics, extended community SDK, graphical creator, optional curated add-on repository and loopback interface; separate bootable edition only if approved. No multiplayer or operational WHAXON integration.
 
 ## Technical foundations
-[Architecture](../ARCHITECTURE.md) · [Game rules](../GAME_RULES.md) · [Acceptance ledger](../GATES.md) · [Licensing](../LICENSING.md) · [Interaction prototype](../../prototype/desktop/README.md) · [Mission schema](../../schemas/mission.schema.json) · [World-state schema](../../schemas/world-state.schema.json).
+[Architecture](../ARCHITECTURE.md) · [Game rules](../GAME_RULES.md) · [Acceptance ledger](../GATES.md) · [Licensing](../LICENSING.md) · Historical interaction prototype (removed) · [Mission schema](../../schemas/mission.schema.json) · [World-state schema](../../schemas/world-state.schema.json).
