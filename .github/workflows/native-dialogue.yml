@@ -7,6 +7,7 @@ on:
       - '.github/workflows/native-dialogue.yml'
       - 'internal/inference/**'
       - 'internal/desktop/dialogue.go'
+      - 'internal/desktop/assets/**'
       - 'internal/engine/hybrid.go'
       - 'native/main.go'
 permissions:
