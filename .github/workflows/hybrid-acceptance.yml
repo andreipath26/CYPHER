@@ -12,6 +12,7 @@ on:
       - 'internal/engine/hybrid.go'
       - 'internal/desktop/dialogue.go'
       - 'native/main.go'
+      - 'internal/desktop/assets/**'
       - 'internal/inference/**'
       - 'data/eval/**'
 permissions:
