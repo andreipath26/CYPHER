@@ -8,5 +8,5 @@ func main(){
  e,recovered,err:=profiles.Open(profile);var b *desktop.Bridge
  if err!=nil{if *smoke||*dialogueSmoke{fmt.Fprintln(os.Stderr,err);return};b=desktop.NewRecovery(profiles,"Default profile could not be opened. Existing saves are preserved. Select another valid profile or create a new one.")}else if recovered{b=desktop.NewRecovered(e,func(){fmt.Println("CYPHER_NATIVE_BRIDGE_READY")},profiles)}else{b=desktop.NewWithProfiles(e,func(){fmt.Println("CYPHER_NATIVE_BRIDGE_READY")},profiles)}
  if !*smoke&&(*dialogueSmoke||*runtimePath!=""||*runtimeSHA!=""||*modelPath!=""){server,e:=inference.Start(*runtimePath,*runtimeSHA,*modelPath);if e!=nil{if *dialogueSmoke{log.Fatal(e)};fmt.Fprintln(os.Stderr,"Local dialogue unavailable; using authored fallback:",e)}else{defer server.Close();desktop.NewWithGenerator(b,server)}}
- if err=wails.Run(&options.App{Title:"CYPHER OS",Width:1280,Height:800,MinWidth:800,MinHeight:540,AssetServer:&assetserver.Options{Assets:desktop.Assets()},Bind:[]interface{}{b}});err!=nil{fmt.Fprintln(os.Stderr,err)}
+ if err=wails.Run(&options.App{Title:"CYPHER OS",Width:1280,Height:800,MinWidth:800,MinHeight:540,WindowStartState:options.Fullscreen,AssetServer:&assetserver.Options{Assets:desktop.Assets()},Bind:[]interface{}{b}});err!=nil{fmt.Fprintln(os.Stderr,err)}
 }
