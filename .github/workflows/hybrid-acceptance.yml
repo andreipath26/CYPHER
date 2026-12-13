@@ -11,6 +11,7 @@ on:
       - 'internal/engine/history.go'
       - 'internal/engine/hybrid.go'
       - 'internal/desktop/dialogue.go'
+      - 'native/main.go'
       - 'internal/inference/**'
       - 'data/eval/**'
 permissions:
