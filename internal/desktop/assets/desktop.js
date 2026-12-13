@@ -253,7 +253,7 @@ async function smoke(){for(const [ID,Kind,fields] of [["native-smoke-boot","boot
  const saved=await call("file.read",{Path:home+"/Documents/native-smoke.txt"});if(!saved||saved.Output!=="native smoke")throw Error("save reopen failed");
  await call("window.focus",{App:"files"});
 
- const byText=async(app,label)=>{const b=[...document.querySelectorAll('[data-app="'+app+'"] button')].find(v=>v.textContent===label);if(!b)throw Error("missing "+app+" "+label);b.click();await queue;if(bad)throw Error(status)};
+ const byText=async(app,label)=>{const b=[...document.querySelectorAll('[data-app="'+app+'"] button')].find(v=>v.textContent===label||(app==="mail"&&v.querySelectorAll("span")[1]?.textContent===label));if(!b)throw Error("missing "+app+" "+label);b.click();await queue;if(bad)throw Error(status)};
  const set=(label,value)=>{const i=document.querySelector('[aria-label="'+label+'"]');if(!i)throw Error("missing input "+label);i.value=value;i.dispatchEvent(new Event("input",{bubbles:true}))};
  await launch("document");set("Document path",home+"/Documents/native-smoke.txt");await byText("document","Read");if(!document.querySelector('[data-app="document"] pre')?.textContent.includes("native smoke"))throw Error("document viewer failed");
  await launch("photo");await byText("photo","Sample");if(!document.querySelector('[data-app="photo"] img')?.src.startsWith("data:image/png;base64,"))throw Error("photo viewer failed");
