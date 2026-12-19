@@ -16,7 +16,7 @@ func monacoAnswer(s State,q string)(string,bool){
  if m.Status=="OFFERED"{return "Read the formal briefing in Secure Mail, then accept the contract when you're ready. Training is optional.",true}
  if c==nil||c.ID!=monacoID{return "The assigned records are not available in this assessment.",true}
  switch kind{
- case "objective":return "Open WHAXON, load the authorized network, and read the records. Compare independent accounts; validation and sealing preserve your reasoning. You needn't use the terminal for those operations.",true
+ case "objective":if m.Operations!=nil{return "Scan the auction relay in WHAXON Network to discover the archive and registry. Retrieve records using quiet or burst transfers, or interview the steward and courier. Compare independent accounts; validation and sealing preserve your reasoning.",true};return "Open WHAXON, load the authorized network, and read the records. Compare independent accounts; validation and sealing preserve your reasoning. You needn't use the terminal for those operations.",true
  case "authorization":
   if !c.Reads["document-a"]||!c.Reads["document-b"]{return "Compare the observed records before drawing conclusions about the approval. I'm not going to supply the contents of an unread document.",true}
   if missionRoute(s)==""{return "The two authorization records conflict. Corroborate their provenance independently before deciding what that means.",true}

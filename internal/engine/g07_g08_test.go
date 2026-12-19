@@ -173,7 +173,7 @@ func (h *g07g08Harness) startG07Outcome(outcome string) {
 	documents := []string{"lot17-a.txt", "lot17-b.txt"}
 	if outcome == "leaked" || outcome == "gambled" { documents = documents[:1] }
 	for _, p := range documents {
-		h.run(Action{Kind: "file.read", Path: monacoRoot + "/" + p})
+		readMonacoTestRecord(h.e.Snapshot(), h.run, "/"+p)
 	}
 	choice := map[string]string{"handed-real":"send-a", "sent-decoy":"send-b", "leaked":"leak-a", "gambled":"send-a"}[outcome]
 	if choice == "" { h.t.Fatalf("unknown Monaco anchor outcome %q", outcome) }

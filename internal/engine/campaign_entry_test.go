@@ -6,7 +6,7 @@ func TestG06CampaignEntryRecoveryAndAssessment(t *testing.T){
  run(Action{Kind:"campaign.start",Enabled:true});r:=run(Action{Kind:"file.read",Path:monacoContractPath});if !strings.Contains(r.Output,"VIOLETTA"){t.Fatal(r.Output)}
  run(Action{Kind:"mail.read",Target:"m01-brief"});run(Action{Kind:"mission.accept",Enabled:true})
  r=run(Action{Kind:"whaxon.report.preview"});if strings.Contains(r.Output,"M01A")||!strings.Contains(r.Output,"not a signed report")||r.State.Investigation.Pending!=""{t.Fatal(r.Output)}
- run(Action{Kind:"file.read",Path:monacoRoot+"/lot17-a.txt"});r=run(Action{Kind:"whaxon.report.preview"});if !strings.Contains(r.Output,"M01A")||strings.Contains(r.Output,"M01B"){t.Fatal(r.Output)}
+ readMonacoTestRecord(e.Snapshot(),run,"/lot17-a.txt");r=run(Action{Kind:"whaxon.report.preview"});if !strings.Contains(r.Output,"M01A")||strings.Contains(r.Output,"M01B"){t.Fatal(r.Output)}
  for i:=0;i<3;i++{run(Action{Kind:"mission.connect",Target:"private.example"})}
  r=run(Action{Kind:"mail.read",Target:"m01-recovery"});if !strings.Contains(r.Output,"original restrictions"){t.Fatal(r.Output)}
  run(Action{Kind:"mission.recover",Enabled:true});if !e.Snapshot().Investigation.Reads["document-a"]{t.Fatal("lost observation")}

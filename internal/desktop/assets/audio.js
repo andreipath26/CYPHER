@@ -5,7 +5,7 @@ const workstationAudio=(()=>{
  const AC=window.AudioContext||window.webkitAudioContext;
  const prefs=s=>s.Settings.Audio||{Ambience:15,Effects:35,Voice:70,ReducedMotion:false,AtmosphereDisabled:false};
  function stop(){if(hum){try{hum.stop();hum.disconnect();humGain.disconnect()}catch(_){};hum=null;humGain=null}if(ctx&&ctx.state==="running")ctx.suspend().catch(()=>{});ambientState=""}
- async function unlock(){if(!AC||!state||state.Session!=="ACTIVE"||!state.Settings.Sound)return;try{if(!ctx)ctx=new AC();if(profile!==state.Profile){profile=state.Profile;seen=Math.max(0,...(state.Notices||[]).map(n=>n.Sequence))}await ctx.resume();update(state,[])}catch(_){}}
+ async function unlock(force=false){if(!AC||!state||state.Session!=="ACTIVE"||(!force&&!state.Settings.Sound))return;try{if(!ctx)ctx=new AC();if(profile!==state.Profile){profile=state.Profile;seen=Math.max(0,...(state.Notices||[]).map(n=>n.Sequence))}await ctx.resume();if(!force)update(state,[])}catch(_){}}
  function tone(freq,duration,amp,offset=0){if(!ctx||ctx.state!=="running"||amp<=0)return;const t=ctx.currentTime+offset,o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+duration+.01);o.onended=()=>{o.disconnect();g.disconnect()}}
  function mode(s){const m=s.Mission;if(m){if(["COMPLETED","FAILED","RECOVERY"].includes(m.Status))return "aftermath";if(m.Status==="ACTIVE"){if(m.Heat>=2||m.ElapsedMS>=2430000)return "critical";if(m.Heat>=1||m.ElapsedMS>=2025000)return "elevated"}}const c=s.Investigation,b=s.Marlowe?.Beat;if(!c)return "ordinary";if(c.Submitted)return "aftermath";if(b?.Attempt===c.Attempt){if(b.SilenceDue)return "critical";if(b.Tier>=2)return "elevated"}return "ordinary"}
  function update(s,cues){
@@ -27,5 +27,5 @@ const workstationAudio=(()=>{
   else if(cues.includes("activity"))tone(180,.055,a*.5);
  }
  document.addEventListener("pointerdown",unlock);document.addEventListener("keydown",unlock);document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else unlock()});
- return {update,stop,prefs,mode};
+ return {update,stop,prefs,mode,unlock};
 })();

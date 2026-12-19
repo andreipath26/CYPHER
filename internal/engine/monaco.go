@@ -5,7 +5,7 @@ import("fmt";"strings")
 const monacoID="m01-monaco"
 const monacoRoot="/opt/bureau/monaco"
 const monacoBudget int64=45*60*1000
-const monacoBrief="VIOLETTA / THE MIDNIGHT AUCTION\nMonaco. A private auction is scheduled for midnight. A stolen Bureau archive is listed under a false provenance. Recover the genuine document before the sale. The catalog is not reliable. Compare independent records before deciding what to deliver. Authorized fictional records are available in WHAXON. The seating register is a useful starting point, not the only route. Do not contact unassigned hosts. Accept the contract in WHAXON when ready."
+const monacoBrief="VIOLETTA / THE MIDNIGHT AUCTION\nMonaco. A private auction is scheduled for midnight. A stolen Bureau archive is listed under a false provenance. Recover the genuine document before the sale. The catalog is not reliable. Compare independent records before deciding what to deliver. The WHAXON network hosts assigned fictional records. Scan the auction relay to discover linked services, then retrieve archive records or interview custodians. Quiet transfers consume time; burst transfers consume trace. Do not contact unassigned hosts. Accept the contract in WHAXON when ready."
 type MissionState struct{
  ID,Status,Attempt,Outcome,Pending,Choice string
 	BriefID string `json:",omitempty"`
@@ -15,6 +15,7 @@ type MissionState struct{
  Heat int `json:",omitempty"`
  Violations int `json:",omitempty"`
  FailureReason string `json:",omitempty"`
+ Operations *OperationsState `json:",omitempty"`
 }
 func monacoDefinition()CaseDefinition{
  return CaseDefinition{ID:monacoID,Title:"The Midnight Auction — Monaco",Root:monacoRoot,Version:1,Conclusion:"Independent records establish that the auction archive has conflicting provenance.",Hosts:[]CaseHost{
@@ -75,21 +76,21 @@ func missionAction(s *State,a Action)(string,error){
  case "mission.accept":
   if !a.Enabled||m.Status!="OFFERED"{return "",fmt.Errorf("confirm the offered contract")}
   read:=false;for _,v:=range s.Apps.Mail{if v.ID=="m01-brief"&&v.Read{read=true}};if !read{return "",fmt.Errorf("read the formal briefing before accepting")}
-  m.Status="ACTIVE";m.Attempt=a.ID
+  m.Status="ACTIVE";m.Attempt=a.ID;m.Operations=newOperations()
   if _,e:=investigate(s,Action{ID:a.ID,Kind:"whaxon.start",Target:monacoID});e!=nil{return "",e}
-  monacoOrientation(s);return "VIOLETTA accepted. Authorized records are available in WHAXON.",nil
+  monacoOrientation(s);return "VIOLETTA accepted. Scan the auction relay in WHAXON Network to discover assigned record services.",nil
  case "mission.preview":
   if _,e:=missionChoice(*s,a.Target);e!=nil{return "",e};m.Choice=a.Target;m.Pending=missionToken(*s,a.Target)
   return monacoDecisionPreview(*s,a.Target)+"\nConfirmation token: "+m.Pending,nil
  case "mission.confirm":
   if !a.Enabled||m.Pending==""||a.Text!=m.Pending||m.Pending!=missionToken(*s,m.Choice){return "",fmt.Errorf("preview again and explicitly confirm the current decision")}
-  outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice="";missionOutcome(s)
+  outcome,e:=missionChoice(*s,m.Choice);if e!=nil{return "",e};m.Outcome=outcome;m.Status="COMPLETED";m.Pending="";m.Choice="";if e:=operationReward(s);e!=nil{return "",e};missionOutcome(s)
   // Keep the investigation and evidence available. Do not fabricate a complete signed report.
   if s.Investigation!=nil{s.Investigation.Pending=""}
   notice(s,"VIOLETTA: decision recorded. Debrief available.");return "Contract decision recorded: "+outcome,nil
  case "mission.recover":
   if !a.Enabled||m.Status!="RECOVERY"||m.RecoveryCount>=1{return "",fmt.Errorf("no recovery window available")}
-  m.Status="ACTIVE";m.ElapsedMS=0;m.RecoveryCount++;m.Heat=0;m.FailureReason="";return "A delayed private viewing provides a final recovery window. Existing evidence is retained.",nil
+  m.Status="ACTIVE";m.ElapsedMS=0;m.RecoveryCount++;m.Heat=0;m.FailureReason="";if m.Operations!=nil{m.Operations.Trace=0;operationLog(m.Operations,"Recovery relay established; trace reset. Retrieved records retained.")};return "A delayed private viewing provides a final recovery window. Existing evidence is retained.",nil
  }
  return "",fmt.Errorf("unknown mission action")
 }
@@ -99,10 +100,10 @@ func missionTick(s *State,delta int64){
 }
 func validateMission(s State)error{
  m:=s.Mission;if m==nil{if s.Investigation!=nil&&s.Investigation.ID==monacoID{return fmt.Errorf("missing mission lifecycle")};return nil}
-	if m.ID!=monacoID{return validateCampaignMission(s)}
+	if m.ID!=monacoID{if m.Operations!=nil{return fmt.Errorf("fictional relay belongs to Monaco")};return validateCampaignMission(s)}
  if m.ID!=monacoID||m.ElapsedMS<0||m.ElapsedMS>monacoBudget||m.RecoveryCount<0||m.RecoveryCount>1||m.Heat<0||m.Heat>3||m.Violations<0||m.Violations>6||m.Heat>m.Violations{return fmt.Errorf("invalid mission state")}
- if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0||m.Heat!=0||m.Violations!=0||m.FailureReason!=""{return fmt.Errorf("invalid offer")};return nil}
- if !validID(m.Attempt){return fmt.Errorf("invalid mission attempt")};if a:=archivedMonaco(s);a!=nil{v:=a.Closure;if s.Investigation!=nil&&s.Investigation.ID==monacoID||m.Status!=v.Status||m.Outcome!=v.Outcome||m.FailureReason!=v.Reason||m.Heat!=v.Heat||m.Violations!=v.Violations||m.RecoveryCount!=v.Recoveries||m.ElapsedMS!=v.ElapsedMS||m.Pending!=""||m.Choice!=""{return fmt.Errorf("mission closure mismatch")};return nil};if s.Investigation==nil||s.Investigation.ID!=monacoID||s.Investigation.Attempt!=m.Attempt{return fmt.Errorf("mission investigation mismatch")}
+ if m.Status=="OFFERED"{if m.Attempt!=""||m.Outcome!=""||m.Pending!=""||m.Choice!=""||m.ElapsedMS!=0||m.RecoveryCount!=0||m.Heat!=0||m.Violations!=0||m.FailureReason!=""||m.Operations!=nil{ return fmt.Errorf("invalid offer") };return nil}
+ if !validID(m.Attempt){return fmt.Errorf("invalid mission attempt")};if a:=archivedMonaco(s);a!=nil{v:=a.Closure;if s.Investigation!=nil&&s.Investigation.ID==monacoID||m.Status!=v.Status||m.Outcome!=v.Outcome||m.FailureReason!=v.Reason||m.Heat!=v.Heat||m.Violations!=v.Violations||m.RecoveryCount!=v.Recoveries||m.ElapsedMS!=v.ElapsedMS||(m.Operations!=nil&&m.Operations.Trace!=v.Trace||m.Operations==nil&&v.Trace!=0)||m.Pending!=""||m.Choice!=""{return fmt.Errorf("mission closure mismatch")};return nil};if s.Investigation==nil||s.Investigation.ID!=monacoID||s.Investigation.Attempt!=m.Attempt{return fmt.Errorf("mission investigation mismatch")}
  switch m.Status{case "ACTIVE":if m.ElapsedMS>=monacoBudget||m.Heat>=3||m.FailureReason!=""{return fmt.Errorf("expired contract")};case "RECOVERY":if m.RecoveryCount!=0||!validMissionSetback(m){return fmt.Errorf("invalid recovery")};case "FAILED":if m.RecoveryCount!=1||!validMissionSetback(m){return fmt.Errorf("invalid failure")};case "COMPLETED":switch m.Outcome{case "handed-real","sent-decoy","leaked","gambled":default:return fmt.Errorf("invalid outcome")};default:return fmt.Errorf("invalid mission status")}
  if m.Status!="COMPLETED"&&m.Outcome!=""{return fmt.Errorf("premature outcome")}
  if m.Pending!=""{if m.Status!="ACTIVE"||m.Pending!=missionToken(s,m.Choice){return fmt.Errorf("stale mission confirmation")}}else if m.Choice!=""{return fmt.Errorf("orphaned choice")}

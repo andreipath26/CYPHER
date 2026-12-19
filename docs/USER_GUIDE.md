@@ -1,6 +1,6 @@
 # CYPHER OS — Development build usage guide
 
-Current scope: functional native workstation, playable selected campaign (14 main and 6 optional operations), training investigations and initial fictional world. This is an unreleased development build, not a finished or release-cleared game. The approved art reference remains unchanged.
+Current branch: gameplay-first redesign engineering candidate. The existing native workstation, selected campaign definitions (14 main and 6 optional operations), training investigations and fictional world are being retained while Monaco is rebuilt first. This guide describes the implemented candidate controls, not a human-playtested or release-cleared game. The approved art reference remains unchanged.
 
 ## Start and profiles
 
@@ -14,9 +14,48 @@ Windows move by dragging the title bar and resize from the lower-right corner. F
 
 Open WHAXON and select Provenance training or Composite proof training. Load scoped network, select an authorized host and read its records. Findings appear from observed sources. Independently corroborate, validate and seal verified findings only. Use Document Analysis for metadata, hashes and comparisons. Board links express reasoning; they do not prove truth. Composite proof requires both authored fragments in the right order. Preview report, inspect rubric and explicitly confirm submission. Archive preserves observed source bytes and seals. Export writes to the virtual Evidence folder. The supplied synthetic image and calibration audio are training fixtures.
 
-## Campaign candidate
+## Monaco: your first contract (no terminal required)
 
-Select **Start campaign**, read the VIOLETTA message in Secure Mail, then accept the contract in WHAXON. Read only the assigned fictional records, validate and seal a complete independent route, preview the decision and explicitly confirm it. Archive the closure before continuing. The playable launch selection includes 14 main and 6 optional operations, through the three Arctic endings; locked optional cases unlock as the main story advances. In the terminal, use `campaign status`, `campaign next`, `campaign side <SIDE-ID>`, and `mission options`. Foundation and native runtime CI passed on Linux, Windows and macOS at commit `8d6b201` (runs [48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340) and [48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218)). G06 visual and external human-playtest acceptance remain open. The remaining 16 main and 19 optional operations are planned, not playable.
+1. On a fresh profile, the simulated boot and Introduction / Getting Started / Help page prepare the five-window Monaco workspace. Select **Open VIOLETTA briefing**. Secure Mail contains the formal contract; read it before accepting. If no campaign has been started, open WHAXON and select **Start campaign** or **Request VIOLETTA briefing**.
+2. Select **Accept VIOLETTA** in Secure Mail or WHAXON. The explicit confirmation starts the private viewing (45 minutes of active simulated time). Acceptance does not choose an outcome. WHAXON's Network/Scope screen tracks the relay; the Network Map desktop shortcut opens that screen too.
+3. Begin with the discovered auction gateway. Scan it to discover linked records systems. Each first scan takes 30 seconds and adds 2 trace. Technical records require a scan of their assigned host before retrieval. Human-custodian records instead require interviews; the courier needs an invitation reference from the seating register you have already read.
+4. Choose how to collect records. Quiet retrieval takes 2 minutes and adds 8 trace. Burst retrieval takes 30 seconds and adds 35 trace. A human interview takes 3 minutes without adding relay trace. You can combine approaches. An acquired record is not an observed finding until you select **Read**; the file then also becomes available in File Manager and Terminal. Reading and analyzing legitimate acquired records does not require performing the acquisition again.
+5. The **Trace** meter and operation log show consequences. Reaching 100 trace interrupts the viewing, as do an expired viewing window or repeated attempts to contact out-of-scope hosts. **Cool down** costs four minutes and reduces trace by up to 50 points. The first interruption offers **Accept delayed viewing**, which resets the clock/trace and retains acquired evidence; a second interruption ends the attempt. The game never contacts the actual hosts.
+6. Compare both candidate documents and form your reasoning in WHAXON. **Findings** lists observed evidence; validate it against independent material before sealing it. Seal both independently corroborating findings for a supported route. Use **Board**, Document Analysis, or your source-linked notebook for your own hypothesis and notes. You can request help from Marlowe in her Terminal tab.
+7. Under **Reports**, choose where to deliver the selected document. A preview describes the selection and comparison/provenance status. **Confirm irreversible decision** records the consequential choice; the candidate allows the four existing canonical outcome categories (including decisions made on incomplete evidence). Confirmation is separate from evidentiary certification, and the fictional payment reflects the outcome and strength of the evidence. See **Contract debrief**, Secure Mail's operational debrief, and Operations Calendar → Finances for the outcome and credits. No actual payment occurs.
+8. Archive the completed or failed operation, then **Continue campaign** to the next assignment. Optional operations become available as the story progresses. Subsequent selected campaign operations retain the earlier evidence-pair and choice mechanics until the improved Monaco loop is accepted and adapted to them. The 16 deferred main and 19 deferred optional operations remain outside the selected launch scope.
+
+Older accepted Monaco saves retain the existing file-based workflow for compatibility; use a new profile for the redesigned relay mechanics. Avoid modifying or deleting your existing save to test the redesign.
+
+## Monaco terminal controls
+
+All `net` commands are fictional game commands; there is no real socket, host scanner, shell or external network access. The GUI and Terminal use the same engine actions.
+
+| Virtual command | Effect |
+|---|---|
+| `campaign start confirm` | Request the first contract if it has not already been issued. |
+| `mail read m01-brief` | Read formal terms. |
+| `mission accept confirm` | Explicitly accept the contract. |
+| `net status` | View your relay state, discovered/scanned hosts, records acquired and trace. |
+| `net scan auction.example` | Scan the initial fictional gateway; discover its permitted links. |
+| `net scan <host>` | Scan a discovered, assigned host. |
+| `net acquire <source-id> quiet` | Quiet technical acquisition from a scanned host. |
+| `net acquire <source-id> burst` | Fast technical acquisition at greater trace cost. |
+| `net acquire <source-id> interview` | Request an available custodian's record; seating reference may be required. |
+| `net cooldown` | Spend four minutes to reduce relay trace. |
+| `whaxon network` | View the authorized fictional hosts and projected sources. |
+| `cat <acquired-virtual-path>` | Observe the acquired record; paths run under `/opt/bureau/monaco/`. |
+| `whaxon findings`, `whaxon validate <finding-id>`, `whaxon seal <finding-id>` | Review, validate and preserve findings. |
+| `mission options`, `mission progress` | Review choices and operation state. |
+| `mission preview <choice-id>` | Preview a canonical delivery choice and obtain a confirmation token. |
+| `mission confirm <token> confirm` | Commit the previewed choice. |
+| `mission recover confirm` | Use the one available recovery window. |
+| `mission debrief`, `world ledger` | Review the closure and fictional credits. |
+| `mission archive confirm`, `campaign next` | Archive the outcome and continue. |
+
+Use the source ID for acquisition, and the actual virtual path shown by the operation result for reading (not a guessed filename). Examples of source IDs include `seating`, `correspondence`, `access-log`, `time-register`, `document-a` and `document-b`.
+
+Earlier campaign engineering tests and native-runtime checks passed at `8d6b201` ([Foundation 48979986340](https://github.com/andreipath26/CYPHER/actions/runs/48979986340), [native runtime 48979986218](https://github.com/andreipath26/CYPHER/actions/runs/48979986218)). They predate the redesign; they do not prove this candidate's complete gameplay or owner acceptance. See the [baseline rebuild audit](GAMEPLAY_REBUILD_AUDIT.md) and [implementation status](IMPLEMENTATION_STATUS.md) for boundaries.
 
 ## Terminal
 

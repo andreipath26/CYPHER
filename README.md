@@ -4,9 +4,13 @@
 
 [Roadmap](ROADMAP) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Current implementation status](docs/IMPLEMENTATION_STATUS.md) · [Gate ledger](docs/GATES.md) · [Usage guide](docs/USER_GUIDE.md) · [Localization plan](docs/LOCALIZATION.md)
 
-## Kali playtest download
+## Gameplay-first redesign — engineering candidate
 
-Download the [CYPHER Debian package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590). The ZIP contains `cypher-game_0.7.3~alpha1+3e44500_amd64.deb` and its SHA-256 file. This is an unreleased playtest build.
+PR [#4](https://github.com/andreipath26/CYPHER/pull/4) is the staged Monaco rebuild, incorporating the desktop repair work from PR #3. Newly accepted Monaco contracts use an authoritative fictional relay with assigned host discovery, scan/quiet/burst collection, human interviews, time and trace trade-offs, recovery, evidence-gated reasoning, canonical choices and fictional payments. See the [player guide](docs/USER_GUIDE.md) and [rebuild baseline audit](docs/GAMEPLAY_REBUILD_AUDIT.md). The existing selected 14+6 campaign canon is retained; adapting its mechanics remains subsequent work after Monaco acceptance. The redesigned native screenshot and Kali-package checks have not yet produced verified artifacts; visual approval, independent playtests and release clearance remain open.
+
+## Historical Kali playtest download (pre-redesign)
+
+Download the [CYPHER Debian package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590). The ZIP contains `cypher-game_0.7.3~alpha1+3e44500_amd64.deb` and its SHA-256 file. This is an unreleased **pre-redesign** playtest build, not the current PR #4 candidate.
 
 ```sh
 unzip cypher-game-deb-amd64.zip
@@ -20,12 +24,13 @@ Package SHA-256: `a3624e30e311c7e6fb344170319a4d8c67508eadb0eb5c7dd9ba087b071b62
 
 ## Current status
 
-CYPHER has a working native desktop and a playable selected story campaign. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign and follow-up callbacks passed Foundation and native runtime checks on Linux, macOS and Windows. The code candidate `0bc3b40` also passed its final three-platform checks: [Foundation 49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127) and [Native runtime 49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086). The docs sync `c330175` passed [Foundation 49007932155](https://github.com/andreipath26/CYPHER/actions/runs/49007932155) and [native runtime 49007932146](https://github.com/andreipath26/CYPHER/actions/runs/49007932146) on all three platforms. G05 real-model native smoke [49010733282](https://github.com/andreipath26/CYPHER/actions/runs/49010733282) and the 1,720-turn full hybrid evaluation [49010733347](https://github.com/andreipath26/CYPHER/actions/runs/49010733347) passed on candidate code `c98722a`. PR [#1](https://github.com/andreipath26/CYPHER/pull/1) merged into `main` as [`c5bbfd4`](https://github.com/andreipath26/CYPHER/commit/c5bbfd400bf4fea636306eb31033b4a5455f96a1) on 2026-12-13.
+Before the gameplay-first redesign, CYPHER had a native desktop and engineering coverage of the selected story campaign. The evidence below is historical; it does not attest to the current redesign candidate. G01–G04 launch-scope engineering is accepted. The selected G07/G08 campaign and follow-up callbacks passed Foundation and native runtime checks on Linux, macOS and Windows. The code candidate `0bc3b40` also passed its final three-platform checks: [Foundation 49006551127](https://github.com/andreipath26/CYPHER/actions/runs/49006551127) and [Native runtime 49006551086](https://github.com/andreipath26/CYPHER/actions/runs/49006551086). The docs sync `c330175` passed [Foundation 49007932155](https://github.com/andreipath26/CYPHER/actions/runs/49007932155) and [native runtime 49007932146](https://github.com/andreipath26/CYPHER/actions/runs/49007932146) on all three platforms. G05 real-model native smoke [49010733282](https://github.com/andreipath26/CYPHER/actions/runs/49010733282) and the 1,720-turn full hybrid evaluation [49010733347](https://github.com/andreipath26/CYPHER/actions/runs/49010733347) passed on candidate code `c98722a`. PR [#1](https://github.com/andreipath26/CYPHER/pull/1) merged into `main` as [`c5bbfd4`](https://github.com/andreipath26/CYPHER/commit/c5bbfd400bf4fea636306eb31033b4a5455f96a1) on 2026-12-13.
 
 | Area | Current state |
 |---|---|
 | OS and investigation tools | Boot/login, profiles, virtual files, workspaces, WHAXON, evidence provenance, analysis, manual evidence board, proof, archive, media annotations, reports and recovery |
-| Applications | Terminal, File Manager, editor, persistent source-linked notebook in WHAXON and the editor, document/photo viewers, Secure Mail, offline browser and local theme manager |
+| Applications | Terminal, File Manager, Text Editor, dynamic System Information, source-linked notebook, document/photo viewers, Secure Mail, offline browser, Secure Messenger, Operations Calendar, and local theme manager |
+| Audio | Synthesized ambience and short interface cues; mute and ambience/effects levels work. No voice-volume control is shown until voice playback exists. There is no composed soundtrack or recorded voice acting yet; production audio remains open under G09. |
 | World and contacts | Marlowe terminal chat, source-aware Vance/Shaw/Ruiz follow-ups, fictional mail/news, calendar, credit ledger and optional favors |
 | Selected campaign | 14 main and 6 optional operations, through the Tangier/Vienna disclosures and three Arctic endings; original 24 anchor combinations are covered by tests |
 | Localization | Persisted locale preference; partial draft control labels for Simplified Chinese, Russian, Spanish, Brazilian Portuguese and German; untranslated locales are disabled; story and remaining interface copy are English pending native review |
@@ -52,7 +57,7 @@ go vet ./...
 go test -race ./...
 ```
 
-Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The native workflow builds and smoke-checks the desktop across Linux, Windows and macOS. The Debian package job requires passing Foundation and G05 model/hybrid checks for the exact code commit plus the full native platform matrix. The current amd64 package was built after those checks passed ([workflow 49107634462](https://github.com/andreipath26/CYPHER/actions/runs/49107634462)). Download the [new package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590); package SHA-256: `a3624e30e311c7e6fb344170319a4d8c67508eadb0eb5c7dd9ba087b071b62cd`. See [Kali package instructions](docs/KALI_PACKAGE.md). This is not a commercial release or a grant to redistribute CYPHER; G10 rights and distribution clearance remain open.
+Native prerequisites and build flags are defined in the [native CI workflow](.github/workflows/native-candidate.yml). The native workflow builds and smoke-checks the desktop across Linux, Windows and macOS. The Debian package job requires passing Foundation and G05 model/hybrid checks for the exact code commit plus the full native platform matrix. The current amd64 package was built after those checks passed ([workflow 49107634462](https://github.com/andreipath26/CYPHER/actions/runs/49107634462)). Download the [historical package artifact](https://github.com/andreipath26/CYPHER/actions/runs/49107634462/artifacts/16673363590); package SHA-256: `a3624e30e311c7e6fb344170319a4d8c67508eadb0eb5c7dd9ba087b071b62cd`. See [Kali package instructions](docs/KALI_PACKAGE.md). This is not a commercial release or a grant to redistribute CYPHER; G10 rights and distribution clearance remain open.
 
 ## Marlowe and character intelligence
 

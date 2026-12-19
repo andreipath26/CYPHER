@@ -38,6 +38,7 @@ func monacoRecoveryMail(s *State,reason string){
  for _,m:=range s.Apps.Mail{if m.ID=="m01-recovery"{return}}
  body:="The scheduled viewing has ended. The organizer has authorized one delayed viewing. Retain the records already acquired; no evidence or notes need to be recreated."
  if reason=="scope"{body="The organizer suspended access following an attempt outside the assigned scope. One delayed viewing is available under the original restrictions. Previously acquired records remain available. No additional host is authorized."}
+ if reason=="trace"{body="The auction relay was traced and access interrupted. A replacement relay has been authorized for one delayed viewing. Existing retrieved records and evidence remain available; use quiet transfers or rotate the relay to avoid renewed trace."}
  s.Apps.Mail=append(s.Apps.Mail,LocalMail{ID:"m01-recovery",From:"bureau@bureau.example",To:"operative@bureau.example",Subject:"VIOLETTA — revised viewing terms",Body:body,Folder:"Inbox"})
  notice(s,"Secure Mail: revised viewing terms")
 }

@@ -2,7 +2,7 @@ name: G05 real-model native smoke
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/finish-g07-g08-campaign]
+    branches: [main, codex/finish-g07-g08-campaign, design/gameplay-first-redesign-20261219]
     paths:
       - '.github/workflows/native-dialogue.yml'
       - 'internal/inference/**'
@@ -10,7 +10,7 @@ on:
       - 'internal/desktop/assets/**'
       - 'internal/desktop/bridge.go'
       - '.github/workflows/hybrid-acceptance.yml'
-      - 'internal/engine/hybrid.go'
+      - 'internal/engine/**'
       - 'native/main.go'
 permissions:
   contents: read
