@@ -2,14 +2,14 @@ name: G05 full hybrid acceptance
 on:
   workflow_dispatch:
   push:
-    branches: [main, codex/finish-g07-g08-campaign]
+    branches: [main, codex/finish-g07-g08-campaign, design/gameplay-first-redesign-20261219]
     paths:
       - '.github/workflows/hybrid-acceptance.yml'
       - 'cmd/hybrid-eval/**'
       - 'tools/aggregate_hybrid.py'
       - 'internal/engine/dialogue.go'
       - 'internal/engine/history.go'
-      - 'internal/engine/hybrid.go'
+      - 'internal/engine/**'
       - 'internal/desktop/dialogue.go'
       - 'native/main.go'
       - 'internal/desktop/assets/**'

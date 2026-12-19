@@ -54,7 +54,7 @@ func verdict(c *Investigation,id string)string{
  if c==nil{return ""};d,ok:=caseSource(c,id,true);if !ok||!c.Reads[d.ID]{return ""}
  for _,v:=range d.Requires{if !c.Reads[v]{return ""}};return d.Verdict
 }
-func checkArtifact(s State,d CaseSource)bool{n,e:=Read(s,d.Path);return e==nil&&!n.Directory&&n.Text==d.Text&&n.Owner=="root"&&n.Mode==0444}
+func checkArtifact(s State,d CaseSource)bool{n,ok:=s.Files[d.Path];return ok&&casePathAllowed(s,d.Path)&&traverse(s,d.Path)==nil&&!n.Directory&&n.Text==d.Text&&n.Owner=="root"&&n.Mode==0444}
 func checkChain(s State)error{
  c:=s.Investigation;if c==nil{return fmt.Errorf("no active investigation")}
  prev:=strings.Repeat("0",64);seen:=map[string]bool{}
@@ -109,10 +109,10 @@ func investigate(s *State,a Action)(string,error){
  c:=s.Investigation;if c==nil{return "",fmt.Errorf("open the training investigation first")}
  switch a.Kind{
  case "whaxon.media.list","whaxon.media.open":return mediaAction(s,a)
- case "whaxon.host":if s.Mission!=nil&&s.Mission.ID==c.ID&&s.Mission.Status=="ACTIVE"{d,_:=caseDef(c.ID);allowed:=false;for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{allowed=true}};if !allowed{return missionConnect(s,a.Target)}};d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(c,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
+ case "whaxon.host":if s.Mission!=nil&&s.Mission.ID==c.ID&&s.Mission.Status=="ACTIVE"{d,_:=caseDef(c.ID);allowed:=false;for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{allowed=true}};if !allowed{return missionConnect(s,a.Target)}};d,_:=caseDef(c.ID);for _,h:=range d.Hosts{if h.ID==a.Target&&h.Allowed{if o:=operations(*s);o!=nil&&c.ID==monacoID{if !o.Discovered[h.ID]{return "",fmt.Errorf("host not discovered; scan its linked relay first")};if !o.Scanned[h.ID]{h.Links=nil}};return caseJSON(struct{Host CaseHost; Sources []PublicSource}{h,hostSources(*s,h.ID)}),nil}};return "",fmt.Errorf("host outside authorized fictional scope")
  case "whaxon.scope":d,_:=caseDef(c.ID);label:="TRAINING ONLY";if c.ID==monacoID{label="VIOLETTA / AUTHORIZED CONTRACT"}else if op,ok:=campaignOperation(c.ID);ok{label=op.Title+" / AUTHORIZED FICTIONAL CONTRACT"};return label+"\nAuthorized fictional records: "+d.Root+"\nNo network access or real targets.",nil
- case "whaxon.network":return caseJSON(publicNetwork(c)),nil
- case "whaxon.index":return caseIndex(c,a.Text),nil
+ case "whaxon.network":return caseJSON(publicNetwork(*s)),nil
+ case "whaxon.index":return caseIndex(*s,a.Text),nil
  case "whaxon.timeline":return caseTimeline(c),nil
  case "whaxon.debrief":if c.ID==monacoID{return monacoProgressText(*s),nil};if op,ok:=campaignOperation(c.ID);ok{return campaignProgress(*s,op),nil};return coverageDebrief(*s),nil
  case "whaxon.rubric":return caseJSON(rubric(*s)),nil

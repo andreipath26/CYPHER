@@ -1,7 +1,7 @@
 :root{color-scheme:dark;--panel:#091218;--panel-hi:#131f28;--window:#0b141c;--chrome:#1a2730;--chrome-hi:#202e38;--line:#364b56;--line-soft:#263943;--text:#e2e8ec;--muted:#a9b5bd;--teal:#10b9aa;--teal-deep:#0b4b4d;--green:#32db91;--amber:#e3ad52;--red:#ed4b4b;--mono:"DejaVu Sans Mono","Liberation Mono",monospace;--cypher-wallpaper:url("monaco-wallpaper.svg")}
 *{box-sizing:border-box}html,body,#root{width:100%;height:100%;margin:0}body{overflow:hidden;background:#050d12;color:var(--text);font:12px "Noto Sans","Cantarell","Liberation Sans",Arial,sans-serif;line-height:1.32}button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;background:#121e27;border:1px solid #3c515d;border-radius:2px;padding:4px 8px;line-height:1.2}button:hover,button[aria-pressed=true]{background:var(--teal-deep);border-color:#168e86}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #15c3b4;outline-offset:1px}button:disabled{opacity:.52;cursor:not-allowed}input,textarea,select{min-width:0;background:#0b151d;border:1px solid #354a56;border-radius:2px;padding:5px 7px}textarea{width:100%;min-height:110px;resize:vertical;font-family:var(--mono)}small{font-size:10px;color:var(--muted)}p{margin:6px 0}h1,h2,h3,h4{margin:5px 0 8px;font-weight:600;line-height:1.25}h3{font-size:13px}h4{font-size:12px}.row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:5px 0}.row input{flex:1}.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 /* CYPHER's compact Xfce-like system panel */
-#root>header{height:32px;display:flex;align-items:center;gap:3px;padding:0 6px;background:var(--panel);border-bottom:1px solid #2d3e48;box-shadow:0 1px 5px #0008;white-space:nowrap;position:relative;z-index:100000} .panel-brand{display:flex;align-items:center;gap:7px;min-width:145px;padding:0 8px 0 2px;color:#f0f3f5;font-weight:700;font-size:12px;letter-spacing:.03em}.panel-logo{width:22px;height:22px;color:var(--red);fill:none;stroke:currentColor;stroke-width:1.8}.panel-menu{height:25px;padding:3px 8px;background:transparent;border:0;color:#e0e7eb;font-size:12px}.panel-menu:hover{background:#1b2a34}.task-tab{height:25px;min-width:100px;max-width:175px;display:flex;align-items:center;gap:6px;padding:2px 8px;text-align:left;background:#101b23;border:1px solid #263943;color:#dce4e8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-tab:hover{background:#1a2a34}.task-icon{height:15px;width:15px;flex:none;color:#57d3ca;fill:none;stroke:currentColor;stroke-width:1.6}.#tasks{display:flex;align-items:center;gap:3px;flex:1;min-width:0;overflow:hidden}.workspace-switcher{display:flex;gap:3px;margin:0 7px}.workspace-switcher button{height:24px;min-width:24px;padding:2px 5px;background:#141e25;border-color:#263944;font-size:11px}.workspace-switcher button[aria-pressed=true]{background:#087c78;border-color:#13bdb0;color:#fff}.system-tray{display:flex;align-items:center;gap:0}.system-tray button{min-width:25px;height:24px;padding:0 5px;background:transparent;border:0;font-size:15px;color:#d5dde2}.system-tray button:hover{color:var(--teal);background:#1c2a33}.panel-notices{font-size:10px;white-space:nowrap}.#virtual-clock{padding:0 5px;color:#dce4e7;font-size:11px;font-variant-numeric:tabular-nums}#workstation-state{padding-left:4px;color:#8aa0ad;font-size:9px;letter-spacing:.05em}
+#root>header{height:32px;display:flex;align-items:center;gap:3px;padding:0 6px;background:var(--panel);border-bottom:1px solid #2d3e48;box-shadow:0 1px 5px #0008;white-space:nowrap;position:relative;z-index:100000} .panel-brand{display:flex;align-items:center;gap:7px;min-width:145px;padding:0 8px 0 2px;color:#f0f3f5;font-weight:700;font-size:12px;letter-spacing:.03em}.panel-logo{width:22px;height:22px;color:var(--red);fill:none;stroke:currentColor;stroke-width:1.8}.panel-menu{height:25px;padding:3px 8px;background:transparent;border:0;color:#e0e7eb;font-size:12px}.panel-menu:hover{background:#1b2a34}.task-tab{height:25px;min-width:100px;max-width:175px;display:flex;align-items:center;gap:6px;padding:2px 8px;text-align:left;background:#101b23;border:1px solid #263943;color:#dce4e8;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.task-tab:hover{background:#1a2a34}.task-icon{height:15px;width:15px;flex:none;color:#57d3ca;fill:none;stroke:currentColor;stroke-width:1.6}#tasks{display:flex;align-items:center;gap:3px;flex:1;min-width:0;overflow:hidden}.workspace-switcher{display:flex;gap:3px;margin:0 7px}.workspace-switcher button{height:24px;min-width:24px;padding:2px 5px;background:#141e25;border-color:#263944;font-size:11px}.workspace-switcher button[aria-pressed=true]{background:#087c78;border-color:#13bdb0;color:#fff}.system-tray{display:flex;align-items:center;gap:0}.system-tray button{min-width:25px;height:24px;padding:0 5px;background:transparent;border:0;font-size:15px;color:#d5dde2}.system-tray button:hover{color:var(--teal);background:#1c2a33}.panel-notices{font-size:10px;white-space:nowrap}#virtual-clock{padding:0 5px;color:#dce4e7;font-size:11px;font-variant-numeric:tabular-nums}#workstation-state{padding-left:4px;color:#8aa0ad;font-size:9px;letter-spacing:.05em}
 /* Desktop canvas and reference icon rail */
 #desk{height:calc(100vh - 32px);width:100%;position:relative;overflow:hidden;background:#07111a var(--cypher-wallpaper) center center/cover no-repeat}#desk.plain{background:#101820}#desk.addon-skin{background:var(--skin-background);color:var(--skin-foreground)}#shortcuts{position:absolute;z-index:1;left:4px;top:10px;width:70px;display:grid;gap:8px}.desktop-shortcut{width:66px;min-height:58px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:3px 2px;color:#e2e9ec;background:transparent!important;border:1px solid transparent!important;text-align:center;text-shadow:0 1px 3px #000;font-size:10px;white-space:normal;line-height:1.15}.desktop-shortcut:hover,.desktop-shortcut:focus-visible{background:#12333aaa!important;border-color:#1a817e!important}.shortcut-icon{width:37px;height:34px;color:#25d1c4;fill:none;stroke:currentColor;stroke-width:1.45;filter:drop-shadow(0 1px 2px #001)}#brand{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:12px;text-align:left;color:#c5d0d5;font-size:24px;font-weight:300;letter-spacing:.27em;text-shadow:0 2px 7px #000;pointer-events:none}#brand span{white-space:nowrap}#brand small{display:none}
 /* Native-looking app windows */
@@ -19,7 +19,90 @@
 @media(max-width:900px){.panel-brand{min-width:auto}.panel-menu{padding:3px 4px}.task-tab{min-width:30px;max-width:95px}.task-tab:not(:last-child){font-size:0}.task-icon{width:16px;height:16px}.system-tray button{min-width:20px}.panel-notices,#workstation-state{display:none}.workspace-switcher{margin:0 2px}.file-browser{padding-left:130px}.file-places{width:122px}.whaxon-shell{grid-template-columns:minmax(120px,28%) minmax(0,1fr)}.mail-layout{grid-template-columns:90px minmax(0,1fr)}.mail-layout .mail-split{grid-template-columns:minmax(120px,1fr) minmax(150px,1fr)}}
 @media(max-width:620px){.system-tray{display:none}.panel-brand{padding-right:3px}.panel-brand strong{display:none}.workspace-switcher button{min-width:20px}.mail-layout{grid-template-columns:72px minmax(0,1fr)}.mail-layout .mail-split{grid-template-columns:1fr}.mail-reader{display:none}.welcome-grid{grid-template-columns:1fr}.whaxon-shell{grid-template-columns:1fr}.whaxon-rail{display:none}}
 /* Precise panel and CYPHER identity details */
-.panel-logo{fill:none;stroke:#ed484c;stroke-width:2}.tray-icon{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.icon-button{position:relative;display:grid;place-items:center}.notice-badge{position:absolute;right:0;top:0;min-width:11px;height:11px;padding:0 2px;background:#a53238;color:#fff;border-radius:6px;font-size:8px;line-height:11px;text-align:center}.places-icon{width:15px;height:15px;flex:none;color:#b1c0c6;fill:none;stroke:currentColor;stroke-width:1.5}.tab-icon{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.brand-mark{width:54px;height:52px;flex:none;color:#cfd9dd;fill:none;stroke:currentColor;stroke-width:1.6}.brand-copy{display:grid;gap:2px;color:#d7e0e4;font-size:23px;font-weight:300;letter-spacing:.28em;line-height:1}.brand-copy small{display:block;color:#a8bac2;font-size:8px;letter-spacing:.24em;text-align:right}.brand-copy b{justify-self:end;margin-top:3px;padding:3px 6px;border:1px solid #e34d4d;color:#f06565;font-size:8px;font-weight:500;letter-spacing:.11em}.#brand i{height:45px;border-left:1px solid #b5c3c9;opacity:.75}.file-places button[aria-pressed=true]{background:#0b4447;border-color:#0e706c}.mail-folder-rail button[aria-pressed=true]{color:#e5ffff}.whaxon-brand{letter-spacing:.08em}.whaxon-rail h4{margin-top:11px;border-bottom:1px solid #2e444e;padding-bottom:4px;color:#9eb4be}.welcome-card li{margin:4px 0}.welcome-card .welcome-actions button{min-width:145px}
+.panel-logo{fill:none;stroke:#ed484c;stroke-width:2}.tray-icon{display:block;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.icon-button{position:relative;display:grid;place-items:center}.notice-badge{position:absolute;right:0;top:0;min-width:11px;height:11px;padding:0 2px;background:#a53238;color:#fff;border-radius:6px;font-size:8px;line-height:11px;text-align:center}.places-icon{width:15px;height:15px;flex:none;color:#b1c0c6;fill:none;stroke:currentColor;stroke-width:1.5}.tab-icon{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.brand-mark{width:54px;height:52px;flex:none;color:#cfd9dd;fill:none;stroke:currentColor;stroke-width:1.6}.brand-copy{display:grid;gap:2px;color:#d7e0e4;font-size:23px;font-weight:300;letter-spacing:.28em;line-height:1}.brand-copy small{display:block;color:#a8bac2;font-size:8px;letter-spacing:.24em;text-align:right}.brand-copy b{justify-self:end;margin-top:3px;padding:3px 6px;border:1px solid #e34d4d;color:#f06565;font-size:8px;font-weight:500;letter-spacing:.11em}#brand i{height:45px;border-left:1px solid #b5c3c9;opacity:.75}.file-places button[aria-pressed=true]{background:#0b4447;border-color:#0e706c}.mail-folder-rail button[aria-pressed=true]{color:#e5ffff}.whaxon-brand{letter-spacing:.08em}.whaxon-rail h4{margin-top:11px;border-bottom:1px solid #2e444e;padding-bottom:4px;color:#9eb4be}.welcome-card li{margin:4px 0}.welcome-card .welcome-actions button{min-width:145px}
 #brand small{display:block}
 .file-name{display:flex!important;align-items:center;gap:6px}.file-name>span{min-width:0}.file-icon,.mail-folder-icon{width:14px;height:14px;flex:none;color:#b8c5cb;fill:none;stroke:currentColor;stroke-width:1.55}.file-browser .detail-list button.sel .file-icon{color:#5ce0d4}.mail-folder-rail .mail-folder-icon{width:13px;height:13px}
-#desk:after{content:"MONACO\A43.7384° N\A7.4246° E";position:absolute;z-index:0;right:5.5%;top:38%;white-space:pre;display:grid;padding-left:9px;border-left:1px solid #e34f55;color:#f06468;font:10px/1.6 var(--mono);letter-spacing:.04em;text-shadow:0 1px 5px #000;pointer-events:none}
+#desk:after{content:"MONACO\A 43.7384° N\A 7.4246° E";position:absolute;z-index:0;right:5.5%;top:38%;white-space:pre;display:grid;padding-left:9px;border-left:1px solid #e34f55;color:#f06468;font:10px/1.6 var(--mono);letter-spacing:.04em;text-shadow:0 1px 5px #000;pointer-events:none}
+
+.system-information{display:grid;grid-template-columns:minmax(130px,1fr) minmax(100px,2fr);gap:0 10px;margin:8px 0;border-top:1px solid var(--line-soft)}.system-information dt,.system-information dd{margin:0;padding:5px 3px;border-bottom:1px solid var(--line-soft);overflow-wrap:anywhere}.system-information dt{color:var(--muted)}.system-information dd{color:var(--text);font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* VIOLETTA operational controls remain inside the reference workstation apps.
+ * All values and availability are projected from the authoritative reducer. */
+.window{container-type:inline-size}
+.whaxon-rail button{display:block;width:100%;margin:5px 0;text-align:left;overflow-wrap:anywhere}
+.whaxon-main nav{flex-wrap:wrap}
+.whaxon-main nav button{min-height:26px}
+.whaxon-main .case-status{font-size:11px}
+.whaxon-main h3{font-size:14px}
+.whaxon-main .finding{grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto auto}
+.whaxon-main .finding strong{grid-column:2;grid-row:1;font-size:12px}
+.whaxon-main .finding p{grid-column:2;grid-row:2;font-size:11px;line-height:1.45}
+.whaxon-main .finding .row{grid-column:2;grid-row:3}
+.finding-mark{grid-column:1;grid-row:1;font-weight:700;font-size:15px;color:var(--muted)}
+[data-verdict="VERIFIED"] .finding-mark{color:var(--green)}
+[data-verdict="INCONCLUSIVE"] .finding-mark{color:var(--amber)}
+.operation-exposure,.mission-decisions{padding:9px;margin:6px 0;background:#101d25;border:1px solid #354953;border-radius:3px}
+.operation-exposure .row{margin-top:0;gap:12px}
+.operation-exposure meter{flex:1;min-width:72px;height:12px;accent-color:var(--teal)}
+.operation-exposure small,.mission-decisions small{display:block;margin-bottom:7px;line-height:1.4}
+.operation-network{display:grid;grid-template-columns:1fr;gap:6px;margin:8px 0}
+.operation-host{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:5px 8px;padding:8px;border:1px solid #334b56;background:#0d1921;border-radius:3px}
+.operation-host>strong{font-size:13px}
+.operation-host>small{grid-column:1;line-height:1.45}
+.operation-host>button{grid-column:2;grid-row:1 / span 2;align-self:start;white-space:normal;max-width:170px}
+.operation-source{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;grid-column:1/-1;background:#111f28;border-left:2px solid #24635f;padding:7px}
+.operation-source strong{font-size:12px}
+.operation-source .row{margin:0}
+.operation-source button{text-align:left}
+.operation-source>small{overflow-wrap:anywhere;letter-spacing:.025em}
+.operation-result{white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid var(--teal);background:#08141b;padding:9px;font:11px/1.5 var(--mono);max-height:210px;overflow:auto}
+.operation-unknown{color:var(--muted);padding:4px 8px;border:1px dashed #354852}
+.operation-log{display:block;margin-bottom:4px;font:10px/1.4 var(--mono)}
+.mission-decisions button{white-space:normal}
+.mail-reader pre{font-size:11px;line-height:1.5}
+.terminal{font-size:inherit}
+#tasks{overflow-x:auto;scrollbar-width:none}
+.task-tab{flex:none}
+.center{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;text-align:center;padding:24px;background:#08121b}
+.center>p{font-size:14px}
+.center .row{max-width:100%}
+@container(max-width:480px){
+ .whaxon-shell{height:auto;grid-template-columns:1fr}
+ .whaxon-rail{display:block;border:0;border-bottom:1px solid #344953;padding:6px}
+ .whaxon-rail .whaxon-brand,.whaxon-rail dl,.whaxon-rail h4{display:none}
+ .whaxon-rail button{display:inline-block;width:auto;margin:3px}
+ .whaxon-main{overflow:visible}
+ .mail-layout{height:auto;display:block}
+ .mail-folder-rail{display:flex;flex-direction:row;flex-wrap:wrap;border:0;border-bottom:1px solid #354954}
+ .mail-folder-rail h4{display:none}
+ .mail-layout .mail-split{display:block}
+ .mail-message-list{max-height:145px;border-right:0;border-bottom:1px solid #354954;padding:0 0 5px}
+ .mail-reader{display:block;overflow:visible;padding:6px 0}
+ .file-browser{padding-left:7px}
+ .file-places{position:static;width:auto;display:flex;flex-direction:row;flex-wrap:wrap;padding:4px;border-right:0;border-bottom:1px solid #354954}
+ .file-places:before{display:none}
+ .operation-host{grid-template-columns:1fr}
+ .operation-host>button{grid-column:1;grid-row:auto;max-width:none;justify-self:start}
+}
+@media(max-width:620px){
+ .mail-reader{display:block}
+ .whaxon-rail{display:block}
+}
+
+/* Desktop-only shortcut artwork: filled, restrained reference palette. */
+.desktop-shortcut{width:74px;font-size:11px;min-height:64px;gap:4px}
+#shortcuts{width:78px;gap:12px}
+.shortcut-icon{height:35px;width:40px}
+.window-title{font-size:12px}
+.brand-mark{height:62px;width:64px}
+.brand-copy{font-size:25px}
+@media(max-height:700px){#shortcuts{gap:4px}.desktop-shortcut{min-height:51px}.shortcut-icon{height:27px;width:32px}}
+
+/* The native desktop app menus are overlays anchored to the system panel.
+ * Without position/z-index they were appended below the full-height desktop. */
+.menu{position:fixed;left:8px;top:31px;z-index:100001;width:min(250px,calc(100vw - 8px));max-height:calc(100vh - 38px);overflow:auto;display:flex;flex-direction:column;gap:4px;padding:7px;background:#111e27;border:1px solid #41545e;box-shadow:0 12px 30px #000b}
+.menu button{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;padding:7px 8px;white-space:normal}
+.menu button:hover,.menu button:focus-visible{background:var(--teal-deep);border-color:#168e86}
+.menu input{width:100%;margin-bottom:3px}
+.menu .launcher-items{display:grid;gap:2px}
+.menu p{margin:3px;padding:5px 4px;border-bottom:1px solid #354953;overflow-wrap:anywhere}

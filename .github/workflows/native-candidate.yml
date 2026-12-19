@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: '3.12'
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev xvfb imagemagick
       - working-directory: native
         run: python ../tools/audit_native_dependencies.py --help
       - working-directory: native
@@ -60,18 +60,46 @@ jobs:
         run: |
           set -euo pipefail
           export XDG_CONFIG_HOME="$(mktemp -d)"
-          setsid xvfb-run -a ./cypher --smoke >native-smoke.log 2>&1 &
+          # Keep Xvfb alive after smoke so the application can be captured.
+          setsid Xvfb -displayfd 3 -screen 0 1672x941x24 -nolisten tcp 3>native-display.txt >native-xvfb.log 2>&1 &
+          xvfb_pid=$!
+          trap 'kill -- -"$xvfb_pid" 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"' EXIT
+          for i in $(seq 1 50); do
+            test ! -s native-display.txt || break
+            sleep 0.1
+          done
+          test -s native-display.txt
+          export DISPLAY=":$(cat native-display.txt)"
+          setsid ./cypher --smoke >native-smoke.log 2>&1 &
           pid=$!
-          trap 'kill -- -"$pid" 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"' EXIT
-          for i in $(seq 1 120); do
+          trap 'kill -- -"$pid" 2>/dev/null || true; kill -- -"$xvfb_pid" 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"' EXIT
+          mkdir -p native-evidence
+          for i in $(seq 1 240); do
+            if grep -q 'CYPHER_NATIVE_SMOKE_ACTION id=native-smoke-monaco-active' native-smoke.log && test ! -f native-evidence/monaco-active.png; then
+              import -window root native-evidence/monaco-active.png
+            fi
             if grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log; then break; fi
             if ! kill -0 "$pid" 2>/dev/null; then break; fi
-            sleep 1
+            sleep 0.5
           done
           cat native-smoke.log
           grep -q CYPHER_NATIVE_BRIDGE_READY native-smoke.log
           grep -q CYPHER_NATIVE_SMOKE_OK native-smoke.log
           grep -q CYPHER_NATIVE_G06_SMOKE_OK native-smoke.log
+          # Actual native rendering, not the approved concept or a browser mock.
+          sleep 0.5
+          import -window root native-evidence/native-monaco-smoke.png
+          test -s native-evidence/monaco-active.png
+          cp native-smoke.log native-evidence/
+      - if: runner.os == 'Linux' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypher-native-monaco-evidence
+          path: |
+            native/native-smoke.log
+            native/native-xvfb.log
+            native/native-evidence/
+          if-no-files-found: warn
       - if: runner.os == 'Windows'
         working-directory: native
         shell: pwsh
@@ -118,7 +146,8 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' &&
        (github.ref == 'refs/heads/codex/finish-g07-g08-campaign' ||
-        github.ref == 'refs/heads/main') &&
+        github.ref == 'refs/heads/main' ||
+        github.ref == 'refs/heads/design/gameplay-first-redesign-20261219') &&
        startsWith(github.event.head_commit.message, 'Build final Kali package'))
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -132,7 +161,7 @@ jobs:
         with:
           script: |
             const expected = context.eventName === 'push' ? context.payload.before : context.sha;
-            const branch = context.ref === 'refs/heads/main' ? 'main' : 'codex/finish-g07-g08-campaign';
+            const branch = context.ref.replace(/^refs\/heads\//, '');
             if (!expected || /^0+$/.test(expected)) {
               core.setFailed('Cannot identify the code commit that preceded package generation.');
               return;
@@ -178,8 +207,41 @@ jobs:
         run: chmod 0755 native/cypher
       - name: Build and verify amd64 Debian package
         run: bash tools/package_deb.sh native/cypher dist
+      - name: Install and smoke-test the package in clean Kali
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >dist/Dockerfile.kali-smoke <<'EOF'
+          FROM kalilinux/kali-rolling
+          COPY *.deb /tmp/cypher.deb
+          RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends /tmp/cypher.deb xvfb xauth dbus-x11 && rm -rf /var/lib/apt/lists/* && useradd --create-home --uid 1000 player
+          USER player
+          ENV HOME=/home/player
+          EOF
+          docker build --pull -f dist/Dockerfile.kali-smoke -t cypher-kali-smoke dist
+          # Dependencies are resolved during image build. The installed game must
+          # then complete its automation without any external network access.
+          docker run --rm --network none cypher-kali-smoke sh -ec '
+            cat /etc/os-release
+            dpkg-query -W cypher-game
+            export XDG_CONFIG_HOME="$(mktemp -d)"
+            export XDG_RUNTIME_DIR="$(mktemp -d)"
+            export WEBKIT_DISABLE_COMPOSITING_MODE=1
+            xvfb-run -a -s "-screen 0 1672x941x24" cypher --smoke > /tmp/installed.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true; cat /tmp/installed.log" EXIT
+            for i in $(seq 1 120); do
+              if grep -q CYPHER_NATIVE_G06_SMOKE_OK /tmp/installed.log; then break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            grep -q CYPHER_NATIVE_SMOKE_OK /tmp/installed.log
+            grep -q CYPHER_NATIVE_G06_SMOKE_OK /tmp/installed.log
+          ' | tee dist/kali-installed-smoke.log
       - uses: actions/upload-artifact@v4
         with:
           name: cypher-game-deb-amd64
-          path: dist/*.deb*
+          path: |
+            dist/*.deb*
+            dist/kali-installed-smoke.log
           if-no-files-found: error

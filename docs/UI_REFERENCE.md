@@ -1,6 +1,10 @@
 # Approved CYPHER OS visual reference
 
-## Current status — 2026-12-13
+## Current status — gameplay-first redesign candidate (2026-12-19)
+
+The approved composition is retained as the stock workspace. PR #3 desktop repairs are incorporated into the redesign branch. Monaco now has a dedicated operational network surface inside WHAXON rather than a static file shortcut list. Acceptance leads to network discovery, acquisition controls with displayed time/trace costs, a trace meter and operation log, read/inspect actions and a delivery preview; Secure Mail still carries formal artifacts and Marlowe live chat stays in Terminal. These changes add gameplay affordances to the existing windows without replacing the approved background or creating a separate game HUD. Screenshot capture and clean Kali package smoke are planned as candidate CI checks; their results are not yet established. No exact visual parity, accessibility signoff, or owner acceptance is claimed. See the [rebuild audit](GAMEPLAY_REBUILD_AUDIT.md).
+
+### Prior desktop rebuild — 2026-12-13
 
 The prior desktop diverged from this reference in its panel, icons, controls, typography, wallpaper, window layout and startup flow. A presentation-layer rebuild is implemented in the current PR: the Wails window starts fullscreen; a fresh profile gets a Linux-style boot sequence, Introduction / Getting Started / Help page, VIOLETTA briefing and the five-window Monaco workspace. The Help page can be reopened from System. Existing engine actions and virtual files remain the source of truth. Native CI, final screenshot comparison, accessibility review and visual approval remain open under G06/G09.
 The owner-approved Monaco workstation image (original filename cypher_os_monaco_intelligence_workstation.png, 1672 × 941) is the exact mandatory design reference. Destination: docs/design/cypher_os_monaco_intelligence_workstation.png. Original binary verified against the approved PNG; do not substitute another render.
@@ -15,7 +19,7 @@ The rebuild implements a single fullscreen virtual desktop, compact panel, SVG i
 ## Investigative experience requirements
 [Investigative experience and atmosphere contract](INVESTIGATIVE_EXPERIENCE.md) governs informative failure and authored recovery, persistent source consequences, independent evidence routes, diegetic learning, adaptive workstation presentation/audio, and Marlowe's disclosure restraint. These are required launch-quality refinements, not additional campaign count. Existing scope and anchor outcomes are preserved.
 
-The approved stock Monaco composition is unchanged. Add deterministic ordinary/elevated/critical/recovery presentation states, diegetic tray/terminal notices, accessible text status and focus-preserving sound cues. No fake host compromise, focus theft, color-only clues or audio-only information. Separate ambience/effects/voice controls and reduced-motion/contrast preferences.
+The approved stock Monaco composition is unchanged. Add deterministic ordinary/elevated/critical/recovery presentation states, diegetic tray/terminal notices, accessible text status and focus-preserving sound cues. No fake host compromise, focus theft, color-only clues or audio-only information. Separate supported ambience/effects controls and reduced-motion/contrast preferences; never present a voice slider until voice playback exists.
 
 ## Investigation navigation and information surfaces
 

@@ -1343,7 +1343,8 @@
                 "enum": [
                   "",
                   "scope",
-                  "deadline"
+                  "deadline",
+                  "trace"
                 ]
               },
               "Heat": {
@@ -1365,6 +1366,11 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2700000
+              },
+              "Trace": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
               }
             }
           }
@@ -2064,8 +2070,98 @@
         "FailureReason": {
           "enum": [
             "scope",
-            "deadline"
+            "deadline",
+            "trace"
           ]
+        },
+        "Operations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Discovered",
+            "Scanned",
+            "Acquired",
+            "Trace",
+            "Log",
+            "Reward"
+          ],
+          "properties": {
+            "Discovered": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "auction.example": {
+                  "const": true
+                },
+                "registry.example": {
+                  "const": true
+                },
+                "archive.example": {
+                  "const": true
+                }
+              },
+              "maxProperties": 3
+            },
+            "Scanned": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "auction.example": {
+                  "const": true
+                },
+                "registry.example": {
+                  "const": true
+                },
+                "archive.example": {
+                  "const": true
+                }
+              },
+              "maxProperties": 3
+            },
+            "Acquired": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "document-a": {
+                  "const": true
+                },
+                "document-b": {
+                  "const": true
+                },
+                "seating": {
+                  "const": true
+                },
+                "correspondence": {
+                  "const": true
+                },
+                "access-log": {
+                  "const": true
+                },
+                "time-register": {
+                  "const": true
+                }
+              },
+              "maxProperties": 6
+            },
+            "Trace": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "Log": {
+              "type": "array",
+              "maxItems": 32,
+              "items": {
+                "type": "string",
+                "maxLength": 256
+              }
+            },
+            "Reward": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 600
+            }
+          }
         }
       }
     }

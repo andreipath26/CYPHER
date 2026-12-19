@@ -67,6 +67,7 @@ func apply(s *State,a Action)(string,error){
 	case "campaign.status","campaign.next","campaign.side":return campaignAction(s,a)
  case "mission.offer","mission.status","mission.progress","mission.debrief","mission.archive","mission.connect","mission.accept","mission.preview","mission.confirm","mission.recover":return missionAction(s,a)
 	case "mission.options":return missionAction(s,a)
+ case "operation.status","operation.scan","operation.acquire","operation.cooldown":return operationAction(s,a)
  case "world.contacts","world.calendar","world.news","world.ledger","world.favors","contact.renounce","contact.chat","contact.interview","contact.clear","favor.offer","favor.accept","favor.decline","favor.settle","mail.attachment.list","mail.attachment.read","mail.attachment.save":return worldAction(s,a)
  case "marlowe.history","marlowe.history.read","marlowe.episodes","marlowe.memory","marlowe.forget","marlowe.proactive","marlowe.export":return dialogueAction(s,a)
  case "mail.list","mail.read","mail.archive","mail.draft","mail.send","browser.search","browser.go","browser.back","browser.forward","browser.bookmark","browser.page","marlowe.chat","marlowe.clear":return appsAction(s,a)
@@ -76,9 +77,7 @@ func apply(s *State,a Action)(string,error){
  case "lock":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};missionSessionBoundary(s);if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOCKED"
  case "logout":redactVolumeReceipts(s);s.System.VolumeLocked=true;s.Clipboard="";if volumePath(s.CWD){s.CWD=Home};missionSessionBoundary(s);if s.Investigation!=nil{s.Investigation.Pending=""};s.Session="LOGIN";setService(s,"desktop",false)
  case "tick":
-  if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};s.TimeMS+=a.DeltaMS;missionTick(s,a.DeltaMS)
-  sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
-  for len(s.Scheduled)>0&&s.Scheduled[0].Due<=s.TimeMS{notice(s,s.Scheduled[0].Text);s.Scheduled=s.Scheduled[1:]};deliverWorld(s);dialogueTick(s)
+  if a.DeltaMS<0||a.DeltaMS>60000||s.TimeMS>math.MaxInt64-a.DeltaMS{return "",fmt.Errorf("invalid clock increment")};advanceTime(s,a.DeltaMS)
  case "schedule.notice":
   if a.DeltaMS<=0||a.DeltaMS>86400000||s.TimeMS>math.MaxInt64-a.DeltaMS||len(a.Text)>1024||len(s.Scheduled)>=128{return "",fmt.Errorf("invalid scheduled notice")};for _,event:=range s.Scheduled{if event.ID==a.ID{return "",fmt.Errorf("event exists")}};s.Scheduled=append(s.Scheduled,Scheduled{a.ID,s.TimeMS+a.DeltaMS,a.Text})
  case "workspace":if a.Number<0||a.Number>3{return "",fmt.Errorf("invalid workspace")};s.Workspace=a.Number
@@ -128,3 +127,9 @@ func apply(s *State,a Action)(string,error){
  };return "",nil
 }
 func focus(s *State,w *Window){if s.Z==math.MaxUint64{ids:=make([]string,0,len(s.Windows));for id:=range s.Windows{ids=append(ids,id)};sort.Slice(ids,func(i,j int)bool{return s.Windows[ids[i]].Z<s.Windows[ids[j]].Z});for i,id:=range ids{v:=s.Windows[id];v.Z=uint64(i+1);s.Windows[id]=v};s.Z=uint64(len(ids))};s.Z++;w.Z=s.Z;s.Workspace=w.Workspace}
+
+func advanceTime(s *State,delta int64) {
+ s.TimeMS+=delta;missionTick(s,delta)
+ sort.Slice(s.Scheduled,func(i,j int)bool{if s.Scheduled[i].Due==s.Scheduled[j].Due{return s.Scheduled[i].ID<s.Scheduled[j].ID};return s.Scheduled[i].Due<s.Scheduled[j].Due})
+ for len(s.Scheduled)>0&&s.Scheduled[0].Due<=s.TimeMS{notice(s,s.Scheduled[0].Text);s.Scheduled=s.Scheduled[1:]};deliverWorld(s);dialogueTick(s)
+}

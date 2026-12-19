@@ -106,11 +106,11 @@ func traverse(s State,p string)error{
  return nil
 }
 func Read(s State,p string)(Node,error){
- if !casePathAllowed(s,p){return Node{},fmt.Errorf("outside selected investigation scope")};if err:=volumeAccess(s,p);err!=nil{return Node{},err};if err:=traverse(s,p);err!=nil{return Node{},err}; n,ok:=s.Files[p];if !ok||!access(n,4){return Node{},fmt.Errorf("file inaccessible: %s",p)};return n,nil
+ if !casePathAllowed(s,p){return Node{},fmt.Errorf("outside selected investigation scope")};if !operationPathAllowed(s,p){return Node{},fmt.Errorf("record not retrieved; use the fictional relay first")};if err:=volumeAccess(s,p);err!=nil{return Node{},err};if err:=traverse(s,p);err!=nil{return Node{},err}; n,ok:=s.Files[p];if !ok||!access(n,4){return Node{},fmt.Errorf("file inaccessible: %s",p)};return n,nil
 }
 func List(s State,p string)([]string,error){
  n,err:=Read(s,p);if err!=nil||!n.Directory||!access(n,1){return nil,fmt.Errorf("directory inaccessible: %s",p)}
- out:=[]string{};for k:=range s.Files{if k!=p&&path.Dir(k)==p&&casePathAllowed(s,k){out=append(out,path.Base(k))}};sort.Strings(out);return out,nil
+ out:=[]string{};for k:=range s.Files{if k!=p&&path.Dir(k)==p&&casePathAllowed(s,k)&&operationPathAllowed(s,k){out=append(out,path.Base(k))}};sort.Strings(out);return out,nil
 }
 func mutable(p string)bool{return strings.HasPrefix(p,Home+"/")||strings.HasPrefix(p,"/tmp/")}
 func writableParent(s State,p string)error{if !mutable(p)||p==Vault{return fmt.Errorf("protected path")};if err:=traverse(s,p);err!=nil{return err};n:=s.Files[path.Dir(p)];if !access(n,2){return fmt.Errorf("permission denied")};return nil}
@@ -132,7 +132,7 @@ func Validate(s State)error{
  seen:=map[string]bool{};for _,r:=range s.Receipts{if !validID(r.ID)||seen[r.ID]||r.Revision>s.Revision||len(r.Digest)!=64||len(r.Output)>MaxFile{return fmt.Errorf("invalid receipt")};seen[r.ID]=true}
  seen=map[string]bool{};for _,e:=range s.Scheduled{if !validID(e.ID)||seen[e.ID]||e.Due<s.TimeMS||len(e.Text)>1024{return fmt.Errorf("invalid event")};seen[e.ID]=true}
  for id,p:=range s.Packages{if !validID(id)||p.ID!=id||len(p.Version)>64||len(p.Digest)!=64{return fmt.Errorf("invalid package")}}
- if err:=validateSystem(s);err!=nil{return err};if err:=validateAddons(s);err!=nil{return err};if err:=validateApps(s);err!=nil{return err};if err:=validateMarlowe(s);err!=nil{return err};if err:=validateWorld(s);err!=nil{return err};if err:=validateArchive(s);err!=nil{return err};if err:=validateMission(s);err!=nil{return err};if err:=validateCampaign(s);err!=nil{return err};return validateInvestigation(s)
+ if err:=validateSystem(s);err!=nil{return err};if err:=validateAddons(s);err!=nil{return err};if err:=validateApps(s);err!=nil{return err};if err:=validateMarlowe(s);err!=nil{return err};if err:=validateWorld(s);err!=nil{return err};if err:=validateArchive(s);err!=nil{return err};if err:=validateMission(s);err!=nil{return err};if err:=validateCampaign(s);err!=nil{return err};if err:=validateOperations(s);err!=nil{return err};return validateInvestigation(s)
 }
 func validLanguagePreference(language string) bool {
 	return language == "" || supportedLanguage(language)

@@ -66,9 +66,10 @@ func casePathAllowed(s State,p string)bool{
 }
 type PublicSource struct{ ID,Host,Path string; Read bool; Origin string }
 type CaseNetwork struct{ Title,Root string; Hosts []CaseHost; Sources []PublicSource; ProofRequired bool; ProofAccepted bool }
-func publicNetwork(c *Investigation)CaseNetwork{
- d,_:=caseDef(c.ID);n:=CaseNetwork{Title:d.Title,Root:d.Root,Hosts:d.Hosts,ProofRequired:d.Proof!=nil,ProofAccepted:c.Proof!=""}
- for _,s:=range d.Sources{p:=PublicSource{ID:s.ID,Host:s.Host,Path:s.Path,Read:c.Reads[s.ID]};if p.Read{p.Origin=s.Origin};n.Sources=append(n.Sources,p)};return n
+func publicNetwork(state State)CaseNetwork{
+ c:=state.Investigation;d,_:=caseDef(c.ID);n:=CaseNetwork{Title:d.Title,Root:d.Root,Hosts:d.Hosts,ProofRequired:d.Proof!=nil,ProofAccepted:c.Proof!=""};o:=operations(state);if c.ID!=monacoID{o=nil}
+ if o!=nil {n.Hosts=[]CaseHost{};for _,h:=range d.Hosts{if o.Discovered[h.ID]||!h.Allowed{if !o.Scanned[h.ID]{h.Links=nil};n.Hosts=append(n.Hosts,h)}}}
+ for _,s:=range d.Sources{if o!=nil&&!o.Discovered[s.Host]{continue};p:=PublicSource{ID:s.ID,Host:s.Host,Path:s.Path,Read:c.Reads[s.ID]};if p.Read{p.Origin=s.Origin};n.Sources=append(n.Sources,p)};return n
 }
 func caseJSON(v any)string{b,_:=json.Marshal(v);return string(b)}
 func proofAction(s *State,a Action)(string,error){
@@ -126,9 +127,9 @@ func rubric(s State)ReportScore{
  return r
 }
 func caseTimeline(c *Investigation)string{var b strings.Builder;for _,a:=range c.Audit{fmt.Fprintf(&b,"%03d %s %s\n",a.Sequence,a.Action,a.Target)};return b.String()}
-func caseIndex(c *Investigation,q string)string{q=strings.ToLower(q);var out []PublicSource;for _,a:=range publicNetwork(c).Sources{if strings.Contains(strings.ToLower(a.Path+" "+a.Host+" "+a.Origin),q){out=append(out,a)}};sort.Slice(out,func(i,j int)bool{return out[i].Path<out[j].Path});return caseJSON(out)}
+func caseIndex(state State,q string)string{q=strings.ToLower(q);var out []PublicSource;for _,a:=range publicNetwork(state).Sources{if strings.Contains(strings.ToLower(a.Path+" "+a.Host+" "+a.Origin),q){out=append(out,a)}};sort.Slice(out,func(i,j int)bool{return out[i].Path<out[j].Path});return caseJSON(out)}
 
-func hostSources(c *Investigation,host string)[]PublicSource{out:=[]PublicSource{};for _,s:=range publicNetwork(c).Sources{if s.Host==host{out=append(out,s)}};return out}
+func hostSources(state State,host string)[]PublicSource{out:=[]PublicSource{};for _,s:=range publicNetwork(state).Sources{if s.Host==host{out=append(out,s)}};return out}
 
 // DecodeCaseDefinition is an authoring-time contract, not an import endpoint.
 // All nested objects reject duplicate or case-variant keys and unknown fields.
