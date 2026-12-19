@@ -159,7 +159,35 @@ function messengerApp(b){
  b.append(btn("Clear contact transcript",()=>{if(confirm("Clear this contact's messages and queued replies?"))call("contact.clear",{Target:contactID,Enabled:true})}))
 }
 function drawContactMessages(e){e.replaceChildren();for(const m of state.World?.Contacts[contactID]?.Messages||[])e.append(el("p","["+Math.floor(m.TimeMS/1000)+"s] "+(m.Sender==="operative"?"YOU":m.Sender.toUpperCase())+": "+m.Text+(m.Source?" · source: "+m.Source:""),m.Sender==="operative"?"":"marlowe-line"))}
+function monacoOperationsDesk(b){
+ const m=state.Mission;if(!m||m.ID!=="m01-monaco")return;
+ const panel=el("section",undefined,"mission-onboarding");panel.setAttribute("aria-label","VIOLETTA operational desk");
+ panel.append(el("h3","VIOLETTA · Operations desk"));
+ if(m.Status==="OFFERED"){panel.append(el("p","Your contract is waiting. Read the briefing, then explicitly accept in WHAXON. The investigation begins only after acceptance."),btn("Open briefing",()=>launch("mail")),btn("Open contract controls",()=>launch("whaxon")));b.append(panel);return}
+ if(m.Status!=="ACTIVE"){panel.append(el("p","Operation status: "+m.Status+". Review your debrief in WHAXON."),btn("Open debrief",()=>launch("whaxon")));b.append(panel);return}
+ const reads=state.Investigation?.Reads||{},remaining=Math.max(0,Math.ceil(((m.BudgetMS||2700000)-m.ElapsedMS)/60000));
+ panel.append(el("p","Objective: determine which Lot 17 document is genuine. Follow either the human-intelligence trail or the technical audit trail. The records disagree; compare independent sources before acting."),el("p","Viewing time remaining: "+remaining+" minutes · Exposure: "+(m.Heat||0)+"/3. Only assigned fictional hosts are authorized."));
+ const routes=[
+  ["Human intelligence","auction.example","seating","Seating register","registry.example","correspondence","Courier correspondence"],
+  ["Technical audit","auction.example","access-log","Archive access log","registry.example","time-register","Independent chronology"]
+ ];
+ const root="/opt/bureau/monaco/";
+ const read=(id)=>call("file.read",{Path:root+id+".txt"},o=>{docPath=root+id+".txt";docText=o;docFilter="";launch("document")});
+ for(const [title,host1,id1,label1,host2,id2,label2] of routes){
+  const section=el("section",undefined,"mission-route");section.append(el("h4",title),el("p","Explore the authorized simulated hosts and compare two independent records."));
+  for(const [host,id,label] of [[host1,id1,label1],[host2,id2,label2]]){
+   const line=row(el("span",(reads[id]?"Observed · ":"Unread · ")+label+" ("+host+")"),btn("Inspect",()=>read(id)));section.append(line);
+  }
+  panel.append(section);
+ }
+ panel.append(el("h4","Resolve the discrepancy"),el("p","Compare the two candidate documents. Your delivery decision is irreversible and changes the story."));
+ for(const [id,label] of [["document-a","Lot 17 A"],["document-b","Lot 17 B"]])panel.append(row(el("span",(reads[id]?"Observed":"Unread")+" · "+label),btn("Read",()=>read(id))));
+ panel.append(row(btn("Open network and scope",()=>{whTab="Scope";launch("whaxon")}),btn("Analyze findings",()=>{whTab="Findings";launch("whaxon")}),btn("Talk to Marlowe",()=>{termTab="Marlowe";launch("terminal")})));
+ panel.append(el("small","All hosts, evidence and operations are fictional and offline. For detailed evidence validation and final delivery, use WHAXON."));
+ b.append(panel);
+}
 function operationsApp(b){
+ monacoOperationsDesk(b);
  const w=state.World;if(!w){b.append(btn("Load operations",()=>call("world.calendar")));return}b.append(row(...["Calendar","News","Finances","Favors"].map(t=>btn(t,()=>{operationsTab=t;render()}))));
  if(operationsTab==="Calendar"){b.append(el("h3","Virtual schedule"),el("p","Active simulated time: "+Math.floor(state.TimeMS/1000)+" seconds"));for(const e of w.Events||[])b.append(el("p",e.Kind+" · "+(e.Contact||"Bureau")+" · due at "+Math.floor(e.Due/1000)+"s"));if(!w.Events?.length)b.append(el("p","No pending events."))}
  if(operationsTab==="News"){for(const n of w.News||[])b.append(el("h3",n.Title),el("small","Virtual time "+Math.floor(n.TimeMS/1000)+"s"),el("p",n.Body))}
